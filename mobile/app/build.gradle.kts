@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+
+    id("com.google.android.libraries.mapsplatform.secrets-gradle-plugin")
 }
 
 android {
@@ -57,7 +59,7 @@ dependencies {
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
 
-    // Compose dependencies
+    // Compose map dependencies
     implementation("com.google.maps.android:maps-compose:6.5.1")
     implementation("com.google.maps.android:maps-compose-utils:6.5.1")
     implementation("com.google.maps.android:maps-compose-widgets:6.5.1")
