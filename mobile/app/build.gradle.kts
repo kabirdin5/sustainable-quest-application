@@ -64,3 +64,9 @@ dependencies {
     implementation("com.google.maps.android:maps-compose-utils:6.5.1")
     implementation("com.google.maps.android:maps-compose-widgets:6.5.1")
 }
+
+secrets {
+    propertiesFileName = "secrets.properties"
+    defaultPropertiesFileName = "local.defaults.properties"
+    // Add any other properties here
+}
