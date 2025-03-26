@@ -17,6 +17,9 @@ import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.rememberCameraPositionState
 import com.google.maps.android.compose.rememberMarkerState
+import com.google.maps.android.compose.MapUiSettings
+
+
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,7 +45,8 @@ fun MapScreen(modifier: Modifier = Modifier) {
     }
     GoogleMap(
         modifier = modifier.fillMaxSize(),
-        cameraPositionState = cameraPositionState
+        cameraPositionState = cameraPositionState,
+        uiSettings = MapUiSettings(zoomGesturesEnabled = false, scrollGesturesEnabled = false, tiltGesturesEnabled = false)
     ) {
         Marker(
             state = singaporeMarkerState,
