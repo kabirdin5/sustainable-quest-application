@@ -46,7 +46,7 @@ fun MapScreen(modifier: Modifier = Modifier) {
     GoogleMap(
         modifier = modifier.fillMaxSize(),
         cameraPositionState = cameraPositionState,
-        uiSettings = MapUiSettings(zoomGesturesEnabled = false, scrollGesturesEnabled = false, tiltGesturesEnabled = false)
+        uiSettings = MapUiSettings(zoomGesturesEnabled = true, scrollGesturesEnabled = false, tiltGesturesEnabled = false)
     ) {
         Marker(
             state = singaporeMarkerState,
