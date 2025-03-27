@@ -1,7 +1,5 @@
 version: '3.8'
 
-name: trash_rush_backend
-
 services:
   app:
     build:
