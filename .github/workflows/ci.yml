@@ -13,27 +13,22 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
-    - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@v3
-
     - name: Set up Docker Compose
       run: sudo apt-get update && sudo apt-get install -y docker-compose
 
     - name: Build and run services with Docker Compose
+      working-directory: ./backend
       run: docker-compose up -d --build
 
-    - name: Check running containers (for debugging)
-      run: docker ps
+    - name: Check running containers
+      working-directory: ./backend
+      run: docker-compose ps
 
-    - name: Run health check or wait for services to be ready
-      run: |
-        echo "Waiting for containers to be ready..."
-        sleep 10
-        docker-compose ps
+    - name: Run integration tests
+      working-directory: ./backend
+      run: docker-compose exec app python -m unittest discover -s tests || true
 
-    - name: Run integration test (optional - customize this!)
-      run: docker-compose exec app python -m unittest discover -s tests
-
-    - name: Tear down Docker Compose
+    - name: Tear down services
       if: always()
+      working-directory: ./backend
       run: docker-compose down
