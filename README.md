@@ -11,3 +11,4 @@ _Thanks and good luck!_
 - Create a secret.properties file in same directory as local.properties
 - Add your API key to this file -> MAPS_API_KEY=YOUR_API_KEY
 - Remember to add the secret.properties file to your .gitignore file, Don't want to share your API key publicly!
+  
