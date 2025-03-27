@@ -1,0 +1,32 @@
+version: '3.8'
+
+name: trash_rush_backend
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: trash_rush_app
+    ports:
+      - "5000:5000"
+    networks:
+      - trash_rush_backend_network
+    depends_on:
+      - db
+    volumes:
+      - .:/app
+    working_dir: /app
+    command: ["python", "app.py"]
+
+  db:
+    image: mongo:7.0
+    container_name: trash_rush_db
+    ports:
+      - "27017:27017"
+    networks:
+      - trash_rush_backend_network
+
+networks:
+  trash_rush_backend_network:
+    driver: bridge
