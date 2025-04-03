@@ -161,7 +161,6 @@ fun LoginScreen(navController: NavHostController) {
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xAA90EE90)),
-        //contentAlignment = Alignment.Center
     )
 }
 
