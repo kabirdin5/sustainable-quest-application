@@ -2,6 +2,7 @@ package com.example.csc2033androidapp
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -19,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
@@ -129,19 +131,27 @@ fun RegistrationScreen(navController: NavHostController) {
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                Button(
-                    onClick = {
-                        navController.navigate(Routes.startingScreen)
-                    },
-                    modifier = Modifier.width(100.dp),
-                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
-                ) {
-                    Text(
-                        text = "Return",
-                        style = TextStyle(fontSize = 15.sp)
-                    )
-                }
+                Text (
+                    text = "Already have an account?",
+                    style = TextStyle(fontSize = 15.sp),
+                    modifier = Modifier.align(Alignment.Start)
+                )
+                Text(
+                    text = "Sign in",
+                    style = TextStyle(
+                        fontSize = 15.sp,
+                        color = Color(0xFF00008B),
+                        textDecoration = TextDecoration.Underline
+                    ),
+                    modifier = Modifier
+                        .clickable {
+                            navController.navigate(Routes.startingScreen)
+                            }
+                        .align(Alignment.Start)
+                )
             }
         }
     }
 }
+
+
