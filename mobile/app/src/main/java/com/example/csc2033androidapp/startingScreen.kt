@@ -226,6 +226,20 @@ fun LoginScreen(navController: NavHostController) {
 
                 Spacer(modifier = Modifier.height(20.dp))
 
+                Button(
+                    onClick = {},
+                    Modifier.width(80.dp),
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
+                ) {
+                    Text(
+                        text = "Login",
+                        style = TextStyle(fontSize = 15.sp)
+                    )
+
+                }
+
+                Spacer(modifier = Modifier.height(20.dp))
+
                 Text (
                     text = "Don't have an account?",
                     style = TextStyle(fontSize = 15.sp),
