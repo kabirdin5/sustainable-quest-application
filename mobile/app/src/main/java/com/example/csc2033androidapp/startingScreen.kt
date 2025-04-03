@@ -137,7 +137,7 @@ fun RegistrationScreen(navController: NavHostController) {
                     modifier = Modifier.align(Alignment.Start)
                 )
                 Text(
-                    text = "Sign in",
+                    text = "Login",
                     style = TextStyle(
                         fontSize = 15.sp,
                         color = Color(0xFF00008B),
@@ -145,7 +145,7 @@ fun RegistrationScreen(navController: NavHostController) {
                     ),
                     modifier = Modifier
                         .clickable {
-                            navController.navigate(Routes.startingScreen)
+                            navController.navigate(Routes.loginScreen)
                             }
                         .align(Alignment.Start)
                 )
@@ -161,7 +161,66 @@ fun LoginScreen(navController: NavHostController) {
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xAA90EE90)),
-    )
+        contentAlignment = Alignment.Center
+    ) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth(0.8f)
+                .padding(16.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+                modifier = Modifier.padding(24.dp)
+            ) {
+                Text(
+                    text = "Login",
+                    fontSize = 24.sp,
+                    style = MaterialTheme.typography.headlineMedium,
+                    modifier = Modifier.padding(bottom = 16.dp)
+                )
+
+                OutlinedTextField(
+                    value = "",
+                    onValueChange = {},
+                    label = { Text("Username/Email") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                OutlinedTextField(
+                    value = "",
+                    onValueChange = {},
+                    label = { Text("Password") },
+                    visualTransformation = PasswordVisualTransformation(),
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                Text (
+                    text = "Don't have an account?",
+                    style = TextStyle(fontSize = 15.sp),
+                    modifier = Modifier.align(Alignment.Start)
+                )
+                Text(
+                    text = "Register",
+                    style = TextStyle(
+                        fontSize = 15.sp,
+                        color = Color(0xFF00008B),
+                        textDecoration = TextDecoration.Underline
+                    ),
+                    modifier = Modifier
+                        .clickable {
+                            navController.navigate(Routes.registrationScreen)
+                        }
+                        .align(Alignment.Start)
+                )
+            }
+        }
+    }
 }
 
 
