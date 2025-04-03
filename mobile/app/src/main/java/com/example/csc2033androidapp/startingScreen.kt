@@ -14,6 +14,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -146,7 +150,7 @@ fun RegistrationScreen(navController: NavHostController) {
                     modifier = Modifier
                         .clickable {
                             navController.navigate(Routes.loginScreen)
-                            }
+                        }
                         .align(Alignment.Start)
                 )
             }
@@ -157,6 +161,8 @@ fun RegistrationScreen(navController: NavHostController) {
 
 @Composable
 fun LoginScreen(navController: NavHostController) {
+    var usernameEmail by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -184,15 +190,15 @@ fun LoginScreen(navController: NavHostController) {
                 )
 
                 OutlinedTextField(
-                    value = "",
-                    onValueChange = {},
+                    value = usernameEmail,
+                    onValueChange = { usernameEmail = it },
                     label = { Text("Username/Email") },
                     modifier = Modifier.fillMaxWidth()
                 )
 
                 OutlinedTextField(
-                    value = "",
-                    onValueChange = {},
+                    value = password,
+                    onValueChange = { password = it },
                     label = { Text("Password") },
                     visualTransformation = PasswordVisualTransformation(),
                     modifier = Modifier.fillMaxWidth()
