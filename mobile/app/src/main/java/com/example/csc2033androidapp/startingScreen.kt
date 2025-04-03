@@ -15,9 +15,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavHostController
 
 @Composable
-fun StartingScreen() {
+fun StartingScreen(navController: NavHostController) {
     Column (
         Modifier
             .fillMaxSize()
@@ -36,7 +37,9 @@ fun StartingScreen() {
         Spacer(modifier = Modifier.height(100.dp))
 
         Button(
-            onClick = {  },
+            onClick = {
+
+            },
             Modifier.width(150.dp),
             contentPadding = PaddingValues(horizontal = 32.dp, vertical = 20.dp)
         ) {
@@ -48,7 +51,9 @@ fun StartingScreen() {
         }
         Spacer(modifier = Modifier.height(100.dp))
         Button(
-            onClick = {  },
+            onClick = {
+                navController.navigate(Routes.registrationScreen)
+                      },
             Modifier.width(240.dp),
             contentPadding = PaddingValues(horizontal = 32.dp, vertical = 20.dp)
         ) {
@@ -58,5 +63,24 @@ fun StartingScreen() {
             )
 
         }
+    }
+}
+
+@Composable
+fun RegistrationScreen() {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(Color(0xFF90EE90)),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Image(
+            painter = painterResource(id = R.drawable.logo),
+            contentDescription = "Logo",
+            modifier = Modifier
+                .size(400.dp)
+                .clip(RoundedCornerShape(50.dp))
+        )
     }
 }
