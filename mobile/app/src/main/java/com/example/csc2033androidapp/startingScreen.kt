@@ -141,6 +141,20 @@ fun RegistrationScreen(navController: NavHostController) {
 
                 Spacer(modifier = Modifier.height(20.dp))
 
+                Button(
+                    onClick = {},
+                    Modifier.width(100.dp),
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
+                ) {
+                    Text(
+                        text = "Register",
+                        style = TextStyle(fontSize = 15.sp)
+                    )
+
+                }
+
+                Spacer(modifier = Modifier.height(20.dp))
+
                 Text (
                     text = "Already have an account?",
                     style = TextStyle(fontSize = 15.sp),
