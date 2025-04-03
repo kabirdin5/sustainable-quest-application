@@ -3,9 +3,13 @@ package com.example.csc2033androidapp
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -67,20 +71,48 @@ fun StartingScreen(navController: NavHostController) {
 }
 
 @Composable
-fun RegistrationScreen() {
-    Column(
-        Modifier
+fun RegistrationScreen(navController: NavHostController) {
+    Box(
+        modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF90EE90)),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+            .background(Color(0xAA90EE90)),
+        contentAlignment = Alignment.Center
     ) {
-        Image(
-            painter = painterResource(id = R.drawable.logo),
-            contentDescription = "Logo",
+        Card(
             modifier = Modifier
-                .size(400.dp)
-                .clip(RoundedCornerShape(50.dp))
-        )
+                .fillMaxWidth(0.8f)
+                .padding(16.dp),
+            shape = RoundedCornerShape(16.dp),
+            colors = CardDefaults.cardColors(containerColor = Color.White),
+            elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+                modifier = Modifier.padding(24.dp)
+            ) {
+                Text(
+                    text = "Registration",
+                    fontSize = 24.sp,
+                    style = MaterialTheme.typography.headlineMedium,
+                    modifier = Modifier.padding(bottom = 16.dp)
+                )
+
+                Spacer(modifier = Modifier.height(20.dp))
+
+                Button(
+                    onClick = {
+                        navController.navigate(Routes.startingScreen)
+                    },
+                    modifier = Modifier.width(100.dp),
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
+                ) {
+                    Text(
+                        text = "Return",
+                        style = TextStyle(fontSize = 15.sp)
+                    )
+                }
+            }
+        }
     }
 }
