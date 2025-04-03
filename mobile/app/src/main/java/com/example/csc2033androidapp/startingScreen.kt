@@ -46,7 +46,7 @@ fun StartingScreen(navController: NavHostController) {
 
         Button(
             onClick = {
-
+                navController.navigate(Routes.loginScreen)
             },
             Modifier.width(150.dp),
             contentPadding = PaddingValues(horizontal = 32.dp, vertical = 20.dp)
@@ -152,6 +152,17 @@ fun RegistrationScreen(navController: NavHostController) {
             }
         }
     }
+}
+
+
+@Composable
+fun LoginScreen(navController: NavHostController) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xAA90EE90)),
+        //contentAlignment = Alignment.Center
+    )
 }
 
 
