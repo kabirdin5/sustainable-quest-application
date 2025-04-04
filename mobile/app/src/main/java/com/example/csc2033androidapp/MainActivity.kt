@@ -144,8 +144,9 @@ fun MapScreen(
             try {
                 val locationRequest = LocationRequest.Builder(
                     Priority.PRIORITY_HIGH_ACCURACY,
-                    5000
-                ).build()
+                    1000
+                ).setMinUpdateDistanceMeters(1f).
+                build()
 
                 locationClient.requestLocationUpdates(
                     locationRequest,
@@ -171,11 +172,19 @@ fun MapScreen(
         modifier = modifier.fillMaxSize(),
         cameraPositionState = cameraPositionState,
         uiSettings = MapUiSettings(
-            zoomGesturesEnabled = true,
-            myLocationButtonEnabled = hasLocationPermission
+            scrollGesturesEnabled = false,
+            zoomGesturesEnabled = false,
+            tiltGesturesEnabled = false,
+            rotationGesturesEnabled = false,
+            myLocationButtonEnabled = hasLocationPermission,
+            scrollGesturesEnabledDuringRotateOrZoom = false,
+            compassEnabled = false,
+            mapToolbarEnabled = false
         ),
         properties = MapProperties(
-            isMyLocationEnabled = hasLocationPermission
+            isMyLocationEnabled = hasLocationPermission,
+            maxZoomPreference = 18f,
+            minZoomPreference = 18f
         )
     )
 }
