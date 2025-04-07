@@ -63,6 +63,7 @@ dependencies {
     implementation("com.google.maps.android:maps-compose:6.5.1")
     implementation("com.google.maps.android:maps-compose-utils:6.5.1")
     implementation("com.google.maps.android:maps-compose-widgets:6.5.1")
+    implementation("com.google.android.gms:play-services-location:21.2.0")
 }
 
 secrets {

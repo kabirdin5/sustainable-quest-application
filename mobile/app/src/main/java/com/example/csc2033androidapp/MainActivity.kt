@@ -1,61 +1,205 @@
 package com.example.csc2033androidapp
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Bundle
+import android.os.Looper
+import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.content.ContextCompat
 import com.example.csc2033androidapp.ui.theme.CSC2033AndroidAppTheme
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.GoogleMap
-import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.MapProperties
+import com.google.maps.android.compose.MapUiSettings
 import com.google.maps.android.compose.rememberCameraPositionState
-import com.google.maps.android.compose.rememberMarkerState
 
 class MainActivity : ComponentActivity() {
+    private val locationClient by lazy {
+        LocationServices.getFusedLocationProviderClient(this)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             CSC2033AndroidAppTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    MapScreen(modifier = Modifier.padding(innerPadding))
+                    LocationPermissionHandler(
+                        onPermissionGranted = { },
+                        content = {
+                            MapScreen(
+                                modifier = Modifier.padding(innerPadding),
+                                locationClient = locationClient
+                            )
+                        }
+                    )
                 }
             }
         }
     }
 }
 
-
 @Composable
-fun MapScreen(modifier: Modifier = Modifier) {
-    val singapore = LatLng(1.35, 103.87)
-    val singaporeMarkerState = rememberMarkerState(position = singapore)
-    val cameraPositionState = rememberCameraPositionState {
-        position = CameraPosition.fromLatLngZoom(singapore, 10f)
+fun LocationPermissionHandler(
+    onPermissionGranted: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    val context = LocalContext.current
+    var showPermissionDialog by remember { mutableStateOf(false) }
+
+    val requestPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { permissions ->
+        if (permissions.values.all { it }) {
+            onPermissionGranted()
+        } else {
+            showPermissionDialog = true
+        }
     }
-    GoogleMap(
-        modifier = modifier.fillMaxSize(),
-        cameraPositionState = cameraPositionState
-    ) {
-        Marker(
-            state = singaporeMarkerState,
-            title = "Singapore",
-            snippet = "Marker in Singapore"
+
+    DisposableEffect(Unit) {
+        val hasLocationPermissions = REQUIRED_PERMISSIONS.all {
+            ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
+        }
+        if (!hasLocationPermissions) {
+            showPermissionDialog = true
+        } else {
+            onPermissionGranted()
+        }
+        onDispose { }
+    }
+
+    if (showPermissionDialog) {
+        AlertDialog(
+            onDismissRequest = { showPermissionDialog = true },
+            title = { Text("Location Permission Required") },
+            text = { Text("This app needs location permission to show your position on the map. Please grant the permission to continue.") },
+            confirmButton = {
+                Button(onClick = {
+                    showPermissionDialog = false
+                    requestPermissionLauncher.launch(REQUIRED_PERMISSIONS)
+                }) {
+                    Text("Grant Permission")
+                }
+            },
+            dismissButton = {
+                Button(onClick = {
+                    Toast.makeText(context, "Location permission is required to use the map", Toast.LENGTH_LONG).show()
+                }) {
+                    Text("Cancel")
+                }
+            }
         )
     }
+
+    content()
+}
+
+@Composable
+fun MapScreen(
+    modifier: Modifier = Modifier,
+    locationClient: FusedLocationProviderClient
+) {
+    var userLocation by remember { mutableStateOf<LatLng?>(null) }
+    val cameraPositionState = rememberCameraPositionState()
+    val context = LocalContext.current
+    var hasLocationPermission by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        hasLocationPermission = REQUIRED_PERMISSIONS.all {
+            ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
+        }
+    }
+
+    LaunchedEffect(hasLocationPermission) {
+        if (hasLocationPermission) {
+            try {
+                val locationRequest = LocationRequest.Builder(
+                    Priority.PRIORITY_HIGH_ACCURACY,
+                    1000
+                ).setMinUpdateDistanceMeters(1f).
+                build()
+
+                locationClient.requestLocationUpdates(
+                    locationRequest,
+                    object : LocationCallback() {
+                        override fun onLocationResult(result: LocationResult) {
+                            result.lastLocation?.let { location ->
+                                userLocation = LatLng(location.latitude, location.longitude)
+                                cameraPositionState.position = CameraPosition.fromLatLngZoom(
+                                    userLocation!!, 15f
+                                )
+                            }
+                        }
+                    },
+                    Looper.getMainLooper()
+                )
+            } catch (e: SecurityException) {
+                Toast.makeText(context, "Location permission denied", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    GoogleMap(
+        modifier = modifier.fillMaxSize(),
+        cameraPositionState = cameraPositionState,
+        uiSettings = MapUiSettings(
+            scrollGesturesEnabled = false,
+            zoomGesturesEnabled = false,
+            tiltGesturesEnabled = false,
+            rotationGesturesEnabled = false,
+            myLocationButtonEnabled = hasLocationPermission,
+            scrollGesturesEnabledDuringRotateOrZoom = false,
+            compassEnabled = false,
+            mapToolbarEnabled = false
+        ),
+        properties = MapProperties(
+            isMyLocationEnabled = hasLocationPermission,
+            maxZoomPreference = 18f,
+            minZoomPreference = 18f
+        )
+    )
 }
 
 @Preview(showBackground = true)
 @Composable
 fun MapScreenPreview() {
     CSC2033AndroidAppTheme {
-        MapScreen()
+        MapScreen(
+            locationClient = LocationServices.getFusedLocationProviderClient(LocalContext.current)
+        )
     }
 }
+
+private val REQUIRED_PERMISSIONS = arrayOf(
+    Manifest.permission.ACCESS_FINE_LOCATION,
+    Manifest.permission.ACCESS_COARSE_LOCATION
+)
