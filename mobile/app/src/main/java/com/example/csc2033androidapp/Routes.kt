@@ -5,4 +5,5 @@ object Routes {
     var registrationScreen = "registration_screen"
     var loginScreen = "login_screen"
     var mapScreen = "map_screen"
+    var profileScreen = "profile_screen"
 }
