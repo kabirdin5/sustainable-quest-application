@@ -15,6 +15,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -24,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -74,6 +76,22 @@ fun MapScreenWrapper(navController: NavHostController) {
     ) {
         Image(
             painter = painterResource(id = R.drawable.profile_icon),
+            contentDescription = "Profile Icon",
+        )
+    }
+
+    Surface(
+        onClick = {
+            navController.navigate(Routes.cameraScreen)
+        },
+        Modifier
+            .size(85.dp)
+            .offset(x = 165.dp, y = 815.dp)
+            .padding(10.dp),
+        color = Color.Transparent
+    ) {
+        Image(
+            painter = painterResource(id = R.drawable.camera_icon),
             contentDescription = "Profile Icon",
         )
     }
