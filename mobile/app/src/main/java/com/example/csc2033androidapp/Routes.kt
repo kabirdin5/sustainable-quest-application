@@ -6,4 +6,5 @@ object Routes {
     var loginScreen = "login_screen"
     var mapScreen = "map_screen"
     var profileScreen = "profile_screen"
+    var leaderboardScreen = "leaderboard_screen"
 }

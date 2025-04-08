@@ -33,6 +33,9 @@ class MainActivity : ComponentActivity() {
                 composable(Routes.profileScreen) {
                     ProfileScreen()
                 }
+                composable(Routes.leaderboardScreen) {
+                    LeaderboardScreen()
+                }
             })
         }
     }

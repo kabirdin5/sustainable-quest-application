@@ -77,6 +77,21 @@ fun MapScreenWrapper(navController: NavHostController) {
             contentDescription = "Profile Icon",
         )
     }
+
+    IconButton(
+        onClick = {
+            navController.navigate(Routes.leaderboardScreen)
+        },
+        Modifier
+            .size(90.dp)
+            .offset(x = 290.dp, y = 20.dp)
+            .padding(10.dp),
+    ) {
+        Image(
+            painter = painterResource(id = R.drawable.trophy_icon),
+            contentDescription = "Profile Icon",
+        )
+    }
 }
 
 
