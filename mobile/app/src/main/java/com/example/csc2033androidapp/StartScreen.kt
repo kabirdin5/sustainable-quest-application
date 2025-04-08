@@ -227,7 +227,9 @@ fun LoginScreen(navController: NavHostController) {
                 Spacer(modifier = Modifier.height(20.dp))
 
                 Button(
-                    onClick = {},
+                    onClick = {
+                        navController.navigate(Routes.mapScreen)
+                    },
                     Modifier.width(80.dp),
                     contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
                 ) {
