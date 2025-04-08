@@ -42,7 +42,7 @@ android {
 }
 
 dependencies {
-
+    implementation("androidx.core:core-ktx:1.13.1")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.activity.compose)
@@ -64,6 +64,9 @@ dependencies {
     implementation("com.google.maps.android:maps-compose-utils:6.5.1")
     implementation("com.google.maps.android:maps-compose-widgets:6.5.1")
     implementation("com.google.android.gms:play-services-location:21.2.0")
+
+    // Navigation dependencies
+    implementation("androidx.navigation:navigation-compose:2.8.9")
 }
 
 secrets {
