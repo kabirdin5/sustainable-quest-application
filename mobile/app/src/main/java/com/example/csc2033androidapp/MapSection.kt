@@ -112,8 +112,6 @@ fun MapScreenWrapper(navController: NavHostController) {
     }
 }
 
-
-
 @Composable
 fun LocationPermissionHandler(
     onPermissionGranted: () -> Unit,
@@ -223,7 +221,8 @@ fun MapScreen(
             zoomGesturesEnabled = false,
             tiltGesturesEnabled = false,
             rotationGesturesEnabled = false,
-            myLocationButtonEnabled = hasLocationPermission,
+            myLocationButtonEnabled = false, // Disabled user location button
+            zoomControlsEnabled = false,     // Disabled zoom buttons
             scrollGesturesEnabledDuringRotateOrZoom = false,
             compassEnabled = false,
             mapToolbarEnabled = false
