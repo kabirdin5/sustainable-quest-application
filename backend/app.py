@@ -34,32 +34,20 @@ def get_data():
 def test_gemini():
     api_key = os.getenv('GEMINI_API_KEY')
 
-    client = genai.Client(api_key=api_key)
     if not api_key:
         return jsonify({"error": "Gemini API key not found"}), 500
 
-    response = client.models.generate_content(
-        model="gemini-2.0-flash",
-        contents="Explain how AI works",
-    )
-
-    print(response.text)
-    url = f"https://generativelanguage.googleapis.com/v1beta1/models/gemini-pro:generateContent?key={api_key}"
-
-    payload = {
-        "contents": [
-            {
-                "parts": [{"text": "Hello, who are you?"}]
-            }
-        ]
-    }
-
     try:
-        response = requests.post(url, json=payload, headers={"Content-Type": "application/json"})
-        response.raise_for_status()
-        return jsonify(response.json())
-    except requests.exceptions.RequestException as e:
-        return jsonify({"error": str(e)}), 500
+        client = genai.Client(api_key=api_key)
+
+        response = client.models.generate_content(
+            model="gemini-2.0-flash",
+            contents="Describe Newcastle University in 50 words",
+        )
+
+        return jsonify({"Gemini Response": response.text})
+    except Exception as e:
+        return jsonify({"error": "Unexpected error", "details": str(e)}), 500
 
 
 if __name__ == '__main__':
