@@ -2,10 +2,8 @@ from flask import Flask, jsonify
 from pymongo import MongoClient
 import os
 import requests
-from dotenv import load_dotenv
 from google import genai
 
-load_dotenv()
 app = Flask(__name__)
 
 # Connect to MongoDB (Mongo container name in docker-compose)
