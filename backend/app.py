@@ -3,6 +3,7 @@ from pymongo import MongoClient
 import os
 import requests
 from dotenv import load_dotenv
+from google import genai
 
 load_dotenv()
 app = Flask(__name__)
@@ -32,16 +33,23 @@ def get_data():
 @app.route('/test-gemini', methods=['GET'])
 def test_gemini():
     api_key = os.getenv('GEMINI_API_KEY')
+
+    client = genai.Client(api_key=api_key)
     if not api_key:
         return jsonify({"error": "Gemini API key not found"}), 500
 
-    url = f'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key={api_key}'
+    response = client.models.generate_content(
+        model="gemini-2.0-flash",
+        contents="Explain how AI works",
+    )
+
+    print(response.text)
+    url = f"https://generativelanguage.googleapis.com/v1beta1/models/gemini-pro:generateContent?key={api_key}"
+
     payload = {
         "contents": [
             {
-                "parts": [
-                    {"text": "Hello, who are you?"}
-                ]
+                "parts": [{"text": "Hello, who are you?"}]
             }
         ]
     }
