@@ -102,7 +102,7 @@ fun MapScreenWrapper(navController: NavHostController) {
         },
         Modifier
             .size(90.dp)
-            .offset(x = 290.dp, y = 20.dp)
+            .offset(x = 325.dp, y = 20.dp)
             .padding(10.dp),
     ) {
         Image(
