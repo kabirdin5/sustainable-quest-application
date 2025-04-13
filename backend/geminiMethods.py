@@ -1,0 +1,138 @@
+import base64
+import os
+import cv2
+from google import genai as genai_client_sdk
+import google.generativeai as genai_vision_sdk
+from PIL import Image
+from google.genai import types, client
+
+
+
+def AIOutput(prompt_array: list, temperature: float = 0.3, maxOutputTokens: int = 30):
+    """
+        Generates AI output using Gemini API based on the provided prompt array.
+
+        This function sends a request to the Gemini API with configurable
+        generation parameters like temperature and max output tokens.
+
+        Args:
+            prompt_array (list): List of strings or content blocks used as the prompt for the model.
+            temperature (float, optional): Controls randomness in the model output.
+                - 0 = deterministic output
+                - 1 = highly random output
+                Defaults to 0.3.
+            maxOutputTokens (int, optional): Maximum number of tokens the model can generate.
+                Defaults to 30.
+
+        Returns:
+            None: The function directly invokes the Gemini API to generate content.
+            (Consider returning the response in future versions for better flexibility.)
+    """
+
+    api_key = os.getenv('GEMINI_API_KEY')
+
+    if not api_key:
+        return ({"error": "Gemini API key not found"}), 500
+
+    client = genai_client_sdk.Client(api_key=api_key)
+    if not isinstance(prompt_array, list):
+        prompt_array = [prompt_array]
+
+    response = client.models.generate_content(
+        model="gemini-2.0-flash",
+        contents= prompt_array,
+        config=types.GenerateContentConfig(
+            temperature=temperature,  # Controls randomness of output (0 for deterministic)
+            stopSequences=["."],
+            maxOutputTokens= maxOutputTokens,
+            topK=1,  # Consider top K word choices
+            topP=1.0
+        )
+    )
+    return response.text
+
+
+def extract_key_frames(video_path, frame_interval = 30):
+    """
+       Extracts key frames from a video at a specified interval.
+
+       Args:
+           video_path (str): Path to the video file.
+           frame_interval (int, optional): Extracts one frame every `frame_interval` frames.
+                                           Defaults to 30.
+
+       Returns:
+           list: List of file paths to the extracted frame images saved locally.
+    """
+    vidcap = cv2.VideoCapture(video_path)
+    frames = []
+    success, image = vidcap.read()
+    count = 0
+    while success:
+        if count % frame_interval == 0:
+            frame_path = f"temp_frame_{count}.jpg"
+            cv2.imwrite(frame_path, image)
+            frames.append(frame_path)
+        success, image = vidcap.read()
+        count += 1
+    return frames
+
+def image_to_base64(image_path):
+    """
+        Converts an image file to a Base64 encoded string.
+
+        Args:
+            image_path (str): Path to the image file.
+
+        Returns:
+            str: Base64 encoded string representation of the image.
+    """
+    with open(image_path, "rb") as image_file:
+        return base64.b64encode(image_file.read()).decode('utf-8')
+
+def validate_video_task(video_path, assigned_task):
+    """
+        Validates whether a video shows completion of a specific task using Gemini AI.
+
+        This function:
+            1. Extracts key frames from the video.
+            2. Converts frames to Base64.
+            3. Sends the images and task prompt to Gemini AI for validation.
+            4. Returns whether the task was completed based on the AI's response.
+
+        Args:
+            video_path (str): Path to the video file.
+            assigned_task (str): Description of the task to validate (e.g., "recycling a can").
+
+        Returns:
+            str: "Task Completed" if Gemini AI detects task completion, else "Task Not Completed".
+    """
+    #Extract frames
+    os.makedirs("temp_frames", exist_ok=True)
+    frames = extract_key_frames(video_path)
+
+    # Convert Frames to Base64
+    images_base64 = [image_to_base64(frame) for frame in frames]
+
+    #Configure Gemini
+    genai_vision_sdk.configure(api_key=os.getenv("GEMINI_API_KEY"))
+    model = genai_vision_sdk.GenerativeModel("gemini-1.5-flash")
+
+    prompt = f"Do these images show someone completing the assigned task: '{assigned_task}'? Respond with only 'Yes' or 'No'. Be strict."
+
+    response = model.generate_content(
+        contents=[
+            {"role": "user", "parts": [{"text": prompt}] +
+                                      [{"inline_data": {"mime_type": "image/jpeg", "data": img}} for img in
+                                       images_base64]}
+        ]
+    )
+
+    reply = response.text.strip().lower()
+    for frame in frames:
+        os.remove(frame)
+
+    if "yes" in reply:
+        return "Task Completed"
+    else:
+        return "Task Not Completed"

@@ -1,8 +1,9 @@
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 from pymongo import MongoClient
 import os
 import requests
 from google import genai
+from geminiMethods import *
 
 app = Flask(__name__)
 
@@ -28,25 +29,81 @@ def get_data():
     data = list(collection.find({}, {"_id": 0}))
     return jsonify(data)
 
+
 @app.route('/test-gemini', methods=['GET'])
 def test_gemini():
-    api_key = os.getenv('GEMINI_API_KEY')
+    """
+    Generates a response using the Gemini API based on a prompt.
 
-    if not api_key:
-        return jsonify({"error": "Gemini API key not found"}), 500
+    This endpoint utilizes the Gemini API to analyze the prompt and generate
+    a reply.
+
+    Returns:
+        Response: A JSON response containing either:
+            - 'Gemini Response' with the model's generated text, or
+            - 'error' with error details if an exception occurs.
+
+    Raises:
+        500 Internal Server Error: If the Gemini API key is missing or an
+        unexpected error occurs during processing.
+    """
 
     try:
-        client = genai.Client(api_key=api_key)
+        # We can pass in the path of the db-stored inputted video
+        prompt = """
+                Generate one litter-picking task for my app. 
+                Don't include location (park bench, 50mtr radius)
+                Use the following format:
+                Task: <short task description>
+                Difficulty: <Easy / Medium / Hard>
+                Points: <integer>
 
-        response = client.models.generate_content(
-            model="gemini-2.0-flash",
-            contents="Describe Newcastle University in 50 words",
-        )
+                Examples:
+                Task: Pick up 5 pieces of litter
+                Difficulty: Easy
+                Points: 10
 
-        return jsonify({"Gemini Response": response.text})
+                Task: Recycle 10 cans
+                Difficulty: Medium
+                Points: 25
+
+                Task: Clean a litter hotspot completely
+                Difficulty: Hard
+                Points: 50
+
+                Only output one new task each time.
+                """
+
+        prompt2 = "look at task and determine number of points for task (1-10), just output number only"
+
+        assigned_task = AIOutput(prompt)
+        points = AIOutput(f"{prompt2} {assigned_task}")
+
+        video_path = "backend/picking up litter on the beach.mp4"
+        taskCompletionResponse = validate_video_task(video_path, assigned_task)
+
+        return jsonify({"Gemini Response": f"{assigned_task}, {points.strip()}, {taskCompletionResponse} "})
     except Exception as e:
         return jsonify({"error": "Unexpected error", "details": str(e)}), 500
 
+
+'''
+@app.route('/upload', methods=['POST'])
+def upload_video():
+    video = request.files['video']
+    assigned_task = request.form.get('assigned_task')
+
+    if not video or not assigned_task:
+        return jsonify({'error': 'Missing video or task'}), 400
+
+    UPLOAD_FOLDER = 0 # change this
+    filepath = os.path.join(UPLOAD_FOLDER, video.filename)
+    video.save(filepath)
+
+    result = validate_video_task(filepath, assigned_task)
+
+    return jsonify({'validation_result': result})
+'''
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)
