@@ -1,8 +1,7 @@
 import base64
 import os
 import cv2
-from google import genai as genai_client_sdk
-import google.generativeai as genai_vision_sdk
+from google import genai
 from PIL import Image
 from google.genai import types, client
 
@@ -34,7 +33,7 @@ def AIOutput(prompt_array: list, temperature: float = 0.3, maxOutputTokens: int 
     if not api_key:
         return ({"error": "Gemini API key not found"}), 500
 
-    client = genai_client_sdk.Client(api_key=api_key)
+    client = genai.Client(api_key=api_key)
     if not isinstance(prompt_array, list):
         prompt_array = [prompt_array]
 
