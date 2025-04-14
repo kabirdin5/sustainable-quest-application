@@ -2,7 +2,6 @@ from flask import Flask, jsonify, request
 from pymongo import MongoClient
 import os
 import requests
-from google import genai
 from gemini_utils import *
 
 app = Flask(__name__)
