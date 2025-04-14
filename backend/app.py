@@ -3,7 +3,7 @@ from pymongo import MongoClient
 import os
 import requests
 from google import genai
-from backend.gemini_methods import *
+from gemini_utils import *
 
 app = Flask(__name__)
 
