@@ -29,8 +29,8 @@ def get_data():
     return jsonify(data)
 
 
-@app.route('/test-gemini', methods=['GET'])
-def test_gemini():
+@app.route('/tasks/generate', methods=['GET'])
+def task_generate():
     """
     Generates a response using the Gemini API based on a prompt.
 
@@ -48,7 +48,6 @@ def test_gemini():
     """
 
     try:
-        # We can pass in the path of the db-stored inputted video
         prompt = """
                 Generate one litter-picking task for my app. 
                 Don't include location (park bench, 50mtr radius)
@@ -77,14 +76,35 @@ def test_gemini():
 
 
         assigned_task = AIOutput(prompt)
-        points = AIOutput(f"{prompt2} {assigned_task}")
 
+        points = AIOutput(f"{prompt2} {assigned_task}")
         video_path = "backend/picking up litter on the beach.mp4"
         taskCompletionResponse = validate_video_task(video_path, assigned_task)
 
         return jsonify({"Gemini Response": f"{assigned_task}, {points.strip()}, {taskCompletionResponse} "})
     except Exception as e:
         return jsonify({"error": "Unexpected error", "details": str(e)}), 500
+
+
+@app.route('/tasks/validate', methods=['GET','POST'])
+def task_validate():
+    # We can pass in the path of the db-stored inputted video
+    video_path = "backend/picking up litter on the beach.mp4"
+    # taskCompletionResponse = validate_video_task(video_path, assigned_task)
+
+
+@app.route('/validate', methods=['GET','POST'])
+def task_validate():
+    '''
+
+
+    '''
+    # We can pass in the path of the db-stored inputted video
+    video_path = "backend/picking up litter on the beach.mp4"
+    taskCompletionResponse = validate_video_task(video_path)
+
+    return jsonify({"Status: " : f"{taskCompletionResponse}"})
+
 
 
 '''
