@@ -75,6 +75,7 @@ def test_gemini():
 
         prompt2 = "look at task and determine number of points for task (1-10), just output number only"
 
+
         assigned_task = AIOutput(prompt)
         points = AIOutput(f"{prompt2} {assigned_task}")
 
