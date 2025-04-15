@@ -7,12 +7,20 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -24,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -52,6 +61,9 @@ fun MapScreenWrapper(navController: NavHostController) {
     val locationClient = remember {
         LocationServices.getFusedLocationProviderClient(context)
     }
+
+    var showProfileCard by remember { mutableStateOf(false) }
+
     CSC2033AndroidAppTheme {
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
             LocationPermissionHandler(
@@ -67,7 +79,7 @@ fun MapScreenWrapper(navController: NavHostController) {
     }
     IconButton(
         onClick = {
-            navController.navigate(Routes.profileScreen)
+            showProfileCard = true
         },
         Modifier
             .size(80.dp)
@@ -109,6 +121,32 @@ fun MapScreenWrapper(navController: NavHostController) {
             painter = painterResource(id = R.drawable.trophy_icon),
             contentDescription = "Profile Icon",
         )
+    }
+
+    if (showProfileCard) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.3f))
+                .clickable { showProfileCard = false }
+        )
+        Card(
+            modifier = Modifier
+                //.align(Alignment.Center)
+                .padding(24.dp)
+                .fillMaxWidth()
+                .heightIn(min = 300.dp),
+            shape = RoundedCornerShape(16.dp),
+            elevation = CardDefaults.cardElevation(12.dp)
+        ) {
+            Box(
+                Modifier
+                    .padding(16.dp)
+                    .clickable(enabled = false) {}
+            ) {
+                ProfileScreen()
+            }
+        }
     }
 }
 
