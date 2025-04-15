@@ -65,6 +65,14 @@ dependencies {
     implementation("com.google.maps.android:maps-compose-widgets:6.5.1")
     implementation("com.google.android.gms:play-services-location:21.2.0")
 
+    // CameraX dependencies
+    implementation("androidx.camera:camera-core:1.3.1")
+    implementation("androidx.camera:camera-camera2:1.3.1")
+    implementation("androidx.camera:camera-lifecycle:1.3.1")
+    implementation("androidx.camera:camera-view:1.3.1")
+    implementation("androidx.camera:camera-video:1.3.1")
+
+
     // Navigation dependencies
     implementation("androidx.navigation:navigation-compose:2.8.9")
 }
