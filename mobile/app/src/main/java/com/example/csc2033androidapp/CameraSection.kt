@@ -1,212 +1,104 @@
 package com.example.csc2033androidapp
 
 import android.Manifest
-import android.content.ContentValues
-import android.content.Context
 import android.content.pm.PackageManager
-import android.net.Uri
-import android.os.Build
-import android.provider.MediaStore
 import android.util.Log
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
-import androidx.camera.video.MediaStoreOutputOptions
-import androidx.camera.video.Quality
-import androidx.camera.video.QualitySelector
-import androidx.camera.video.Recorder
-import androidx.camera.video.Recording
-import androidx.camera.video.VideoCapture
-import androidx.camera.video.VideoRecordEvent
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.zIndex
 import androidx.core.content.ContextCompat
-import java.text.SimpleDateFormat
-import java.util.Locale
-import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.navigation.NavHostController
 
 @Composable
-fun CameraScreen() {
+fun CameraScreen(navController: NavHostController) {
     val context = LocalContext.current
-    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    val lifecycleOwner = LocalLifecycleOwner.current
 
-    val cameraProviderFuture = remember { ProcessCameraProvider.getInstance(context) }
-    val executor: ExecutorService = remember { Executors.newSingleThreadExecutor() }
-
-    var recording: Recording? by remember { mutableStateOf(null) }
-    var isRecording by remember { mutableStateOf(false) }
-    var currentVideoUri by remember { mutableStateOf<Uri?>(null) }
-
-    // Declare videoCapture here, outside of the AndroidView
-    var videoCapture: VideoCapture<Recorder>? by remember { mutableStateOf(null) }
-
-    // Handle camera permission
     var hasCameraPermission by remember { mutableStateOf(false) }
+
+    // Request camera permission
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
-        onResult = { isGranted ->
-            hasCameraPermission = isGranted
-            if (!isGranted) {
+        onResult = { granted ->
+            hasCameraPermission = granted
+            if (!granted) {
                 Log.e("CameraScreen", "Camera permission denied")
             }
         }
     )
 
-    LaunchedEffect(key1 = true) {
+    LaunchedEffect(true) {
         permissionLauncher.launch(Manifest.permission.CAMERA)
     }
 
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        if (hasCameraPermission) {
-            AndroidView(
+    if (hasCameraPermission) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            // AndroidView to provide a live camera preview using CameraX's PreviewView
+            androidx.compose.ui.viewinterop.AndroidView(
+                modifier = Modifier.fillMaxSize(),
                 factory = { ctx ->
-                    val previewView = PreviewView(ctx).apply {
-                        this.scaleType = PreviewView.ScaleType.FILL_CENTER
-                    }
+                    PreviewView(ctx).also { previewView ->
+                        previewView.scaleType = PreviewView.ScaleType.FILL_CENTER
+                        // Ensure the preview view doesn't consume clicks
+                        previewView.isClickable = false
+                        val cameraProviderFuture = ProcessCameraProvider.getInstance(ctx)
+                        cameraProviderFuture.addListener({
+                            val cameraProvider = cameraProviderFuture.get()
+                            val preview = Preview.Builder().build().apply {
+                                setSurfaceProvider(previewView.surfaceProvider)
+                            }
+                            val cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA
 
-                    val preview = Preview.Builder().build().also {
-                        it.setSurfaceProvider(previewView.surfaceProvider)
-                    }
-
-                    val recorder = Recorder.Builder()
-                        .setQualitySelector(QualitySelector.from(Quality.HIGHEST))
-                        .build()
-                    videoCapture = VideoCapture.withOutput(recorder) // Initialize videoCapture here
-
-                    val cameraSelector = CameraSelector.Builder()
-                        .requireLensFacing(CameraSelector.LENS_FACING_BACK)
-                        .build()
-
-                    cameraProviderFuture.addListener({
-                        val cameraProvider = cameraProviderFuture.get()
-                        try {
-                            if (ContextCompat.checkSelfPermission(
-                                    context,
-                                    Manifest.permission.CAMERA
-                                ) == PackageManager.PERMISSION_GRANTED
-                            ) {
+                            try {
                                 cameraProvider.unbindAll()
                                 cameraProvider.bindToLifecycle(
                                     lifecycleOwner,
                                     cameraSelector,
-                                    preview,
-                                    videoCapture
+                                    preview
                                 )
-                            } else {
-                                Log.e("CameraScreen", "Camera permission revoked after being granted")
+                            } catch (exc: Exception) {
+                                Log.e("CameraScreen", "Use case binding failed", exc)
                             }
-                        } catch (e: Exception) {
-                            Log.e("CameraScreen", "Error starting camera", e)
-                        }
-                    }, ContextCompat.getMainExecutor(ctx))
-                    previewView
-                },
-                modifier = Modifier
-                    .fillMaxSize()
-                    .weight(1f)
-            )
-
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp)
-            ) {
-                Button(
-                    modifier = Modifier.align(Alignment.Center),
-                    onClick = {
-                        // Use the nullable assertion here
-                        if (isRecording) {
-                            try {
-                                recording?.stop()
-                                isRecording = false
-                            } catch (e: SecurityException) {
-                                Log.e(
-                                    "CameraScreen",
-                                    "Security Exception: Camera permission was revoked",
-                                    e
-                                )
-                            }
-                        } else {
-                            if (ContextCompat.checkSelfPermission(
-                                    context,
-                                    Manifest.permission.CAMERA
-                                ) == PackageManager.PERMISSION_GRANTED
-                            ) {
-                                try {
-                                    val name = "MyVideo-" +
-                                            SimpleDateFormat("yyyy-MM-dd-HH-mm-ss-SSS", Locale.US)
-                                                .format(System.currentTimeMillis())
-                                    val contentValues = ContentValues().apply {
-                                        put(MediaStore.Video.Media.DISPLAY_NAME, name)
-                                    }
-
-                                    val mediaStoreOutput = MediaStoreOutputOptions.Builder(
-                                        context.contentResolver,
-                                        MediaStore.Video.Media.EXTERNAL_CONTENT_URI
-                                    ).setContentValues(contentValues).build()
-
-                                    // Use the non-null assertion operator !! here
-                                    recording = videoCapture!!.output
-                                        .prepareRecording(context, mediaStoreOutput)
-                                        .start(ContextCompat.getMainExecutor(context)) { recordEvent ->
-                                            when (recordEvent) {
-                                                is VideoRecordEvent.Start -> {
-                                                    isRecording = true
-                                                }
-
-                                                is VideoRecordEvent.Finalize -> {
-                                                    if (recordEvent.hasError()) {
-                                                        recording?.close()
-                                                        recording = null
-                                                        Log.e(
-                                                            "CameraScreen",
-                                                            "Video capture failed: ${recordEvent.error}"
-                                                        )
-                                                    } else {
-                                                        isRecording = false
-                                                        currentVideoUri = recordEvent.outputResults.outputUri
-                                                    }
-                                                }
-                                            }
-                                        }
-                                } catch (e: SecurityException) {
-                                    Log.e(
-                                        "CameraScreen",
-                                        "Security Exception: Camera permission was revoked",
-                                        e
-                                    )
-                                }
-                            } else {
-                                Log.e("CameraScreen", "Camera permission revoked after being granted")
-                            }
-                        }
-                    }) {
-                    Text(text = if (isRecording) "Stop" else "Record")
+                        }, ContextCompat.getMainExecutor(ctx))
+                    }
                 }
+            )
+            // Button that navigates back to the map screen; ensuring the button appears above with zIndex
+            Button(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(16.dp)
+                    .zIndex(1f),
+                onClick = {
+                    navController.navigate(Routes.mapScreen)
+                }
+            ) {
+                Text("Back to Map")
             }
+        }
+    } else {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Text(text = "Requesting camera permission...")
         }
     }
 }
