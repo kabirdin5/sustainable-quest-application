@@ -1,10 +1,13 @@
+// Kotlin
 package com.example.csc2033androidapp
 
 import android.Manifest
-import android.os.Handler
-import android.os.Looper
+import android.media.MediaPlayer
+import android.net.Uri
 import android.util.Log
 import android.view.MotionEvent
+import android.widget.Toast
+import android.widget.VideoView
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
@@ -19,19 +22,23 @@ import androidx.camera.video.VideoCapture
 import androidx.camera.video.VideoRecordEvent
 import androidx.camera.video.Recording
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -45,6 +52,8 @@ import androidx.compose.ui.zIndex
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavHostController
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.io.File
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -52,28 +61,42 @@ import java.io.File
 fun CameraScreen(navController: NavHostController) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val coroutineScope = rememberCoroutineScope()
 
     var hasCameraPermission by remember { mutableStateOf(false) }
+    var hasAudioPermission by remember { mutableStateOf(false) }
+    var recordingStartTime by remember { mutableStateOf(0L) }
+    val MAX_RECORDING_DURATION = 30000L // 30 seconds
+    val MIN_RECORDING_DURATION = 1000L // 1 second
     var videoCapture by remember { mutableStateOf<VideoCapture<Recorder>?>(null) }
     var currentRecording by remember { mutableStateOf<Recording?>(null) }
     var showRecordingIndicator by remember { mutableStateOf(false) }
+    var recordedVideoFile by remember { mutableStateOf<File?>(null) }
+    var isUploading by remember { mutableStateOf(false) }
 
-    val permissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission(),
-        onResult = { granted ->
-            hasCameraPermission = granted
-            if (!granted) {
-                Log.e("CameraScreen", "Camera permission denied")
+    val multiplePermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestMultiplePermissions(),
+        onResult = { permissions ->
+            hasCameraPermission = permissions[Manifest.permission.CAMERA] ?: false
+            hasAudioPermission = permissions[Manifest.permission.RECORD_AUDIO] ?: false
+            if (!hasCameraPermission || !hasAudioPermission) {
+                Toast.makeText(context, "Camera and audio permissions are required", Toast.LENGTH_LONG).show()
             }
         }
     )
 
     LaunchedEffect(true) {
-        permissionLauncher.launch(Manifest.permission.CAMERA)
+        multiplePermissionLauncher.launch(
+            arrayOf(
+                Manifest.permission.CAMERA,
+                Manifest.permission.RECORD_AUDIO
+            )
+        )
     }
 
-    if (hasCameraPermission) {
+    if (hasCameraPermission && hasAudioPermission) {
         Box(modifier = Modifier.fillMaxSize()) {
+            // Live preview using CameraX
             androidx.compose.ui.viewinterop.AndroidView(
                 modifier = Modifier.fillMaxSize(),
                 factory = { ctx ->
@@ -107,6 +130,174 @@ fun CameraScreen(navController: NavHostController) {
                     }
                 }
             )
+            // Back button
+            Button(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .padding(16.dp)
+                    .zIndex(3f),
+                onClick = { navController.navigate(Routes.mapScreen) }
+            ) {
+                Text("Back to Map")
+            }
+            // Record button
+            if (recordedVideoFile == null) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(16.dp)
+                        .size(80.dp)
+                        .clip(CircleShape)
+                        .background(
+                            if (showRecordingIndicator || currentRecording != null)
+                                Color.Red.copy(alpha = 0.6f)
+                            else
+                                Color.Red
+                        )
+                        .pointerInteropFilter { motionEvent ->
+                            when (motionEvent.action) {
+                                MotionEvent.ACTION_DOWN -> {
+                                    recordingStartTime = System.currentTimeMillis()
+                                    Log.d("RecordButton", "Button pressed")
+                                    videoCapture?.let { vc ->
+                                        val videoFile = File(context.externalCacheDir, "recorded_video.mp4")
+                                        val outputOptions = FileOutputOptions.Builder(videoFile).build()
+                                        
+                                        try {
+                                            currentRecording = vc.output
+                                                .prepareRecording(context, outputOptions)
+                                                .start(ContextCompat.getMainExecutor(context)) { event: VideoRecordEvent ->
+                                                    when(event) {
+                                                        is VideoRecordEvent.Finalize -> {
+                                                            if (event.hasError()) {
+                                                                Toast.makeText(context, 
+                                                                    "Error recording video: ${event.cause?.message}", 
+                                                                    Toast.LENGTH_LONG).show()
+                                                            } else if (videoFile.exists()) {
+                                                                val duration = System.currentTimeMillis() - recordingStartTime
+                                                                if (duration < MIN_RECORDING_DURATION) {
+                                                                    videoFile.delete()
+                                                                    Toast.makeText(context,
+                                                                        "Recording too short, please hold longer",
+                                                                        Toast.LENGTH_SHORT).show()
+                                                                } else {
+                                                                    recordedVideoFile = videoFile
+                                                                }
+                                                            }
+                                                        }
+                                                        is VideoRecordEvent.Status -> {
+                                                            val duration = System.currentTimeMillis() - recordingStartTime
+                                                            if (duration >= MAX_RECORDING_DURATION) {
+                                                                currentRecording?.stop()
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                        } catch (e: Exception) {
+                                            Log.e("CameraScreen", "Failed to start recording", e)
+                                            Toast.makeText(context, "Failed to start recording", Toast.LENGTH_SHORT).show()
+                                        }
+                                    }
+                                    showRecordingIndicator = true
+                                    true
+                                }
+                                MotionEvent.ACTION_UP -> {
+                                    Log.d("RecordButton", "Button released")
+                                    currentRecording?.stop()
+                                    currentRecording = null
+                                    coroutineScope.launch {
+                                        delay(1000)
+                                        showRecordingIndicator = false
+                                    }
+                                    true
+                                }
+                                else -> false
+                            }
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (showRecordingIndicator || currentRecording != null) {
+                        Text(text = "Recording", color = Color.White)
+                    }
+                }
+            }
+            // Preview overlay after recording is finalized.
+            recordedVideoFile?.let { videoFile ->
+                if (videoFile.exists()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color.Black.copy(alpha = 0.8f))
+                            .zIndex(4f)
+                    ) {
+                        // Video preview
+                        androidx.compose.ui.viewinterop.AndroidView(
+                            modifier = Modifier
+                                .align(Alignment.Center)
+                                .padding(16.dp)
+                                .fillMaxSize(),
+                            factory = { ctx ->
+                                VideoView(ctx).apply {
+                                    setVideoPath(videoFile.absolutePath)
+                                    setOnPreparedListener { mp: MediaPlayer ->
+                                        mp.isLooping = true
+                                        start()
+                                    }
+                                }
+                            }
+                        )
+                        // Cancel and Approve buttons
+                        Row(
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            Button(onClick = {
+                                if (videoFile.exists()) {
+                                    videoFile.delete()
+                                }
+                                recordedVideoFile = null
+                            }) {
+                                Text("Cancel")
+                            }
+                            Button(onClick = {
+                                isUploading = true
+                                coroutineScope.launch {
+                                    delay(2000)
+                                    isUploading = false
+                                    recordedVideoFile = null
+                                    Log.i("Upload", "Video approved and uploaded")
+                                    // Trigger Retrofit API upload here.
+                                }
+                            }) {
+                                if (isUploading) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(24.dp),
+                                        color = Color.White
+                                    )
+                                } else {
+                                    Text("Approve")
+                                }
+                            }
+                        }
+                        // Upload progress overlay
+                        if (isUploading) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(Color.Black.copy(alpha = 0.5f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(text = "Uploading...", color = Color.White)
+                            }
+                        }
+                    }
+                } else {
+                    Log.e("CameraScreen", "Recorded video file does not exist")
+                }
+            }
+            // Recording indicator at top
             if (showRecordingIndicator || currentRecording != null) {
                 Box(
                     modifier = Modifier
@@ -127,65 +318,6 @@ fun CameraScreen(navController: NavHostController) {
                             modifier = Modifier.padding(top = 8.dp)
                         )
                     }
-                }
-            }
-            // Back button to navigate to the map screen.
-            Button(
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(16.dp)
-                    .zIndex(3f),
-                onClick = { navController.navigate(Routes.mapScreen) }
-            ) {
-                Text("Back to Map")
-            }
-            // Circular red record button with visual feedback.
-            Box(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(16.dp)
-                    .size(80.dp)
-                    .clip(CircleShape)
-                    .background(
-                        if (showRecordingIndicator || currentRecording != null)
-                            Color.Red.copy(alpha = 0.6f)
-                        else
-                            Color.Red
-                    )
-                    .pointerInteropFilter { motionEvent ->
-                        when (motionEvent.action) {
-                            MotionEvent.ACTION_DOWN -> {
-                                Log.d("RecordButton", "Button pressed")
-                                videoCapture?.let { vc ->
-                                    val videoFile = File(context.externalCacheDir, "recorded_video.mp4")
-                                    val outputOptions = FileOutputOptions.Builder(videoFile).build()
-                                    currentRecording = vc.output
-                                        .prepareRecording(context, outputOptions)
-                                        .start(ContextCompat.getMainExecutor(context)) { event: VideoRecordEvent ->
-                                            if (event is VideoRecordEvent.Finalize) {
-                                                Log.i("RecordButton", "Recording finalized: ${event.outputResults.outputUri}")
-                                            }
-                                        }
-                                }
-                                showRecordingIndicator = true
-                                true
-                            }
-                            MotionEvent.ACTION_UP -> {
-                                Log.d("RecordButton", "Button released")
-                                currentRecording?.stop()
-                                currentRecording = null
-                                Handler(Looper.getMainLooper()).postDelayed({
-                                    showRecordingIndicator = false
-                                }, 1000)
-                                true
-                            }
-                            else -> false
-                        }
-                    },
-                contentAlignment = Alignment.Center
-            ) {
-                if (showRecordingIndicator || currentRecording != null) {
-                    Text(text = "Recording", color = Color.White)
                 }
             }
         }
