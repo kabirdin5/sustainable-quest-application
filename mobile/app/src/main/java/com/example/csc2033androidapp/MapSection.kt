@@ -7,12 +7,20 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -52,6 +60,9 @@ fun MapScreenWrapper(navController: NavHostController) {
     val locationClient = remember {
         LocationServices.getFusedLocationProviderClient(context)
     }
+
+    var showLeaderboardCard by remember { mutableStateOf(false) }
+
     CSC2033AndroidAppTheme {
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
             LocationPermissionHandler(
@@ -98,7 +109,7 @@ fun MapScreenWrapper(navController: NavHostController) {
 
     IconButton(
         onClick = {
-            navController.navigate(Routes.leaderboardScreen)
+            showLeaderboardCard = true
         },
         Modifier
             .size(90.dp)
@@ -109,6 +120,32 @@ fun MapScreenWrapper(navController: NavHostController) {
             painter = painterResource(id = R.drawable.trophy_icon),
             contentDescription = "Profile Icon",
         )
+    }
+
+    if (showLeaderboardCard) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.3f))
+                .clickable { showLeaderboardCard = false}
+        )
+        Card(
+            modifier = Modifier
+            //.allign(Alignment.Center)
+                .padding(24.dp)
+                .fillMaxWidth()
+                .heightIn(min = 300.dp),
+            shape = RoundedCornerShape(16.dp),
+            elevation = CardDefaults.cardElevation(12.dp)
+        ){
+            Box(
+                Modifier
+                    .padding(16.dp)
+                    .clickable(enabled = false) {}
+            ) {
+                LeaderboardScreen(navController)
+            }
+        }
     }
 }
 
