@@ -30,6 +30,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
@@ -59,32 +60,43 @@ import java.io.File
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun CameraScreen(navController: NavHostController) {
+    // Get context and lifecycle owner from Compose environment.
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val coroutineScope = rememberCoroutineScope()
 
+    // Mutable state for the reminder dialog.
+    var showReminderDialog by remember { mutableStateOf(true) }
+
+    // Mutable states to track permissions and recording state.
     var hasCameraPermission by remember { mutableStateOf(false) }
     var hasAudioPermission by remember { mutableStateOf(false) }
     var recordingStartTime by remember { mutableStateOf(0L) }
-    val MAX_RECORDING_DURATION = 30000L // 30 seconds
-    val MIN_RECORDING_DURATION = 1000L // 1 second
+    val MAX_RECORDING_DURATION = 30000L // Maximum recording duration (30 seconds)
+    val MIN_RECORDING_DURATION = 1000L  // Minimum recording duration (1 second)
     var videoCapture by remember { mutableStateOf<VideoCapture<Recorder>?>(null) }
     var currentRecording by remember { mutableStateOf<Recording?>(null) }
     var showRecordingIndicator by remember { mutableStateOf(false) }
     var recordedVideoFile by remember { mutableStateOf<File?>(null) }
     var isUploading by remember { mutableStateOf(false) }
 
+    // Launcher for requesting camera and audio permissions.
     val multiplePermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions(),
         onResult = { permissions ->
             hasCameraPermission = permissions[Manifest.permission.CAMERA] ?: false
             hasAudioPermission = permissions[Manifest.permission.RECORD_AUDIO] ?: false
             if (!hasCameraPermission || !hasAudioPermission) {
-                Toast.makeText(context, "Camera and audio permissions are required", Toast.LENGTH_LONG).show()
+                Toast.makeText(
+                    context,
+                    "Camera and audio permissions are required",
+                    Toast.LENGTH_LONG
+                ).show()
             }
         }
     )
 
+    // Request permissions on first launch.
     LaunchedEffect(true) {
         multiplePermissionLauncher.launch(
             arrayOf(
@@ -94,9 +106,23 @@ fun CameraScreen(navController: NavHostController) {
         )
     }
 
+    // If permissions granted, display camera preview and recording controls.
     if (hasCameraPermission && hasAudioPermission) {
         Box(modifier = Modifier.fillMaxSize()) {
-            // Live preview using CameraX
+            // Display reminder popup when the screen is opened.
+            if (showReminderDialog) {
+                AlertDialog(
+                    onDismissRequest = { /* Prevent dismiss */ },
+                    title = { Text(text = "Reminder") },
+                    text = { Text("Remember to record the litter as you pick it up.") },
+                    confirmButton = {
+                        Button(onClick = { showReminderDialog = false }) {
+                            Text("Got It")
+                        }
+                    }
+                )
+            }
+            // Setup CameraX live preview using AndroidView interoperability.
             androidx.compose.ui.viewinterop.AndroidView(
                 modifier = Modifier.fillMaxSize(),
                 factory = { ctx ->
@@ -105,6 +131,7 @@ fun CameraScreen(navController: NavHostController) {
                         previewView.isClickable = false
                         val cameraProviderFuture = ProcessCameraProvider.getInstance(ctx)
                         cameraProviderFuture.addListener({
+                            // Set up camera preview and video capture.
                             val cameraProvider = cameraProviderFuture.get()
                             val preview = Preview.Builder().build().apply {
                                 setSurfaceProvider(previewView.surfaceProvider)
@@ -130,7 +157,7 @@ fun CameraScreen(navController: NavHostController) {
                     }
                 }
             )
-            // Back button
+            // Back button to navigate back to the map screen.
             Button(
                 modifier = Modifier
                     .align(Alignment.TopStart)
@@ -140,7 +167,7 @@ fun CameraScreen(navController: NavHostController) {
             ) {
                 Text("Back to Map")
             }
-            // Record button
+            // Render Record button if no video is recorded yet.
             if (recordedVideoFile == null) {
                 Box(
                     modifier = Modifier
@@ -162,7 +189,6 @@ fun CameraScreen(navController: NavHostController) {
                                     videoCapture?.let { vc ->
                                         val videoFile = File(context.externalCacheDir, "recorded_video.mp4")
                                         val outputOptions = FileOutputOptions.Builder(videoFile).build()
-                                        
                                         try {
                                             currentRecording = vc.output
                                                 .prepareRecording(context, outputOptions)
@@ -170,16 +196,20 @@ fun CameraScreen(navController: NavHostController) {
                                                     when(event) {
                                                         is VideoRecordEvent.Finalize -> {
                                                             if (event.hasError()) {
-                                                                Toast.makeText(context, 
-                                                                    "Error recording video: ${event.cause?.message}", 
-                                                                    Toast.LENGTH_LONG).show()
+                                                                Toast.makeText(
+                                                                    context,
+                                                                    "Error recording video: ${event.cause?.message}",
+                                                                    Toast.LENGTH_LONG
+                                                                ).show()
                                                             } else if (videoFile.exists()) {
                                                                 val duration = System.currentTimeMillis() - recordingStartTime
                                                                 if (duration < MIN_RECORDING_DURATION) {
                                                                     videoFile.delete()
-                                                                    Toast.makeText(context,
+                                                                    Toast.makeText(
+                                                                        context,
                                                                         "Recording too short, please hold longer",
-                                                                        Toast.LENGTH_SHORT).show()
+                                                                        Toast.LENGTH_SHORT
+                                                                    ).show()
                                                                 } else {
                                                                     recordedVideoFile = videoFile
                                                                 }
@@ -221,7 +251,7 @@ fun CameraScreen(navController: NavHostController) {
                     }
                 }
             }
-            // Preview overlay after recording is finalized.
+            // Display recorded video preview overlay if a video file exists.
             recordedVideoFile?.let { videoFile ->
                 if (videoFile.exists()) {
                     Box(
@@ -230,7 +260,6 @@ fun CameraScreen(navController: NavHostController) {
                             .background(Color.Black.copy(alpha = 0.8f))
                             .zIndex(4f)
                     ) {
-                        // Video preview
                         androidx.compose.ui.viewinterop.AndroidView(
                             modifier = Modifier
                                 .align(Alignment.Center)
@@ -246,7 +275,6 @@ fun CameraScreen(navController: NavHostController) {
                                 }
                             }
                         )
-                        // Cancel and Approve buttons
                         Row(
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
@@ -268,7 +296,6 @@ fun CameraScreen(navController: NavHostController) {
                                     isUploading = false
                                     recordedVideoFile = null
                                     Log.i("Upload", "Video approved and uploaded")
-                                    // Trigger Retrofit API upload here.
                                 }
                             }) {
                                 if (isUploading) {
@@ -281,7 +308,6 @@ fun CameraScreen(navController: NavHostController) {
                                 }
                             }
                         }
-                        // Upload progress overlay
                         if (isUploading) {
                             Box(
                                 modifier = Modifier
@@ -297,7 +323,6 @@ fun CameraScreen(navController: NavHostController) {
                     Log.e("CameraScreen", "Recorded video file does not exist")
                 }
             }
-            // Recording indicator at top
             if (showRecordingIndicator || currentRecording != null) {
                 Box(
                     modifier = Modifier
