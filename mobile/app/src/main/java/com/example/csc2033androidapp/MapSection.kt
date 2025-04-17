@@ -144,7 +144,7 @@ fun MapScreenWrapper(navController: NavHostController) {
                 .offset(x = 340.dp, y = 75.dp)
                 .size(60.dp)
                 .background(Color.Red, shape = CircleShape)
-                .border(1.dp, Color.Black, CircleShape)
+                .border(2.dp, Color.Black, CircleShape)
                 .zIndex(2f)
         ) {
             Icon(
