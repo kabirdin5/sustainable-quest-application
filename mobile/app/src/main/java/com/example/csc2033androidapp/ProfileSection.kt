@@ -1,5 +1,6 @@
 package com.example.csc2033androidapp
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +17,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Divider
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,17 +33,30 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+@SuppressLint("Range")
 @Composable
 fun ProfileScreen() {
-    val profileName = "F3ARxThunderZ"
-    val dailyStreak = "10"
-    val totalPoints = "1234"
-    val tasksCompleted = "25"
-    val startDate = "17-04-2025"
+    var profileName by remember { mutableStateOf("") }
+    var dailyStreak by remember { mutableStateOf("") }
+    var totalPoints by remember { mutableStateOf("") }
+    var tasksCompleted by remember { mutableStateOf("") }
+    var startDate by remember { mutableStateOf("") }
+
+    profileName = "F3ARxThunderZ"
+    dailyStreak = 10.toString()
+    totalPoints = 76.toString()
+    tasksCompleted = 25.toString()
+    startDate = "17-04-2025"
+
+    val totalPointsInt = totalPoints.toIntOrNull() ?: 0
+    val levelCap = 20
+    val currentLevel = (totalPointsInt / levelCap) + 1
+    val levelProgress = (totalPointsInt % levelCap).toFloat() / levelCap.toFloat()
 
     Column(
         Modifier
@@ -87,7 +104,7 @@ fun ProfileScreen() {
             )
         }
 
-        Spacer(modifier = Modifier.height(100.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
         Column(
             modifier = Modifier
@@ -95,6 +112,39 @@ fun ProfileScreen() {
                 .offset(x = 20.dp),
             horizontalAlignment = Alignment.Start
         ) {
+            Text(text = "Level $currentLevel",
+                modifier = Modifier
+                    .padding(bottom = 10.dp)
+                    .offset(x = (2).dp),
+                fontSize = 23.sp,
+                fontStyle = FontStyle.Italic,
+                fontWeight = FontWeight.Bold)
+
+            LinearProgressIndicator(
+                progress = { levelProgress },
+                modifier = Modifier
+                    .fillMaxWidth(0.9f)
+                    .height(20.dp)
+                    .offset(x = (-5).dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(Color.LightGray) ,
+                color = Color(0xFFDAA520),
+                trackColor = Color.Transparent
+            )
+
+            Spacer(modifier = Modifier.height(5.dp))
+
+            HorizontalDivider(
+                modifier = Modifier
+                    .padding(vertical = 16.dp)
+                    .offset(x = (-18).dp)
+                    .fillMaxWidth(1.2f),
+                thickness = 1.dp,
+                color = Color.DarkGray
+            )
+
+            Spacer(modifier = Modifier.height(5.dp))
+
             Text(text = "Daily Streak: $dailyStreak", fontSize = 18.sp)
             Spacer(modifier = Modifier.height(10.dp))
             Text(text = "Total Points: $totalPoints", fontSize = 18.sp)
