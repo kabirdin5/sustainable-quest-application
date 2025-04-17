@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -33,12 +35,17 @@ import androidx.compose.ui.unit.sp
 
 @Composable
 fun ProfileScreen() {
-    var profileName by remember { mutableStateOf("") }
-    profileName = "F3ARxThunderZ"
+    val profileName = "F3ARxThunderZ"
+    val dailyStreak = "10"
+    val totalPoints = "1234"
+    val tasksCompleted = "25"
+    val startDate = "17-04-2025"
+
     Column(
         Modifier
             .fillMaxSize()
-            .background(Color(0xFF87CEEB)),
+            .background(Color(0xFF87CEEB))
+            .padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top,
     ) {
@@ -46,7 +53,7 @@ fun ProfileScreen() {
             profileName,
             modifier = Modifier.padding(top = 20.dp),
             style = MaterialTheme.typography.headlineSmall.copy(
-                fontSize = 40.sp,
+                fontSize = 37.sp,
                 fontWeight = FontWeight.Bold
             )
         )
@@ -55,8 +62,8 @@ fun ProfileScreen() {
 
         Image(
             painter = painterResource(id = R.drawable.profile_icon),
-            contentDescription = "Logo",
-            Modifier
+            contentDescription = "Profile Picture",
+            modifier = Modifier
                 .size(250.dp)
                 .clip(RoundedCornerShape(50.dp))
         )
@@ -78,7 +85,23 @@ fun ProfileScreen() {
                 text = "Edit Profile",
                 style = TextStyle(fontSize = 15.sp)
             )
+        }
 
+        Spacer(modifier = Modifier.height(100.dp))
+
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .offset(x = 20.dp),
+            horizontalAlignment = Alignment.Start
+        ) {
+            Text(text = "Daily Streak: $dailyStreak", fontSize = 18.sp)
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(text = "Total Points: $totalPoints", fontSize = 18.sp)
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(text = "Tasks Completed: $tasksCompleted", fontSize = 18.sp)
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(text = "Start Date: $startDate", fontSize = 18.sp)
         }
     }
 }
