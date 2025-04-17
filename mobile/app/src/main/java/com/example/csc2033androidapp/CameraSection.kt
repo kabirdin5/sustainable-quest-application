@@ -56,7 +56,6 @@ fun CameraScreen(navController: NavHostController) {
     var hasCameraPermission by remember { mutableStateOf(false) }
     var videoCapture by remember { mutableStateOf<VideoCapture<Recorder>?>(null) }
     var currentRecording by remember { mutableStateOf<Recording?>(null) }
-    // Temporary flag for testing indicator UI even after releasing the button
     var showRecordingIndicator by remember { mutableStateOf(false) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -75,21 +74,18 @@ fun CameraScreen(navController: NavHostController) {
 
     if (hasCameraPermission) {
         Box(modifier = Modifier.fillMaxSize()) {
-            // Live camera preview with video capture use case.
             androidx.compose.ui.viewinterop.AndroidView(
                 modifier = Modifier.fillMaxSize(),
                 factory = { ctx ->
                     PreviewView(ctx).also { previewView ->
                         previewView.scaleType = PreviewView.ScaleType.FILL_CENTER
                         previewView.isClickable = false
-
                         val cameraProviderFuture = ProcessCameraProvider.getInstance(ctx)
                         cameraProviderFuture.addListener({
                             val cameraProvider = cameraProviderFuture.get()
                             val preview = Preview.Builder().build().apply {
                                 setSurfaceProvider(previewView.surfaceProvider)
                             }
-                            // Initialize Recorder and VideoCapture use case.
                             val recorder = Recorder.Builder()
                                 .setQualitySelector(QualitySelector.from(Quality.HIGHEST))
                                 .build()
@@ -111,7 +107,6 @@ fun CameraScreen(navController: NavHostController) {
                     }
                 }
             )
-            // Recording indicator overlay (visible when recording)
             if (showRecordingIndicator || currentRecording != null) {
                 Box(
                     modifier = Modifier
@@ -120,14 +115,12 @@ fun CameraScreen(navController: NavHostController) {
                     contentAlignment = Alignment.Center
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        // Circular red dot
                         Box(
                             modifier = Modifier
                                 .size(16.dp)
                                 .clip(CircleShape)
                                 .background(Color.Red)
                         )
-                        // "Recording..." text
                         Text(
                             text = "Recording...",
                             color = Color.White,
@@ -136,22 +129,29 @@ fun CameraScreen(navController: NavHostController) {
                     }
                 }
             }
-            // Button to navigate back to the map screen.
+            // Back button to navigate to the map screen.
             Button(
                 modifier = Modifier
                     .align(Alignment.TopStart)
                     .padding(16.dp)
-                    .zIndex(1f),
+                    .zIndex(3f),
                 onClick = { navController.navigate(Routes.mapScreen) }
             ) {
                 Text("Back to Map")
             }
-            // Recording button: start recording on press and stop when released.
-            Button(
+            // Circular red record button with visual feedback.
+            Box(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(16.dp)
-                    .zIndex(2f)
+                    .size(80.dp)
+                    .clip(CircleShape)
+                    .background(
+                        if (showRecordingIndicator || currentRecording != null)
+                            Color.Red.copy(alpha = 0.6f)
+                        else
+                            Color.Red
+                    )
                     .pointerInteropFilter { motionEvent ->
                         when (motionEvent.action) {
                             MotionEvent.ACTION_DOWN -> {
@@ -163,12 +163,10 @@ fun CameraScreen(navController: NavHostController) {
                                         .prepareRecording(context, outputOptions)
                                         .start(ContextCompat.getMainExecutor(context)) { event: VideoRecordEvent ->
                                             if (event is VideoRecordEvent.Finalize) {
-                                                Log.i("RecordButton",
-                                                    "Recording finalized: ${event.outputResults.outputUri}")
+                                                Log.i("RecordButton", "Recording finalized: ${event.outputResults.outputUri}")
                                             }
                                         }
                                 }
-                                // Ensure the indicator shows up:
                                 showRecordingIndicator = true
                                 true
                             }
@@ -176,7 +174,6 @@ fun CameraScreen(navController: NavHostController) {
                                 Log.d("RecordButton", "Button released")
                                 currentRecording?.stop()
                                 currentRecording = null
-                                // Keep the indicator on for 1 second after release for testing
                                 Handler(Looper.getMainLooper()).postDelayed({
                                     showRecordingIndicator = false
                                 }, 1000)
@@ -185,9 +182,11 @@ fun CameraScreen(navController: NavHostController) {
                             else -> false
                         }
                     },
-                onClick = {}
+                contentAlignment = Alignment.Center
             ) {
-                Text("Hold to Record")
+                if (showRecordingIndicator || currentRecording != null) {
+                    Text(text = "Recording", color = Color.White)
+                }
             }
         }
     } else {
