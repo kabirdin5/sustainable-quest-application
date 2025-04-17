@@ -18,12 +18,16 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AlertDialogDefaults.containerColor
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -42,6 +46,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavHostController
 import com.google.android.gms.location.FusedLocationProviderClient
@@ -133,6 +138,22 @@ fun MapScreenWrapper(navController: NavHostController) {
                 .background(Color.Black.copy(alpha = 0.3f))
                 .clickable { showProfileCard = false }
         )
+        IconButton(
+            onClick = { showProfileCard = false },
+            modifier = Modifier
+                .offset(x = 340.dp, y = 75.dp)
+                .size(60.dp)
+                .background(Color.Red, shape = CircleShape)
+                .border(1.dp, Color.Black, CircleShape)
+                .zIndex(2f)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Close,
+                contentDescription = "Close",
+                tint = Color.Black,
+                modifier = Modifier.size(50.dp),
+            )
+        }
         Card(
             Modifier
                 .offset(y = 70.dp)
@@ -146,6 +167,7 @@ fun MapScreenWrapper(navController: NavHostController) {
                     containerColor = Color(0xFF87CEEB)
                     )
         ) {
+
             Box(
                 Modifier
                     .padding(16.dp)
@@ -154,8 +176,10 @@ fun MapScreenWrapper(navController: NavHostController) {
                 ProfileScreen()
             }
         }
+
     }
 }
+
 
 
 @Composable
