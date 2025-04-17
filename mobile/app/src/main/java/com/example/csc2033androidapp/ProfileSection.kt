@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,10 +16,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Divider
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -115,17 +117,19 @@ fun ProfileScreen() {
             Text(text = "Level $currentLevel",
                 modifier = Modifier
                     .padding(bottom = 10.dp)
-                    .offset(x = (2).dp),
-                fontSize = 23.sp,
+                    .offset(x = (7).dp),
+                fontSize = 24.sp,
                 fontStyle = FontStyle.Italic,
                 fontWeight = FontWeight.Bold)
+
 
             LinearProgressIndicator(
                 progress = { levelProgress },
                 modifier = Modifier
-                    .fillMaxWidth(0.9f)
-                    .height(20.dp)
-                    .offset(x = (-5).dp)
+                    //.fillMaxWidth(1.3f)
+                    .width(250.dp)
+                    .height(16.dp)
+                    .offset(x = (0).dp)
                     .clip(RoundedCornerShape(8.dp))
                     .background(Color.LightGray) ,
                 color = Color(0xFFDAA520),
@@ -145,13 +149,50 @@ fun ProfileScreen() {
 
             Spacer(modifier = Modifier.height(5.dp))
 
-            Text(text = "Daily Streak: $dailyStreak", fontSize = 18.sp)
-            Spacer(modifier = Modifier.height(10.dp))
-            Text(text = "Total Points: $totalPoints", fontSize = 18.sp)
-            Spacer(modifier = Modifier.height(10.dp))
-            Text(text = "Tasks Completed: $tasksCompleted", fontSize = 18.sp)
-            Spacer(modifier = Modifier.height(10.dp))
-            Text(text = "Start Date: $startDate", fontSize = 18.sp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    painter = painterResource(id = R.drawable.fire_icon),
+                    contentDescription = "Daily Streak",
+                    tint = Color.Black,
+                    modifier = Modifier.size(27.dp)
+                )
+                Spacer(modifier = Modifier.width(3.dp))
+                Text(text = "Daily Streak: $dailyStreak", fontSize = 22.sp)
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    painter = painterResource(id = R.drawable.points_icon),
+                    contentDescription = "Total Points",
+                    tint = Color.Black,
+                    modifier = Modifier.size(27.dp)
+                )
+                Spacer(modifier = Modifier.width(3.dp))
+                Text(text = "Total Points: $totalPoints", fontSize = 22.sp)
+            }
+            Spacer(modifier = Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    painter = painterResource(id = R.drawable.clipboard_icon),
+                    contentDescription = "Tasks Completed",
+                    tint = Color.Black,
+                    modifier = Modifier.size(27.dp)
+                )
+                Spacer(modifier = Modifier.width(3.dp))
+                Text(text = "Tasks Completed: $tasksCompleted", fontSize = 22.sp)
+            }
+            Spacer(modifier = Modifier.height(7.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    painter = painterResource(id = R.drawable.calendar_icon),
+                    contentDescription = "Start Date",
+                    tint = Color.Black,
+                    modifier = Modifier.size(27.dp)
+                )
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(text = "Start Date: $startDate", fontSize = 22.sp)
+            }
+
         }
     }
 }
