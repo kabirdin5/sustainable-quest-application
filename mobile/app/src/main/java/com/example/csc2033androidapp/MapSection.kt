@@ -86,7 +86,7 @@ fun MapScreenWrapper(navController: NavHostController) {
     }
     IconButton(
         onClick = {
-            navController.navigate(Routes.profileScreen)
+            showProfileCard = true
         },
         Modifier
             .size(80.dp)
@@ -165,6 +165,7 @@ fun MapScreenWrapper(navController: NavHostController) {
             colors = CardDefaults.cardColors(
                 containerColor = Color(0xFF87CEEB)
             )
+
         ) {
 
             Box(
@@ -204,6 +205,8 @@ fun MapScreenWrapper(navController: NavHostController) {
         }
     }
 }
+
+
 
 @Composable
 fun LocationPermissionHandler(
