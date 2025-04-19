@@ -222,8 +222,8 @@ def get_leaderboard():
     Returns a leaderboard of top 15 users sorted by points in descending order.
     """
     try:
-        top15leaderboard = list(users.find({}, {"_id": 0, "username": 1, "points": 1}).sort("points", -1).limit(15))
-        return jsonify(top15leaderboard)
+        top20leaderboard = list(users.find({}, {"_id": 0, "username": 1, "points": 1}).sort("points", -1).limit(20))
+        return jsonify(top20leaderboard)
     except Exception as e:
         return jsonify({"error": "Unable to fetch leaderboard", "details": str(e)}), 500
 
