@@ -25,7 +25,7 @@ class VideoMetaData(BaseModel):
     videoLength: float
     videoFormat: str
     location: GeoJSONPoint
-    videoTimestamp: datetimes
+    videoTimestamp: datetime
 
 class SubmissionModel(BaseModel):
     user_id: str
