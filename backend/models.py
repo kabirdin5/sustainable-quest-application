@@ -8,7 +8,6 @@ class UserModel(BaseModel):
     password: str
     role: str = "user"
     totalCompletedTasks: int = 0
-    submissions: List[str] = []
     points: int = 0
     dailyStreak: int = 0
     profilePic: Optional[str] = None
@@ -18,11 +17,15 @@ class TrashTypeModel(BaseModel):
     trashType: str
     pointReward: int
 
+class GeoJSONPoint(BaseModel):
+    type: str = Field(default="Point", const=True)
+    coordinates: List[float]  # [longitude, latitude]
+
 class VideoMetaData(BaseModel):
     videoLength: float
     videoFormat: str
-    location: dict
-    videoTimestamp: datetime
+    location: GeoJSONPoint
+    videoTimestamp: datetimes
 
 class SubmissionModel(BaseModel):
     user_id: str
