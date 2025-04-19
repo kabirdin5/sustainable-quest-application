@@ -1,32 +1,24 @@
 from flask import Flask, jsonify, request
 from pymongo import MongoClient
-import os
-import requests
 from gemini_utils import *
+from flask_pydantic import validate
+from models import UserModel, TrashTypeModel, SubmissionModel
+from datetime import datetime
 
 app = Flask(__name__)
 
 # Connect to MongoDB (Mongo container name in docker-compose)
 client = MongoClient("mongodb://trash_rush_db:27017/")
 db = client.trash_rush_database
-collection = db.test_collection
+
+# Collections
+users = db.users
+trashtypes = db.trashtypes
+submissions = db.submissions
 
 @app.route('/')
 def home():
     return jsonify({"message": "Welcome to Trash Rush Backend!"})
-
-@app.route('/add', methods=['POST'])
-def add_data():
-    """Insert a sample document into MongoDB"""
-    sample_data = {"name": "Trash Item", "category": "Plastic"}
-    collection.insert_one(sample_data)
-    return jsonify({"message": "Data added!"})
-
-@app.route('/get', methods=['GET'])
-def get_data():
-    """Fetch all documents from MongoDB"""
-    data = list(collection.find({}, {"_id": 0}))
-    return jsonify(data)
 
 
 @app.route('/test-gemini', methods=['GET'])
