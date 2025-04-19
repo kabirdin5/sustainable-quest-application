@@ -21,8 +21,8 @@ def home():
     return jsonify({"message": "Welcome to Trash Rush Backend!"})
 
 
-@app.route('/test-gemini', methods=['GET'])
-def test_gemini():
+@app.route('/tasks/generate', methods=['GET'])
+def task_generate():
     """
     Generates a response using the Gemini API based on a prompt.
 
@@ -40,7 +40,6 @@ def test_gemini():
     """
 
     try:
-        # We can pass in the path of the db-stored inputted video
         prompt = """
                 Generate one litter-picking task for my app. 
                 Don't include location (park bench, 50mtr radius)
@@ -67,15 +66,95 @@ def test_gemini():
 
         prompt2 = "look at task and determine number of points for task (1-10), just output number only"
 
+
         assigned_task = AIOutput(prompt)
+
         points = AIOutput(f"{prompt2} {assigned_task}")
 
-        video_path = "backend/picking up litter on the beach.mp4"
-        taskCompletionResponse = validate_video_task(video_path, assigned_task)
 
-        return jsonify({"Gemini Response": f"{assigned_task}, {points.strip()}, {taskCompletionResponse} "})
+        return jsonify({
+            "Gemini Response": f"{assigned_task}, {points.strip()}, {taskCompletionResponse} "})
     except Exception as e:
         return jsonify({"error": "Unexpected error", "details": str(e)}), 500
+
+
+@app.route('/tasks/validate', methods=['GET','POST'])
+def task_validate():
+    '''
+    Validates whether a video shows completion of a specific assigned task.
+
+    This endpoint expects a JSON payload containing:
+        - 'video_path': Path to the video file to be validated.
+        - 'task': Description of the assigned task to check for.
+
+    The function uses the validate_video_task() function to extract key frames
+    from the video, send them to the Gemini AI model along with the task prompt,
+    and returns whether the task was completed.
+
+    Request Body (JSON):
+        {
+            "video_path": "<path_to_video>",
+            "task": "<task_description>"
+        }
+
+    Returns:
+        JSON response:
+            - 200 OK: {"validation_result": "Task Completed" or "Task Not Completed"}
+            - 400 Bad Request: {"error": "Missing video_path or task"}
+            - 500 Internal Server Error: {"error": "Unexpected error", "details": "<error details>"}
+
+    '''
+    # We can pass in the path of the db-stored inputted video
+    video_path = "backend/picking up litter on the beach.mp4"
+    # taskCompletionResponse = validate_video_task(video_path, assigned_task)
+    try:
+        data = request.get_json()
+        video_path = data.get("video_path")
+        task = data.get("task")
+
+        if not video_path or not task:
+            return jsonify({"error": "Missing video_path or task"}), 400
+
+        result = validate_video_task(video_path, task)
+        return jsonify({"validation_result": result})
+    except Exception as e:
+        return jsonify({"error": "Unexpected error", "details": str(e)}), 500
+
+@app.route('/validate', methods=['GET','POST'])
+def task_validate_video_only():
+    """
+    Validates whether a video shows completion of any task (litter disposal), without specifying a task prompt.
+
+    This endpoint expects a JSON payload containing:
+        - 'video_path': Path to the video file to be validated.
+
+    The validate_video_task() function is called without a specific task prompt,
+    which may result in less accurate or generic validation.
+
+    Request Body (JSON):
+        {
+            "video_path": "<path_to_video>"
+        }
+
+    Returns:
+        JSON response:
+            - 200 OK: {"validation_result": "Task Completed" or "Task Not Completed"}
+            - 400 Bad Request: {"error": "Missing video_path"}
+            - 500 Internal Server Error: {"error": "Unexpected error", "details": "<error details>"}
+    """
+    # We can pass in the path of the db-stored inputted video
+    try:
+        data = request.get_json()
+        video_path = data.get("video_path")
+
+        if not video_path:
+            return jsonify({"error": "Missing video_path"}), 400
+
+        result = validate_video_task(video_path)
+        return jsonify({"validation_result": result})
+    except Exception as e:
+        return jsonify({"error": "Unexpected error", "details": str(e)}), 500
+
 
 
 '''

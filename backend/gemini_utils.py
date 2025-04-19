@@ -90,7 +90,7 @@ def image_to_base64(image_path):
     with open(image_path, "rb") as image_file:
         return base64.b64encode(image_file.read()).decode('utf-8')
 
-def validate_video_task(video_path, assigned_task):
+def validate_video_task(video_path, assigned_task = None):
     """
         Validates whether a video shows completion of a specific task using Gemini AI.
 
@@ -117,9 +117,12 @@ def validate_video_task(video_path, assigned_task):
     #Configure Gemini
     genai_vision_sdk.configure(api_key=os.getenv("GEMINI_API_KEY"))
     model = genai_vision_sdk.GenerativeModel("gemini-1.5-flash")
-
-    prompt = f"Do these images show someone completing the assigned task: '{assigned_task}'? Respond with only 'Yes' or 'No'. Be strict."
-
+    if assigned_task:
+        prompt = f"Do these images show someone completing the assigned task: '{assigned_task}'? Respond with only 'Yes' or 'No'. Be strict."
+    else:
+        prompt = ("Analyse this video and check if any litter was disposed of."
+                  "If litter was disposed of, return the name of the item (e.g., 'Coke can', 'Walkers crisp packet', 'Plastic water bottle')."
+                  "If no litter was disposed of, clearly state that (e.g., 'Coke can wasn't disposed', or 'No litter disposed')")
     response = model.generate_content(
         contents=[
             {"role": "user", "parts": [{"text": prompt}] +
@@ -135,4 +138,4 @@ def validate_video_task(video_path, assigned_task):
     if "yes" in reply:
         return "Task Completed"
     else:
-        return "Task Not Completed"
+        return "Task Not Completed" if assigned_task != None else ""
