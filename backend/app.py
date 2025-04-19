@@ -187,5 +187,38 @@ def get_leaderboard():
         return jsonify({"error": "Unable to fetch leaderboard", "details": str(e)}), 500
 
 
+@app.route('/heatmap', methods=['GET'])
+def get_heatmap_data():
+    """
+    Returns location-based heatmap data based on approved submissions.
+    """
+    try:
+        approved_submissions = submissions.find(
+            {"submissionStatus": "approved"},
+            {
+                "_id": 0,
+                "videoMetaData.location": 1,
+                "pointsAwarded": 1,
+                "validationTimestamp": 1
+            }
+        )
+
+        heatmap_data = []
+        for submission in approved_submissions:
+            location = submission.get("videoMetaData", {}).get("location")
+            points = submission.get("pointsAwarded", 0)
+            validation_time = submission.get("validationTimestamp")
+            if location and validation_time:
+                heatmap_data.append({
+                    "location": location,
+                    "strength": points,
+                    "validationTime": validation_time
+                })
+
+        return jsonify(heatmap_data)
+    except Exception as e:
+        return jsonify({"error": "Unable to fetch heatmap data", "details": str(e)}), 500
+
+
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)
