@@ -34,7 +34,7 @@ class MainActivity : ComponentActivity() {
                     ProfileScreen()
                 }
                 composable(Routes.leaderboardScreen) {
-                    LeaderboardScreen()
+                    LeaderboardScreen(navController)
                 }
                 composable(Routes.cameraScreen) {
                     CameraScreen(navController)

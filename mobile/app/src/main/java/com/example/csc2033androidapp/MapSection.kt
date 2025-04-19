@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -68,6 +69,7 @@ fun MapScreenWrapper(navController: NavHostController) {
     }
 
     var showProfileCard by remember { mutableStateOf(false) }
+    var showLeaderboardCard by remember { mutableStateOf(false) }
 
     CSC2033AndroidAppTheme {
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
@@ -115,7 +117,7 @@ fun MapScreenWrapper(navController: NavHostController) {
 
     IconButton(
         onClick = {
-            navController.navigate(Routes.leaderboardScreen)
+            showLeaderboardCard = true
         },
         Modifier
             .size(90.dp)
@@ -161,8 +163,9 @@ fun MapScreenWrapper(navController: NavHostController) {
             shape = RoundedCornerShape(16.dp),
             elevation = CardDefaults.cardElevation(12.dp),
             colors = CardDefaults.cardColors(
-                    containerColor = Color(0xFF87CEEB)
-                    )
+                containerColor = Color(0xFF87CEEB)
+            )
+
         ) {
 
             Box(
@@ -174,6 +177,32 @@ fun MapScreenWrapper(navController: NavHostController) {
             }
         }
 
+    }
+
+    if (showLeaderboardCard) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.3f))
+                .clickable { showLeaderboardCard = false}
+        )
+        Card(
+            modifier = Modifier
+            //.allign(Alignment.Center)
+                .padding(24.dp)
+                .fillMaxWidth()
+                .heightIn(min = 300.dp),
+            shape = RoundedCornerShape(16.dp),
+            elevation = CardDefaults.cardElevation(12.dp)
+        ){
+            Box(
+                Modifier
+                    .padding(16.dp)
+                    .clickable(enabled = false) {}
+            ) {
+                LeaderboardScreen(navController)
+            }
+        }
     }
 }
 
