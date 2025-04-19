@@ -8,19 +8,25 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -38,6 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavHostController
 import com.google.android.gms.location.FusedLocationProviderClient
@@ -61,6 +68,7 @@ fun MapScreenWrapper(navController: NavHostController) {
         LocationServices.getFusedLocationProviderClient(context)
     }
 
+    var showProfileCard by remember { mutableStateOf(false) }
     var showLeaderboardCard by remember { mutableStateOf(false) }
 
     CSC2033AndroidAppTheme {
@@ -120,6 +128,54 @@ fun MapScreenWrapper(navController: NavHostController) {
             painter = painterResource(id = R.drawable.trophy_icon),
             contentDescription = "Profile Icon",
         )
+    }
+
+    if (showProfileCard) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(Color.Black.copy(alpha = 0.3f))
+                .clickable { showProfileCard = false }
+        )
+        IconButton(
+            onClick = { showProfileCard = false },
+            modifier = Modifier
+                .offset(x = 340.dp, y = 75.dp)
+                .size(60.dp)
+                .background(Color.Red, shape = CircleShape)
+                .border(2.dp, Color.Black, CircleShape)
+                .zIndex(2f)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Close,
+                contentDescription = "Close",
+                tint = Color.Black,
+                modifier = Modifier.size(50.dp),
+            )
+        }
+        Card(
+            Modifier
+                .offset(y = 70.dp)
+                .padding(24.dp)
+                .fillMaxWidth()
+                .height(720.dp)
+                .border(1.5.dp, Color.Black, shape = RoundedCornerShape(16.dp)),
+            shape = RoundedCornerShape(16.dp),
+            elevation = CardDefaults.cardElevation(12.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = Color(0xFF87CEEB)
+            )
+        ) {
+
+            Box(
+                Modifier
+                    .padding(16.dp)
+                    .clickable(enabled = false) {}
+            ) {
+                ProfileScreen()
+            }
+        }
+
     }
 
     if (showLeaderboardCard) {
