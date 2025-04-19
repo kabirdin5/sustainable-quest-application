@@ -216,6 +216,30 @@ def create_user(body: UserModel):
         return jsonify({"error": "Unexpected error", "details": str(e)}), 500
 
 
+@app.route('/trashtypes', methods=['POST'])
+@validate()
+def create_trash_type(body: TrashTypeModel):
+    """
+    Creates a new trash type and stores it in the database.
+
+    This endpoint allows an admin or system function to define a new type of trash
+    that can be recognized and rewarded by the app.
+
+    Request Body (JSON):
+        {
+            "trashType": "<string>",
+            "pointReward": <integer>
+        }
+
+    Returns:
+        JSON response:
+            - 201 Created: {"message": "Trash type added successfully"}
+            - 500 Internal Server Error: {"error": "Unexpected error"}
+    """
+    trashtypes.insert_one(body.model_dump())
+    return jsonify({"message": "Trash type added successfully"}), 201
+
+
 @app.route('/leaderboard', methods=['GET'])
 def get_leaderboard():
     """
