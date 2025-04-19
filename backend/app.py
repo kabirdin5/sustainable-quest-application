@@ -1,9 +1,10 @@
 from flask import Flask, jsonify, request
 from pymongo import MongoClient
+from werkzeug.security import generate_password_hash
 from gemini_utils import *
 from flask_pydantic import validate
 from models import UserModel, TrashTypeModel, SubmissionModel
-from datetime import datetime
+from datetime import datetime, timezone
 
 app = Flask(__name__)
 
@@ -174,6 +175,46 @@ def upload_video():
 
     return jsonify({'validation_result': result})
 '''
+
+@app.route('/users', methods=['POST'])
+@validate()
+def create_user(body: UserModel):
+    """
+    Creates a new user account and stores it in the database.
+
+    Request Body (JSON):
+        {
+            "username": "<username>",
+            "email": "<email>",
+            "password": "<plaintextPassword>"
+        }
+
+    Returns:
+        JSON response:
+            - 201 Created: {"message": "User created successfully"}
+            - 400 Bad Request: {"error": "Email already registered" or "Username is taken"}
+            - 500 Internal Server Error: {"error": "Unexpected error"}
+    """
+    try:
+        # Check if email is already used
+        if users.find_one({"email": body.email}):
+            return jsonify({"error": "Email already registered"}), 400
+        if users.find_one({"username": body.username}):
+            return jsonify({"error": "Username is taken"}), 400
+
+        # Hash password before storing
+        hashed_password = generate_password_hash(body.password)
+
+        user_dict = body.model_dump()
+        user_dict["password"] = hashed_password
+        user_dict["registrationDate"] = datetime.now(timezone.utc)
+
+        users.insert_one(user_dict)
+
+        return jsonify({"message": "User created successfully"}), 201
+    except Exception as e:
+        return jsonify({"error": "Unexpected error", "details": str(e)}), 500
+
 
 @app.route('/leaderboard', methods=['GET'])
 def get_leaderboard():
