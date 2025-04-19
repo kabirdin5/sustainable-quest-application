@@ -18,7 +18,7 @@ class TrashTypeModel(BaseModel):
     pointReward: int
 
 class GeoJSONPoint(BaseModel):
-    type: str = Field(default="Point", const=True)
+    type: Literal["Point"] = "Point"
     coordinates: List[float]  # [longitude, latitude]
 
 class VideoMetaData(BaseModel):
