@@ -175,5 +175,17 @@ def upload_video():
     return jsonify({'validation_result': result})
 '''
 
+@app.route('/leaderboard', methods=['GET'])
+def get_leaderboard():
+    """
+    Returns a leaderboard of top 15 users sorted by points in descending order.
+    """
+    try:
+        top15leaderboard = list(users.find({}, {"_id": 0, "username": 1, "points": 1}).sort("points", -1).limit(15))
+        return jsonify(top15leaderboard)
+    except Exception as e:
+        return jsonify({"error": "Unable to fetch leaderboard", "details": str(e)}), 500
+
+
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)
