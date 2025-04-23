@@ -57,6 +57,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -85,7 +88,7 @@ fun CameraScreen(navController: NavHostController) {
     var recordedVideoFile by remember { mutableStateOf<File?>(null) }
     var isUploading by remember { mutableStateOf(false) }
 
-    var progress by remember { mutableStateOf(0f) }
+    var progress by remember { mutableFloatStateOf(0f) }
 
     // Launcher for requesting camera and audio permissions.
     val multiplePermissionLauncher = rememberLauncherForActivityResult(
@@ -180,8 +183,8 @@ fun CameraScreen(navController: NavHostController) {
             Button(
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .padding(16.dp)
-                    .zIndex(3f),
+                    .padding(20f.dp)
+                    .zIndex(5f),
                 onClick = { navController.navigate(Routes.mapScreen) }
             ) {
                 Text("Back")
@@ -238,6 +241,8 @@ fun CameraScreen(navController: NavHostController) {
                                                     .start(ContextCompat.getMainExecutor(context)) { event: VideoRecordEvent ->
                                                         when(event) {
                                                             is VideoRecordEvent.Finalize -> {
+                                                                showRecordingIndicator = false
+                                                                currentRecording = null
                                                                 if (event.hasError()) {
                                                                     Toast.makeText(
                                                                         context,
@@ -277,11 +282,6 @@ fun CameraScreen(navController: NavHostController) {
                                     MotionEvent.ACTION_UP -> {
                                         Log.d("RecordButton", "Button released")
                                         currentRecording?.stop()
-                                        currentRecording = null
-                                        coroutineScope.launch {
-                                            delay(1000)
-                                            showRecordingIndicator = false
-                                        }
                                         true
                                     }
                                     else -> false
@@ -289,9 +289,6 @@ fun CameraScreen(navController: NavHostController) {
                             },
                         contentAlignment = Alignment.Center
                     ) {
-                        if (showRecordingIndicator || currentRecording != null) {
-                            Text(text = "Recording", color = Color.White)
-                        }
                     }
                 }
             }            // Display recorded video preview overlay if a video file exists.
@@ -303,51 +300,62 @@ fun CameraScreen(navController: NavHostController) {
                             .background(Color.Black.copy(alpha = 0.8f))
                             .zIndex(4f)
                     ) {
-                        androidx.compose.ui.viewinterop.AndroidView(
+                        Column(
                             modifier = Modifier
                                 .align(Alignment.Center)
-                                .padding(16.dp)
-                                .fillMaxSize(),
-                            factory = { ctx ->
-                                VideoView(ctx).apply {
-                                    setVideoPath(videoFile.absolutePath)
-                                    setOnPreparedListener { mp: MediaPlayer ->
-                                        mp.isLooping = true
-                                        start()
-                                    }
-                                }
-                            }
-                        )
-                        Row(
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
                                 .padding(16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Button(onClick = {
-                                if (videoFile.exists()) {
-                                    videoFile.delete()
-                                }
-                                recordedVideoFile = null
-                            }) {
-                                Text("Retake")
+                            androidx.compose.material3.Card(
+                                shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+                                elevation = androidx.compose.material3.CardDefaults.cardElevation(12.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth(0.9f)
+                                    .aspectRatio(9f / 16f)
+                            ) {
+                                androidx.compose.ui.viewinterop.AndroidView(
+                                    modifier = Modifier.fillMaxSize(),
+                                    factory = { ctx ->
+                                        VideoView(ctx).apply {
+                                            setVideoPath(videoFile.absolutePath)
+                                            setOnPreparedListener { mp: MediaPlayer ->
+                                                mp.isLooping = true
+                                                start()
+                                            }
+                                        }
+                                    }
+                                )
                             }
-                            Button(onClick = {
-                                isUploading = true
-                                coroutineScope.launch {
-                                    delay(2000)
-                                    isUploading = false
+                            Row(
+                                modifier = Modifier
+                                    .padding(top = 24.dp),
+                                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                            ) {
+                                Button(onClick = {
+                                    if (videoFile.exists()) {
+                                        videoFile.delete()
+                                    }
                                     recordedVideoFile = null
-                                    Log.i("Upload", "Video approved and uploaded")
+                                }) {
+                                    Text("Retake")
                                 }
-                            }) {
-                                if (isUploading) {
-                                    CircularProgressIndicator(
-                                        modifier = Modifier.size(24.dp),
-                                        color = Color.White
-                                    )
-                                } else {
-                                    Text("Approve")
+                                Button(onClick = {
+                                    isUploading = true
+                                    coroutineScope.launch {
+                                        delay(2000)
+                                        isUploading = false
+                                        recordedVideoFile = null
+                                        Log.i("Upload", "Video approved and uploaded")
+                                    }
+                                }) {
+                                    if (isUploading) {
+                                        CircularProgressIndicator(
+                                            modifier = Modifier.size(24.dp),
+                                            color = Color.White
+                                        )
+                                    } else {
+                                        Text("Approve")
+                                    }
                                 }
                             }
                         }
@@ -380,11 +388,6 @@ fun CameraScreen(navController: NavHostController) {
                                 .clip(CircleShape)
                                 .background(Color.Red)
                         )
-                        Text(
-                            text = "Recording...",
-                            color = Color.White,
-                            modifier = Modifier.padding(top = 8.dp)
-                        )
                     }
                 }
             }
@@ -395,3 +398,4 @@ fun CameraScreen(navController: NavHostController) {
         }
     }
 }
+
