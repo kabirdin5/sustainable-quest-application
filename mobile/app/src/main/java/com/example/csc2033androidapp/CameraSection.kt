@@ -56,6 +56,11 @@ import androidx.navigation.NavHostController
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -79,6 +84,8 @@ fun CameraScreen(navController: NavHostController) {
     var showRecordingIndicator by remember { mutableStateOf(false) }
     var recordedVideoFile by remember { mutableStateOf<File?>(null) }
     var isUploading by remember { mutableStateOf(false) }
+
+    var progress by remember { mutableStateOf(0f) }
 
     // Launcher for requesting camera and audio permissions.
     val multiplePermissionLauncher = rememberLauncherForActivityResult(
@@ -104,6 +111,18 @@ fun CameraScreen(navController: NavHostController) {
                 Manifest.permission.RECORD_AUDIO
             )
         )
+    }
+
+    LaunchedEffect(showRecordingIndicator, currentRecording) {
+        if (showRecordingIndicator || currentRecording != null) {
+            while (showRecordingIndicator || currentRecording != null) {
+                val elapsed = System.currentTimeMillis() - recordingStartTime
+                progress = (elapsed / MAX_RECORDING_DURATION.toFloat()).coerceIn(0f, 1f)
+                delay(16) // ~60fps
+            }
+        } else {
+            progress = 0f
+        }
     }
 
     // If permissions granted, display camera preview and recording controls.
@@ -165,7 +184,7 @@ fun CameraScreen(navController: NavHostController) {
                     .zIndex(3f),
                 onClick = { navController.navigate(Routes.mapScreen) }
             ) {
-                Text("Back to Map")
+                Text("Back")
             }
             // Render Record button if no video is recorded yet.
             if (recordedVideoFile == null) {
@@ -173,85 +192,109 @@ fun CameraScreen(navController: NavHostController) {
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .padding(16.dp)
-                        .size(80.dp)
-                        .clip(CircleShape)
-                        .background(
-                            if (showRecordingIndicator || currentRecording != null)
-                                Color.Red.copy(alpha = 0.6f)
-                            else
-                                Color.Red
+                        .size(80.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    // Draw the ring using the state variable 'progress'
+                    Canvas(modifier = Modifier.matchParentSize()) {
+                        drawArc(
+                            color = Color.LightGray,
+                            startAngle = -90f,
+                            sweepAngle = 360f,
+                            useCenter = false,
+                            style = Stroke(width = 8.dp.toPx(), cap = StrokeCap.Round)
                         )
-                        .pointerInteropFilter { motionEvent ->
-                            when (motionEvent.action) {
-                                MotionEvent.ACTION_DOWN -> {
-                                    recordingStartTime = System.currentTimeMillis()
-                                    Log.d("RecordButton", "Button pressed")
-                                    videoCapture?.let { vc ->
-                                        val videoFile = File(context.externalCacheDir, "recorded_video.mp4")
-                                        val outputOptions = FileOutputOptions.Builder(videoFile).build()
-                                        try {
-                                            currentRecording = vc.output
-                                                .prepareRecording(context, outputOptions)
-                                                .start(ContextCompat.getMainExecutor(context)) { event: VideoRecordEvent ->
-                                                    when(event) {
-                                                        is VideoRecordEvent.Finalize -> {
-                                                            if (event.hasError()) {
-                                                                Toast.makeText(
-                                                                    context,
-                                                                    "Error recording video: ${event.cause?.message}",
-                                                                    Toast.LENGTH_LONG
-                                                                ).show()
-                                                            } else if (videoFile.exists()) {
-                                                                val duration = System.currentTimeMillis() - recordingStartTime
-                                                                if (duration < MIN_RECORDING_DURATION) {
-                                                                    videoFile.delete()
+                        drawArc(
+                            color = Color.Red,
+                            startAngle = -90f,
+                            sweepAngle = 360f * progress, // Use the state variable here
+                            useCenter = false,
+                            style = Stroke(width = 8.dp.toPx(), cap = StrokeCap.Round)
+                        )
+                    }
+
+                    // The record button
+                    Box(
+                        modifier = Modifier
+                            .size(60.dp)
+                            .clip(CircleShape)
+                            .background(
+                                if (showRecordingIndicator || currentRecording != null)
+                                    Color.Red.copy(alpha = 0.6f)
+                                else
+                                    Color.Red
+                            )
+                            .pointerInteropFilter { motionEvent ->
+                                when (motionEvent.action) {
+                                    MotionEvent.ACTION_DOWN -> {
+                                        recordingStartTime = System.currentTimeMillis()
+                                        Log.d("RecordButton", "Button pressed")
+                                        videoCapture?.let { vc ->
+                                            val videoFile = File(context.externalCacheDir, "recorded_video.mp4")
+                                            val outputOptions = FileOutputOptions.Builder(videoFile).build()
+                                            try {
+                                                currentRecording = vc.output
+                                                    .prepareRecording(context, outputOptions)
+                                                    .start(ContextCompat.getMainExecutor(context)) { event: VideoRecordEvent ->
+                                                        when(event) {
+                                                            is VideoRecordEvent.Finalize -> {
+                                                                if (event.hasError()) {
                                                                     Toast.makeText(
                                                                         context,
-                                                                        "Recording too short, please hold longer",
-                                                                        Toast.LENGTH_SHORT
+                                                                        "Error recording video: ${event.cause?.message}",
+                                                                        Toast.LENGTH_LONG
                                                                     ).show()
-                                                                } else {
-                                                                    recordedVideoFile = videoFile
+                                                                } else if (videoFile.exists()) {
+                                                                    val duration = System.currentTimeMillis() - recordingStartTime
+                                                                    if (duration < MIN_RECORDING_DURATION) {
+                                                                        videoFile.delete()
+                                                                        Toast.makeText(
+                                                                            context,
+                                                                            "Recording too short, please hold longer",
+                                                                            Toast.LENGTH_SHORT
+                                                                        ).show()
+                                                                    } else {
+                                                                        recordedVideoFile = videoFile
+                                                                    }
+                                                                }
+                                                            }
+                                                            is VideoRecordEvent.Status -> {
+                                                                val duration = System.currentTimeMillis() - recordingStartTime
+                                                                if (duration >= MAX_RECORDING_DURATION) {
+                                                                    currentRecording?.stop()
                                                                 }
                                                             }
                                                         }
-                                                        is VideoRecordEvent.Status -> {
-                                                            val duration = System.currentTimeMillis() - recordingStartTime
-                                                            if (duration >= MAX_RECORDING_DURATION) {
-                                                                currentRecording?.stop()
-                                                            }
-                                                        }
                                                     }
-                                                }
-                                        } catch (e: Exception) {
-                                            Log.e("CameraScreen", "Failed to start recording", e)
-                                            Toast.makeText(context, "Failed to start recording", Toast.LENGTH_SHORT).show()
+                                            } catch (e: Exception) {
+                                                Log.e("CameraScreen", "Failed to start recording", e)
+                                                Toast.makeText(context, "Failed to start recording", Toast.LENGTH_SHORT).show()
+                                            }
                                         }
+                                        showRecordingIndicator = true
+                                        true
                                     }
-                                    showRecordingIndicator = true
-                                    true
-                                }
-                                MotionEvent.ACTION_UP -> {
-                                    Log.d("RecordButton", "Button released")
-                                    currentRecording?.stop()
-                                    currentRecording = null
-                                    coroutineScope.launch {
-                                        delay(1000)
-                                        showRecordingIndicator = false
+                                    MotionEvent.ACTION_UP -> {
+                                        Log.d("RecordButton", "Button released")
+                                        currentRecording?.stop()
+                                        currentRecording = null
+                                        coroutineScope.launch {
+                                            delay(1000)
+                                            showRecordingIndicator = false
+                                        }
+                                        true
                                     }
-                                    true
+                                    else -> false
                                 }
-                                else -> false
-                            }
-                        },
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (showRecordingIndicator || currentRecording != null) {
-                        Text(text = "Recording", color = Color.White)
+                            },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        if (showRecordingIndicator || currentRecording != null) {
+                            Text(text = "Recording", color = Color.White)
+                        }
                     }
                 }
-            }
-            // Display recorded video preview overlay if a video file exists.
+            }            // Display recorded video preview overlay if a video file exists.
             recordedVideoFile?.let { videoFile ->
                 if (videoFile.exists()) {
                     Box(
@@ -287,7 +330,7 @@ fun CameraScreen(navController: NavHostController) {
                                 }
                                 recordedVideoFile = null
                             }) {
-                                Text("Cancel")
+                                Text("Retake")
                             }
                             Button(onClick = {
                                 isUploading = true
