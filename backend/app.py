@@ -1,6 +1,6 @@
 from flask import Flask, jsonify, request
 from pymongo import MongoClient
-from werkzeug.security import generate_password_hash
+from werkzeug.security import generate_password_hash, check_password_hash
 from gemini_utils import *
 from flask_pydantic import validate
 from models import UserModel, TrashTypeModel, SubmissionModel
@@ -212,6 +212,49 @@ def create_user(body: UserModel):
         users.insert_one(user_dict)
 
         return jsonify({"message": "User created successfully"}), 201
+    except Exception as e:
+        return jsonify({"error": "Unexpected error", "details": str(e)}), 500
+
+@app.route('/login', methods=['POST'])
+def login():
+    """
+    Logs in a user using email or username and password.
+
+    Request Body (JSON):
+        {
+            "usernameEmail": "<username or email>",
+            "password": "<plaintextPassword>"
+        }
+
+    Returns:
+        JSON response:
+            - 200 OK: {"message": "Login successful", "user_id": "<user_id>"}
+            - 401 Unauthorized: {"error": "Invalid credentials"}
+    """
+    try:
+        data = request.get_json()
+        submittedUsernameEmail = data.get("usernameEmail")
+        submittedPassword = data.get("password")
+
+        if not submittedUsernameEmail or not submittedPassword:
+            return jsonify({"error": "Username/Email and password are required"}), 400
+
+        # Allow login with either email or username
+        user = users.find_one({
+            "$or": [
+                {"email": submittedUsernameEmail},
+                {"username": submittedUsernameEmail}
+            ]
+        })
+
+        if not user or not check_password_hash(user["password"], submittedPassword):
+            return jsonify({"error": "Invalid credentials"}), 401
+
+        return jsonify({
+            "message": "Login successful",
+            "user_id": str(user["_id"]),
+            "username": user["username"]
+        }), 200
     except Exception as e:
         return jsonify({"error": "Unexpected error", "details": str(e)}), 500
 
