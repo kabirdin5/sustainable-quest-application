@@ -176,11 +176,11 @@ def upload_video():
     return jsonify({'validation_result': result})
 '''
 
-@app.route('/users', methods=['POST'])
+@app.route('/register', methods=['POST'])
 @validate()
-def create_user(body: UserModel):
+def registration(body: UserModel):
     """
-    Creates a new user account and stores it in the database.
+    Registers a new user account and stores it in the database.
 
     Request Body (JSON):
         {
