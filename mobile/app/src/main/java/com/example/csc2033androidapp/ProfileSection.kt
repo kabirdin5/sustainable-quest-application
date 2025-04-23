@@ -96,7 +96,7 @@ fun ProfileScreen() {
                 .width(100.dp)
                 .height(40.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0xFF36454F),
+                containerColor = Color(0x7E1D3849),
                 contentColor = Color.White
             )
         ) {

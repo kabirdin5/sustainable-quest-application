@@ -10,55 +10,27 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavHostController
-import com.google.android.gms.location.FusedLocationProviderClient
-import com.google.android.gms.location.LocationCallback
-import com.google.android.gms.location.LocationRequest
-import com.google.android.gms.location.LocationResult
-import com.google.android.gms.location.LocationServices
-import com.google.android.gms.location.Priority
+import com.google.android.gms.location.*
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
-import com.google.maps.android.compose.GoogleMap
-import com.google.maps.android.compose.MapProperties
-import com.google.maps.android.compose.MapUiSettings
-import com.google.maps.android.compose.rememberCameraPositionState
+import com.google.android.gms.maps.model.MapStyleOptions
+import com.google.maps.android.compose.*
 import com.example.csc2033androidapp.ui.theme.CSC2033AndroidAppTheme
 
 @Composable
@@ -72,141 +44,133 @@ fun MapScreenWrapper(navController: NavHostController) {
     var showLeaderboardCard by remember { mutableStateOf(false) }
 
     CSC2033AndroidAppTheme {
-        Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-            LocationPermissionHandler(
-                onPermissionGranted = { },
-                content = {
-                    MapScreen(
-                        modifier = Modifier.padding(innerPadding),
-                        locationClient = locationClient
+        Box(modifier = Modifier.fillMaxSize()) {
+            Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
+                LocationPermissionHandler(
+                    onPermissionGranted = { },
+                    content = {
+                        MapScreen(
+                            modifier = Modifier.padding(innerPadding),
+                            locationClient = locationClient
+                        )
+                    }
+                )
+            }
+            // Profile icon
+            IconButton(
+                onClick = { showProfileCard = true },
+                modifier = Modifier
+                    .size(80.dp)
+                    .offset(x = (40).dp, y = (60).dp)
+                    .align(Alignment.TopStart)
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.profile_icon),
+                    contentDescription = "Profile Icon",
+                )
+            }
+            // Camera icon centered at bottom
+            Surface(
+                onClick = { navController.navigate(Routes.cameraScreen) },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .padding(bottom = 40.dp)
+                    .size(85.dp),
+                color = Color.Transparent
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.camera_icon),
+                    contentDescription = "Camera Icon",
+                )
+            }
+            // Leaderboard icon
+            IconButton(
+                onClick = { showLeaderboardCard = true },
+                modifier = Modifier
+                    .size(90.dp)
+                    .align(Alignment.TopEnd)
+                    .offset(x = (-40).dp, y = (60).dp)
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.trophy_icon),
+                    contentDescription = "Trophy Icon",
+                )
+            }
+
+            // Profile and leaderboard overlays (unchanged)
+            if (showProfileCard) {
+                Box(
+                    Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.3f))
+                        .clickable { showProfileCard = false }
+                )
+                IconButton(
+                    onClick = { showProfileCard = false },
+                    modifier = Modifier
+                        .offset(x = 340.dp, y = 75.dp)
+                        .size(60.dp)
+                        .background(Color.Red, shape = CircleShape)
+                        .border(2.dp, Color.Black, CircleShape)
+                        .zIndex(2f)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Close,
+                        contentDescription = "Close",
+                        tint = Color.Black,
+                        modifier = Modifier.size(50.dp),
                     )
                 }
-            )
-        }
-    }
-    IconButton(
-        onClick = {
-            showProfileCard = true
-        },
-        Modifier
-            .size(80.dp)
-            .offset(y = 20.dp)
-            .padding(10.dp),
-    ) {
-        Image(
-            painter = painterResource(id = R.drawable.profile_icon),
-            contentDescription = "Profile Icon",
-        )
-    }
-
-    Surface(
-        onClick = {
-            navController.navigate(Routes.cameraScreen)
-        },
-        Modifier
-            .size(85.dp)
-            .offset(x = 165.dp, y = 815.dp)
-            .padding(10.dp),
-        color = Color.Transparent
-    ) {
-        Image(
-            painter = painterResource(id = R.drawable.camera_icon),
-            contentDescription = "Profile Icon",
-        )
-    }
-
-    IconButton(
-        onClick = {
-            showLeaderboardCard = true
-        },
-        Modifier
-            .size(90.dp)
-            .offset(x = 325.dp, y = 20.dp)
-            .padding(10.dp),
-    ) {
-        Image(
-            painter = painterResource(id = R.drawable.trophy_icon),
-            contentDescription = "Profile Icon",
-        )
-    }
-
-    if (showProfileCard) {
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.3f))
-                .clickable { showProfileCard = false }
-        )
-        IconButton(
-            onClick = { showProfileCard = false },
-            modifier = Modifier
-                .offset(x = 340.dp, y = 75.dp)
-                .size(60.dp)
-                .background(Color.Red, shape = CircleShape)
-                .border(2.dp, Color.Black, CircleShape)
-                .zIndex(2f)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Close,
-                contentDescription = "Close",
-                tint = Color.Black,
-                modifier = Modifier.size(50.dp),
-            )
-        }
-        Card(
-            Modifier
-                .offset(y = 70.dp)
-                .padding(24.dp)
-                .fillMaxWidth()
-                .height(720.dp)
-                .border(1.5.dp, Color.Black, shape = RoundedCornerShape(16.dp)),
-            shape = RoundedCornerShape(16.dp),
-            elevation = CardDefaults.cardElevation(12.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = Color(0xFF87CEEB)
-            )
-
-        ) {
-
-            Box(
-                Modifier
-                    .padding(16.dp)
-                    .clickable(enabled = false) {}
-            ) {
-                ProfileScreen()
+                Card(
+                    Modifier
+                        .offset(y = 70.dp)
+                        .padding(24.dp)
+                        .fillMaxWidth()
+                        .height(720.dp)
+                        .border(1.5.dp, Color.Black, shape = RoundedCornerShape(16.dp)),
+                    shape = RoundedCornerShape(16.dp),
+                    elevation = CardDefaults.cardElevation(12.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = Color(0xFF87CEEB)
+                    )
+                ) {
+                    Box(
+                        Modifier
+                            .padding(16.dp)
+                            .clickable(enabled = false) {}
+                    ) {
+                        ProfileScreen()
+                    }
+                }
             }
-        }
 
-    }
-
-    if (showLeaderboardCard) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(Color.Black.copy(alpha = 0.3f))
-                .clickable { showLeaderboardCard = false}
-        )
-        Card(
-            modifier = Modifier
-            //.allign(Alignment.Center)
-                .padding(24.dp)
-                .fillMaxWidth()
-                .heightIn(min = 300.dp),
-            shape = RoundedCornerShape(16.dp),
-            elevation = CardDefaults.cardElevation(12.dp)
-        ){
-            Box(
-                Modifier
-                    .padding(16.dp)
-                    .clickable(enabled = false) {}
-            ) {
-                LeaderboardScreen(navController)
+            if (showLeaderboardCard) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(Color.Black.copy(alpha = 0.3f))
+                        .clickable { showLeaderboardCard = false }
+                )
+                Card(
+                    modifier = Modifier
+                        .padding(24.dp)
+                        .fillMaxWidth()
+                        .heightIn(min = 300.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    elevation = CardDefaults.cardElevation(12.dp)
+                ) {
+                    Box(
+                        Modifier
+                            .padding(16.dp)
+                            .clickable(enabled = false) {}
+                    ) {
+                        LeaderboardScreen(navController)
+                    }
+                }
             }
         }
     }
 }
-
-
 
 @Composable
 fun LocationPermissionHandler(
@@ -274,6 +238,12 @@ fun MapScreen(
     val context = LocalContext.current
     var hasLocationPermission by remember { mutableStateOf(false) }
 
+    // Load map style JSON from raw resource
+    val styleJson = remember {
+        context.resources.openRawResource(R.raw.map_style)
+            .bufferedReader().use { it.readText() }
+    }
+
     LaunchedEffect(Unit) {
         hasLocationPermission = REQUIRED_PERMISSIONS.all {
             ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
@@ -314,31 +284,23 @@ fun MapScreen(
         cameraPositionState = cameraPositionState,
         uiSettings = MapUiSettings(
             scrollGesturesEnabled = false,
-            zoomGesturesEnabled = false,
+            zoomGesturesEnabled = true,
             tiltGesturesEnabled = false,
             rotationGesturesEnabled = false,
-            myLocationButtonEnabled = false, // Disabled user location button
-            zoomControlsEnabled = false,     // Disabled zoom buttons
+            myLocationButtonEnabled = false,
+            zoomControlsEnabled = false,
             scrollGesturesEnabledDuringRotateOrZoom = false,
             compassEnabled = false,
             mapToolbarEnabled = false
         ),
         properties = MapProperties(
+            mapType = MapType.NORMAL,
             isMyLocationEnabled = hasLocationPermission,
-            maxZoomPreference = 18f,
-            minZoomPreference = 18f
+            maxZoomPreference = 20f,
+            minZoomPreference = 20f,
+            mapStyleOptions = MapStyleOptions(styleJson)
         )
     )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun MapScreenPreview() {
-    CSC2033AndroidAppTheme {
-        MapScreen(
-            locationClient = LocationServices.getFusedLocationProviderClient(LocalContext.current)
-        )
-    }
 }
 
 private val REQUIRED_PERMISSIONS = arrayOf(
