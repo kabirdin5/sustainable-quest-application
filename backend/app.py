@@ -243,7 +243,7 @@ def create_trash_type(body: TrashTypeModel):
 @app.route('/leaderboard', methods=['GET'])
 def get_leaderboard():
     """
-    Returns a leaderboard of top 15 users sorted by points in descending order.
+    Returns a leaderboard of top 20 users sorted by points in descending order.
     """
     try:
         top20leaderboard = list(users.find({}, {"_id": 0, "username": 1, "points": 1}).sort("points", -1).limit(20))
