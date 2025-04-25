@@ -305,7 +305,10 @@ def login():
             ]
         })
 
-        if not user or not check_password_hash(user["password"], submittedPassword):
+        if not user:
+            return jsonify({"error": "Invalid credentials"}), 401
+
+        if not check_password_hash(user["password"], submittedPassword):
             return jsonify({"error": "Invalid credentials"}), 401
 
         return jsonify({
