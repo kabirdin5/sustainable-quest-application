@@ -33,10 +33,9 @@ jobs:
           exit 1
         fi
 
-    - name: Run integration tests
+    - name: Run unit tests
       working-directory: ./backend
-      # inject PYTHONPATH so the container sees src/ for imports
-      run: docker-compose exec -e PYTHONPATH=/app/src app pytest --maxfail=1 --disable-warnings -q
+      run: docker-compose run --rm app pytest --maxfail=1 --disable-warnings -q
 
     - name: Tear down services
       if: always()
