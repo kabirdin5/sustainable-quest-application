@@ -26,10 +26,12 @@ jobs:
         # give the app & db a few seconds
         sleep 5
         docker-compose ps
-
-    - name: Install test dependencies inside the app container
-      working-directory: ./backend
-      run: docker-compose exec app pip install pytest mongomock
+        EXITED=$(docker-compose ps | grep "Exit" | wc -l)
+        if [ "$EXITED" -gt 0 ]; then
+          echo "A container has exited unexpectedly!"
+          docker-compose logs
+          exit 1
+        fi
 
     - name: Run integration tests with pytest
       working-directory: ./backend
