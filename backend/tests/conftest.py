@@ -1,0 +1,31 @@
+import os, sys
+import pytest
+import mongomock
+
+# === make src/ importable ===
+HERE = os.path.dirname(__file__)            # .../backend/tests
+SRC  = os.path.abspath(os.path.join(HERE, "..", "src"))
+sys.path.insert(0, SRC)
+
+# now imports like `from app import app` will load src/app.py
+from app import app as flask_app
+import db as db_module
+
+@pytest.fixture(scope="session")
+def app():
+    flask_app.config.update({"TESTING": True})
+    return flask_app
+
+@pytest.fixture(autouse=True)
+def fake_mongo(monkeypatch):
+    mock_client = mongomock.MongoClient()
+    monkeypatch.setattr(db_module, "client",      mock_client)
+    monkeypatch.setattr(db_module, "db",          mock_client.trash_rush_database)
+    monkeypatch.setattr(db_module, "users",       mock_client.trash_rush_database.users)
+    monkeypatch.setattr(db_module, "trashtypes",  mock_client.trash_rush_database.trashtypes)
+    monkeypatch.setattr(db_module, "submissions", mock_client.trash_rush_database.submissions)
+    return mock_client
+
+@pytest.fixture
+def client(app):
+    return app.test_client()

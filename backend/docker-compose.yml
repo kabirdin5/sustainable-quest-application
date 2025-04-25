@@ -15,7 +15,9 @@ services:
     volumes:
       - .:/app
     working_dir: /app
-    command: ["python", "app.py"]
+    environment:
+      - PYTHONPATH=/app/src
+    command: ["python", "src/app.py"]
 
   db:
     image: mongo:7.0
