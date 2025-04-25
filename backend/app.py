@@ -5,6 +5,9 @@ from gemini_utils import *
 from flask_pydantic import validate
 from models import UserModel, TrashTypeModel, SubmissionModel
 from datetime import datetime, timezone
+import uuid
+import os
+from datetime import datetime
 
 app = Flask(__name__)
 
@@ -126,8 +129,15 @@ def task_validate_video_only():
     """
     Validates whether a video shows completion of any task (litter disposal), without specifying a task prompt.
 
+    Stores result in DB with metadata
+
     This endpoint expects a JSON payload containing:
         - 'video_path': Path to the video file to be validated.
+
+    This route is intended to support frontend validation logic.
+    The frontend currently assumes that videos are already stored
+    and only passes the video path (e.g., from the mobile upload directory).
+    Frontend sends video, user_id, and video metadata as form-data
 
     The validate_video_task() function is called without a specific task prompt,
     which may result in less accurate or generic validation.
@@ -145,17 +155,65 @@ def task_validate_video_only():
     """
     # We can pass in the path of the db-stored inputted video
     try:
-        data = request.get_json()
-        video_path = data.get("video_path")
+        video = request.files.get('video')
+        user_id = request.form.get('user_id')
+        task = request.form.get('task')  # Optional
+        video_length = float(request.form.get('video_length', 0))
+        video_format = request.form.get('video_format', 'mp4')
+        video_timestamp = request.form.get('video_timestamp', datetime.now().isoformat())
+        latitude = float(request.form.get('latitude'))
+        longitude = float(request.form.get('longitude'))
 
-        if not video_path:
-            return jsonify({"error": "Missing video_path"}), 400
+        if not video or not user_id:
+            return jsonify({"error": "Missing video or user_id"}), 400
 
-        result = validate_video_task(video_path)
-        return jsonify({"validation_result": result})
+        # Save uploaded video
+        upload_folder = "uploaded_videos"
+        os.makedirs(upload_folder, exist_ok=True)
+        video_filename = f"{uuid.uuid4()}.{video_format}"
+        video_path = os.path.join(upload_folder, video_filename)
+        video.save(video_path)
+
+        # Run validation
+        result = validate_video_task(video_path, task)
+
+        # Prepare SubmissionModel
+        submission = SubmissionModel(
+            user_id=user_id,
+            videoMetaData={
+                "videoLength": video_length,
+                "videoFormat": video_format,
+                "location": {
+                    "type": "Point",
+                    "coordinates": [longitude, latitude]
+                },
+                "videoTimestamp": datetime.fromisoformat(video_timestamp)
+            },
+            submissionStatus="approved" if "task completed" in result.lower() else "rejected",
+            submissionTimestamp=datetime.utcnow(),
+            validationTimestamp=datetime.utcnow(),
+            pointsAwarded=10 if "task completed" in result.lower() else 0  # Arbitrary for now
+        )
+
+        # Insert into DB
+        submissions.insert_one(submission.model_dump())
+
+        # Update user points
+        if "task completed" in result.lower():
+            users.update_one(
+                {"_id": user_id},
+                {
+                    "$inc": {"points": submission.pointsAwarded, "totalCompletedTasks": 1}
+                }
+            )
+
+        # Clean up
+        os.remove(video_path)
+
+        return jsonify({"validation_result": result}), 200
+
     except Exception as e:
         return jsonify({"error": "Unexpected error", "details": str(e)}), 500
-
 
 
 '''
