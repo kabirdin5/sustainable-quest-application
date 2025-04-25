@@ -1,21 +1,21 @@
 from flask import Flask, jsonify, request
-from pymongo import MongoClient
 from werkzeug.security import generate_password_hash, check_password_hash
 from gemini_utils import *
 from flask_pydantic import validate
 from models import UserModel, TrashTypeModel, SubmissionModel
 from datetime import datetime, timezone
+from db import (
+    find_user_by_email,
+    find_user_by_username,
+    find_user_by_username_or_email,
+    insert_user,
+    insert_trash_type,
+    get_top_users,
+    get_approved_submissions,
+    get_heatmap
+)
 
 app = Flask(__name__)
-
-# Connect to MongoDB (Mongo container name in docker-compose)
-client = MongoClient("mongodb://trash_rush_db:27017/")
-db = client.trash_rush_database
-
-# Collections
-users = db.users
-trashtypes = db.trashtypes
-submissions = db.submissions
 
 @app.route('/')
 def home():
@@ -39,10 +39,9 @@ def task_generate():
         500 Internal Server Error: If the Gemini API key is missing or an
         unexpected error occurs during processing.
     """
-
     try:
         prompt = """
-                Generate one litter-picking task for my app. 
+                Generate one litter-picking task for my app.
                 Don't include location (park bench, 50mtr radius)
                 Use the following format:
                 Task: <short task description>
@@ -67,19 +66,16 @@ def task_generate():
 
         prompt2 = "look at task and determine number of points for task (1-10), just output number only"
 
-
         assigned_task = AIOutput(prompt)
-
         points = AIOutput(f"{prompt2} {assigned_task}")
 
-
         return jsonify({
-            "Gemini Response": f"{assigned_task}, {points.strip()}, {taskCompletionResponse} "})
+            "Gemini Response": f"{assigned_task}, {points.strip()}"
+        })
     except Exception as e:
         return jsonify({"error": "Unexpected error", "details": str(e)}), 500
 
-
-@app.route('/tasks/validate', methods=['GET','POST'])
+@app.route('/tasks/validate', methods=['POST'])
 def task_validate():
     '''
     Validates whether a video shows completion of a specific assigned task.
@@ -105,9 +101,6 @@ def task_validate():
             - 500 Internal Server Error: {"error": "Unexpected error", "details": "<error details>"}
 
     '''
-    # We can pass in the path of the db-stored inputted video
-    video_path = "backend/picking up litter on the beach.mp4"
-    # taskCompletionResponse = validate_video_task(video_path, assigned_task)
     try:
         data = request.get_json()
         video_path = data.get("video_path")
@@ -120,6 +113,7 @@ def task_validate():
         return jsonify({"validation_result": result})
     except Exception as e:
         return jsonify({"error": "Unexpected error", "details": str(e)}), 500
+    
 
 @app.route('/validate', methods=['GET','POST'])
 def task_validate_video_only():
@@ -143,7 +137,6 @@ def task_validate_video_only():
             - 400 Bad Request: {"error": "Missing video_path"}
             - 500 Internal Server Error: {"error": "Unexpected error", "details": "<error details>"}
     """
-    # We can pass in the path of the db-stored inputted video
     try:
         data = request.get_json()
         video_path = data.get("video_path")
@@ -197,19 +190,17 @@ def registration(body: UserModel):
     """
     try:
         # Check if email is already used
-        if users.find_one({"email": body.email}):
+        if find_user_by_email(body.email):
             return jsonify({"error": "Email already registered"}), 400
-        if users.find_one({"username": body.username}):
+        if find_user_by_username(body.username):
             return jsonify({"error": "Username is taken"}), 400
 
-        # Hash password before storing
         hashed_password = generate_password_hash(body.password)
-
         user_dict = body.model_dump()
         user_dict["password"] = hashed_password
         user_dict["registrationDate"] = datetime.now(timezone.utc)
 
-        users.insert_one(user_dict)
+        insert_user(user_dict)
 
         return jsonify({"message": "User created successfully"}), 201
     except Exception as e:
@@ -239,13 +230,7 @@ def login():
         if not submittedUsernameEmail or not submittedPassword:
             return jsonify({"error": "Username/Email and password are required"}), 400
 
-        # Allow login with either email or username
-        user = users.find_one({
-            "$or": [
-                {"email": submittedUsernameEmail},
-                {"username": submittedUsernameEmail}
-            ]
-        })
+        user = find_user_by_username_or_email(submittedUsernameEmail)
 
         if not user or not check_password_hash(user["password"], submittedPassword):
             return jsonify({"error": "Invalid credentials"}), 401
@@ -279,8 +264,11 @@ def create_trash_type(body: TrashTypeModel):
             - 201 Created: {"message": "Trash type added successfully"}
             - 500 Internal Server Error: {"error": "Unexpected error"}
     """
-    trashtypes.insert_one(body.model_dump())
-    return jsonify({"message": "Trash type added successfully"}), 201
+    try:
+        insert_trash_type(body.model_dump())
+        return jsonify({"message": "Trash type added successfully"}), 201
+    except Exception as e:
+        return jsonify({"error": "Unexpected error", "details": str(e)}), 500
 
 
 @app.route('/leaderboard', methods=['GET'])
@@ -289,7 +277,7 @@ def get_leaderboard():
     Returns a leaderboard of top 20 users sorted by points in descending order.
     """
     try:
-        top20leaderboard = list(users.find({}, {"_id": 0, "username": 1, "points": 1}).sort("points", -1).limit(20))
+        top20leaderboard = get_top_users(limit=20)
         return jsonify(top20leaderboard)
     except Exception as e:
         return jsonify({"error": "Unable to fetch leaderboard", "details": str(e)}), 500
@@ -301,28 +289,7 @@ def get_heatmap_data():
     Returns location-based heatmap data based on approved submissions.
     """
     try:
-        approved_submissions = submissions.find(
-            {"submissionStatus": "approved"},
-            {
-                "_id": 0,
-                "videoMetaData.location": 1,
-                "pointsAwarded": 1,
-                "validationTimestamp": 1
-            }
-        )
-
-        heatmap_data = []
-        for submission in approved_submissions:
-            location = submission.get("videoMetaData", {}).get("location")
-            points = submission.get("pointsAwarded", 0)
-            validation_time = submission.get("validationTimestamp")
-            if location and validation_time:
-                heatmap_data.append({
-                    "location": location,
-                    "strength": points,
-                    "validationTime": validation_time
-                })
-
+        heatmap_data = get_heatmap()
         return jsonify(heatmap_data)
     except Exception as e:
         return jsonify({"error": "Unable to fetch heatmap data", "details": str(e)}), 500

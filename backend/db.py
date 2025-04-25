@@ -1,0 +1,67 @@
+from pymongo import MongoClient
+
+# MongoDB connection
+client = MongoClient("mongodb://trash_rush_db:27017/")
+db = client.trash_rush_database
+
+# Collections
+users = db.users
+trashtypes = db.trashtypes
+submissions = db.submissions
+
+def get_db():
+    return db
+
+# Users collection operations
+def find_user_by_email(email):
+    return users.find_one({"email": email})
+
+def find_user_by_username(username):
+    return users.find_one({"username": username})
+
+def find_user_by_username_or_email(username_email):
+    return users.find_one({
+        "$or": [
+            {"email": username_email},
+            {"username": username_email}
+        ]
+    })
+
+def insert_user(user_data):
+    return users.insert_one(user_data)
+
+def get_top_users(limit=20):
+    return list(users.find({}, {"_id": 0, "username": 1, "points": 1}).sort("points", -1).limit(limit))
+
+# Trash Types collection operations
+def insert_trash_type(trash_type_data):
+    return trashtypes.insert_one(trash_type_data)
+
+# Submissions collection operations
+def get_approved_submissions():
+    return submissions.find(
+        {"submissionStatus": "approved"},
+        {
+            "_id": 0,
+            "videoMetaData.location": 1,
+            "pointsAwarded": 1,
+            "validationTimestamp": 1
+        }
+    )
+
+# Heatmap retrieval
+def get_heatmap():
+    approved_submissions = get_approved_submissions()
+
+    heatmap_data = []
+    for submission in approved_submissions:
+        location = submission.get("videoMetaData", {}).get("location")
+        points = submission.get("pointsAwarded", 0)
+        validation_time = submission.get("validationTimestamp")
+        if location and validation_time:
+            heatmap_data.append({
+                "location": location,
+                "strength": points,
+                "validationTime": validation_time
+            })
+    return heatmap_data
