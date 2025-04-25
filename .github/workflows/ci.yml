@@ -24,7 +24,7 @@ jobs:
       working-directory: ./backend
       run: |
         # give the app & db a few seconds
-        sleep 5
+        sleep 3
         docker-compose ps
         EXITED=$(docker-compose ps | grep "Exit" | wc -l)
         if [ "$EXITED" -gt 0 ]; then
@@ -33,10 +33,10 @@ jobs:
           exit 1
         fi
 
-    - name: Run integration tests with pytest
+    - name: Run integration tests
       working-directory: ./backend
-      run: |
-        docker-compose exec app pytest --maxfail=1 --disable-warnings -q
+      # inject PYTHONPATH so the container sees src/ for imports
+      run: docker-compose exec -e PYTHONPATH=/app/src app pytest --maxfail=1 --disable-warnings -q
 
     - name: Tear down services
       if: always()
