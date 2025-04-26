@@ -1,0 +1,11 @@
+package com.example.csc2033androidapp
+
+object Routes {
+    var startingScreen = "starting_screen"
+    var registrationScreen = "registration_screen"
+    var loginScreen = "login_screen"
+    var mapScreen = "map_screen"
+    var profileScreen = "profile_screen"
+    var leaderboardScreen = "leaderboard_screen"
+    var cameraScreen = "camera_screen"
+}
