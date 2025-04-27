@@ -71,7 +71,7 @@ def task_validate_video_only():
         video.save(video_path)
 
         # Run validation
-        result = validate_video_task(video_path, task)
+        result = validate_video_task(video_path)
 
         # Prepare SubmissionModel
         submission = SubmissionModel(
