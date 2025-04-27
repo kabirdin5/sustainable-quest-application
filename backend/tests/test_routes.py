@@ -37,8 +37,17 @@ def test_register_duplicate_email(client):
     assert "Email already registered" in response.get_json()["error"]
 
 def test_login_success(client):
+    # First, register the user
+    user_data = {
+        "username": "testuser",
+        "email": "testuser@example.com",
+        "password": "securepassword123"
+    }
+    client.post('/register', json=user_data)
+
+    # Now attempt to login
     login_data = {
-        "usernameEmail": "testuser",  # username
+        "usernameEmail": "testuser",  # username login
         "password": "securepassword123"
     }
     response = client.post('/login', json=login_data)
@@ -47,6 +56,15 @@ def test_login_success(client):
     assert "user_id" in response.get_json()
 
 def test_login_failure_wrong_password(client):
+    # Register the user
+    user_data = {
+        "username": "testuser",
+        "email": "testuser@example.com",
+        "password": "securepassword123"
+    }
+    client.post('/register', json=user_data)
+
+    # Attempt login with wrong password
     login_data = {
         "usernameEmail": "testuser",
         "password": "wrongpassword"
