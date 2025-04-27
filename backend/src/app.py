@@ -86,8 +86,8 @@ def task_validate_video_only():
                 "videoTimestamp": datetime.fromisoformat(video_timestamp)
             },
             submissionStatus="approved" if "task completed" in result.lower() else "rejected",
-            submissionTimestamp=datetime.utcnow(),
-            validationTimestamp=datetime.utcnow(),
+            submissionTimestamp=datetime.now(datetime.UTC),
+            validationTimestamp=datetime.now(datetime.UTC),
             pointsAwarded=10 if "task completed" in result.lower() else 0
         )
 
