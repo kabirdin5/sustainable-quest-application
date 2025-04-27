@@ -29,5 +29,5 @@ jobs:
         sudo docker run -d -p 5000:5000 \
           --name trash_rush_container \
           -e GEMINI_API_KEY=$GEMINI_API_KEY \
-          -e PYTHONPATH=/app/src \
-          ${{ secrets.DOCKER_USERNAME }}/trash_rush_app:latest
+          ${{ secrets.DOCKER_USERNAME }}/trash_rush_app:latest \
+          python src/app.py
