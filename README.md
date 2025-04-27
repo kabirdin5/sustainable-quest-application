@@ -31,9 +31,17 @@ Below are the available backend API routes for the Trash Rush application:
 - **Response:** JSON indicating if the task was completed.
 
 ### `GET, POST /validate`
-- **Description:** Validates if a video shows completion of any task (litter disposal), without specifying a task prompt.
-- **Request Body:** `{ "video_path": "<path_to_video>" }`
-- **Response:** JSON indicating if a task was completed.
+- **Description:** Validates if a video shows completion of any litter disposal task (without a specific assigned task).
+- **Request (Form-Data):**
+  - `video`: Uploaded video file.
+  - `user_id`: ID of the user submitting.
+  - `video_length`: (Optional) Length of the video in seconds.
+  - `video_format`: (Optional) Format of the video (e.g., 'mp4').
+  - `video_timestamp`: (Optional) ISO timestamp of when the video was taken.
+  - `latitude`: Latitude coordinate.
+  - `longitude`: Longitude coordinate.
+  - `task`: (Optional) Task description (for stricter validation).
+- **Response:** JSON indicating if the litter disposal task was completed.
 
 ### `POST /register`
 - **Description:** Registers a new user account.
