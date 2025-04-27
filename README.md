@@ -11,4 +11,54 @@ _Thanks and good luck!_
 - Create a secret.properties file in same directory as local.properties
 - Add your API key to this file -> MAPS_API_KEY=YOUR_API_KEY
 - Remember to add the secret.properties file to your .gitignore file, Don't want to share your API key publicly!
+
+## Backend API
+
+Base URL: `http://ec2-98-82-3-82.compute-1.amazonaws.com/`.
+
+Below are the available backend API routes for the Trash Rush application:
+
+### `GET /`
+- **Description:** Welcome message for the Trash Rush Backend.
+
+### `GET /tasks/generate`
+- **Description:** Generates a new litter-picking task using the Gemini API.
+- **Response:** JSON with a generated task, difficulty, and points.
+
+### `POST /tasks/validate`
+- **Description:** Validates if a video shows completion of a specific assigned task.
+- **Request Body:** `{ "video_path": "<path_to_video>", "task": "<task_description>" }`
+- **Response:** JSON indicating if the task was completed.
+
+### `GET, POST /validate`
+- **Description:** Validates if a video shows completion of any task (litter disposal), without specifying a task prompt.
+- **Request Body:** `{ "video_path": "<path_to_video>" }`
+- **Response:** JSON indicating if a task was completed.
+
+### `POST /register`
+- **Description:** Registers a new user account.
+- **Request Body:** `{ "username": "<username>", "email": "<email>", "password": "<plaintextPassword>" }`
+- **Response:** JSON with success or error message.
+
+### `POST /login`
+- **Description:** Logs in a user using email or username and password.
+- **Request Body:** `{ "usernameEmail": "<username or email>", "password": "<plaintextPassword>" }`
+- **Response:** JSON with login status and user info.
+
+### `POST /trashtypes`
+- **Description:** Creates a new trash type (admin/system function).
+- **Request Body:** `{ "trashType": "<string>", "pointReward": <integer> }`
+- **Response:** JSON with success or error message.
+
+### `GET /leaderboard`
+- **Description:** Returns a leaderboard of top 20 users sorted by points.
+- **Response:** JSON array of user leaderboard data.
+
+### `GET /heatmap`
+- **Description:** Returns location-based heatmap data based on approved submissions.
+- **Response:** JSON with heatmap data.
+
+---
+
+For more details on request/response formats, see the backend source code in `backend/src/app.py`.
   

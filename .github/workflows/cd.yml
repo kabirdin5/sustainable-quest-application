@@ -7,17 +7,17 @@ on:
       - completed
 
 jobs:
-  build:
+  deploy:
     runs-on: self-hosted
 
     steps:
-    - name: Remove all old Docker images
+    - name: Remove old Docker images
       run: |
         echo "Pruning unused Docker images to free up space..."
         sudo docker image prune -a -f || true
 
     - name: Pull latest Docker image
-      run: sudo docker pull s3069/trash_rush_app:latest
+      run: sudo docker pull ${{ secrets.DOCKER_USERNAME }}/trash_rush_app:latest
 
     - name: Remove old container
       run: sudo docker rm -f trash_rush_container || true
@@ -27,6 +27,7 @@ jobs:
         GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       run: |
         sudo docker run -d -p 5000:5000 \
-        --name trash_rush_container \
-        -e GEMINI_API_KEY=$GEMINI_API_KEY \
-        s3069/trash_rush_app:latest
+          --name trash_rush_container \
+          -e GEMINI_API_KEY=$GEMINI_API_KEY \
+          ${{ secrets.DOCKER_USERNAME }}/trash_rush_app:latest \
+          python src/app.py
