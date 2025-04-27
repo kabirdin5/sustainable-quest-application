@@ -44,7 +44,6 @@ def task_validate_video_only():
         - video_timestamp: (Optional) ISO timestamp of when the video was taken.
         - latitude: Latitude coordinate of the video location.
         - longitude: Longitude coordinate of the video location.
-        - task: (Optional) Task description if available.
 
     Returns:
         - 200 OK: {"validation_result": "Task Completed" or "Task Not Completed"}
@@ -54,15 +53,15 @@ def task_validate_video_only():
     try:
         video = request.files.get('video')
         user_id = request.form.get('user_id')
-        task = request.form.get('task')  # Optional
+
+        if not video or not user_id:
+            return jsonify({"error": "Missing video or user_id"}), 400
+        
         video_length = float(request.form.get('video_length', 0))
         video_format = request.form.get('video_format', 'mp4')
         video_timestamp = request.form.get('video_timestamp', datetime.now().isoformat())
         latitude = float(request.form.get('latitude'))
         longitude = float(request.form.get('longitude'))
-
-        if not video or not user_id:
-            return jsonify({"error": "Missing video or user_id"}), 400
 
         # Save uploaded video
         upload_folder = "uploaded_videos"

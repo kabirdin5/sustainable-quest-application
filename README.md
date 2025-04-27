@@ -31,7 +31,6 @@ Below are the available backend API routes for the Trash Rush application:
   - `video_timestamp`: (Optional) ISO timestamp of when the video was taken.
   - `latitude`: Latitude coordinate.
   - `longitude`: Longitude coordinate.
-  - `task`: (Optional) Task description (for stricter validation).
 - **Response:** JSON indicating if the litter disposal task was completed.
 
 ### `POST /register`
