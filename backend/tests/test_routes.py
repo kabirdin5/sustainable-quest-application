@@ -1,0 +1,75 @@
+import pytest
+from datetime import datetime
+from models import UserModel, TrashTypeModel
+
+def test_home(client):
+    response = client.get('/')
+    assert response.status_code == 200
+    assert response.get_json()["message"] == "Welcome to Trash Rush Backend!"
+
+def test_register_success(client):
+    user_data = {
+        "username": "testuser",
+        "email": "test@example.com",
+        "password": "securepassword123"
+    }
+    response = client.post('/register', json=user_data)
+    assert response.status_code == 201
+    assert response.get_json()["message"] == "User created successfully"
+
+def test_register_duplicate_email(client):
+    user_data = {
+        "username": "anotheruser",
+        "email": "test@example.com",  # same email as before
+        "password": "anotherpassword"
+    }
+    response = client.post('/register', json=user_data)
+    assert response.status_code == 400
+    assert "Email already registered" in response.get_json()["error"]
+
+def test_login_success(client):
+    login_data = {
+        "usernameEmail": "testuser",  # username
+        "password": "securepassword123"
+    }
+    response = client.post('/login', json=login_data)
+    assert response.status_code == 200
+    assert response.get_json()["message"] == "Login successful"
+    assert "user_id" in response.get_json()
+
+def test_login_failure_wrong_password(client):
+    login_data = {
+        "usernameEmail": "testuser",
+        "password": "wrongpassword"
+    }
+    response = client.post('/login', json=login_data)
+    assert response.status_code == 401
+    assert "Invalid credentials" in response.get_json()["error"]
+
+def test_create_trash_type(client):
+    trash_type_data = {
+        "trashType": "Plastic Bottle",
+        "pointReward": 10
+    }
+    response = client.post('/trashtypes', json=trash_type_data)
+    assert response.status_code == 201
+    assert response.get_json()["message"] == "Trash type added successfully"
+
+def test_leaderboard(client):
+    response = client.get('/leaderboard')
+    assert response.status_code == 200
+    data = response.get_json()
+    assert isinstance(data, list)
+
+def test_heatmap(client):
+    response = client.get('/heatmap')
+    assert response.status_code == 200
+    data = response.get_json()
+    assert isinstance(data, list)
+
+def test_validate_missing_video_path(client):
+    # /validate route (video validation without task)
+    response = client.post('/validate', json={})
+    assert response.status_code == 400
+    assert "Missing video_path" in response.get_json()["error"]
+
