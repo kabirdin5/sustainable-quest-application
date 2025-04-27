@@ -94,9 +94,9 @@ def test_heatmap(client):
     data = response.get_json()
     assert isinstance(data, list)
 
-def test_validate_missing_video_path(client):
-    # /validate route (video validation without task)
-    response = client.post('/validate', json={})
+def test_validate_missing_video_or_user_id(client):
+    # /validate route (video validation without video or user_id)
+    response = client.post('/validate', data={})  # should be form-data, not JSON
     assert response.status_code == 400
-    assert "Missing video_path" in response.get_json()["error"]
+    assert "Missing video or user_id" in response.get_json()["error"]
 

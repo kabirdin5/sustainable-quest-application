@@ -65,3 +65,19 @@ def get_heatmap():
                 "validationTime": validation_time
             })
     return heatmap_data
+
+# Submission insertion
+def insert_submission(submission_data):
+    return submissions.insert_one(submission_data)
+
+# Update User's score on submission
+def update_user_points_on_submission(user_id, points_awarded):
+    return users.update_one(
+        {"_id": user_id},
+        {
+            "$inc": {
+                "points": points_awarded,
+                "totalCompletedTasks": 1
+            }
+        }
+    )
