@@ -2,6 +2,7 @@
 package com.example.csc2033androidapp
 
 import android.Manifest
+import android.location.Location
 import android.media.MediaPlayer
 import android.net.Uri
 import android.util.Log
@@ -21,12 +22,15 @@ import androidx.camera.video.Recorder
 import androidx.camera.video.VideoCapture
 import androidx.camera.video.VideoRecordEvent
 import androidx.camera.video.Recording
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -36,6 +40,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
@@ -46,51 +51,44 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-
+import java.io.FileInputStream
+import java.io.OutputStreamWriter
+import java.net.HttpURLConnection
+import java.net.URL
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun CameraScreen(navController: NavHostController) {
-    // Get context and lifecycle owner from Compose environment.
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val coroutineScope = rememberCoroutineScope()
 
-    // Mutable state for the reminder dialog.
     var showReminderDialog by remember { mutableStateOf(true) }
-
-    // Mutable states to track permissions and recording state.
     var hasCameraPermission by remember { mutableStateOf(false) }
     var hasAudioPermission by remember { mutableStateOf(false) }
     var recordingStartTime by remember { mutableStateOf(0L) }
-    val MAX_RECORDING_DURATION = 30000L // Maximum recording duration (30 seconds)
-    val MIN_RECORDING_DURATION = 1000L  // Minimum recording duration (1 second)
+    val MAX_RECORDING_DURATION = 30000L
+    val MIN_RECORDING_DURATION = 1000L
     var videoCapture by remember { mutableStateOf<VideoCapture<Recorder>?>(null) }
     var currentRecording by remember { mutableStateOf<Recording?>(null) }
     var showRecordingIndicator by remember { mutableStateOf(false) }
     var recordedVideoFile by remember { mutableStateOf<File?>(null) }
     var isUploading by remember { mutableStateOf(false) }
-
+    var currentLocation by remember { mutableStateOf<Location?>(null) }
     var progress by remember { mutableFloatStateOf(0f) }
 
-    // Launcher for requesting camera and audio permissions.
     val multiplePermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions(),
         onResult = { permissions ->
@@ -106,7 +104,6 @@ fun CameraScreen(navController: NavHostController) {
         }
     )
 
-    // Request permissions on first launch.
     LaunchedEffect(true) {
         multiplePermissionLauncher.launch(
             arrayOf(
@@ -121,20 +118,85 @@ fun CameraScreen(navController: NavHostController) {
             while (showRecordingIndicator || currentRecording != null) {
                 val elapsed = System.currentTimeMillis() - recordingStartTime
                 progress = (elapsed / MAX_RECORDING_DURATION.toFloat()).coerceIn(0f, 1f)
-                delay(16) // ~60fps
+                delay(16)
             }
         } else {
             progress = 0f
         }
     }
 
-    // If permissions granted, display camera preview and recording controls.
+    // Upload function with location and video timestamp.
+    fun uploadVideo(videoFile: File, userId: String) {
+        coroutineScope.launch {
+            try {
+                val url = URL("http://ec2-98-82-3-82.compute-1.amazonaws.com/upload")
+                val connection = url.openConnection() as HttpURLConnection
+                connection.requestMethod = "POST"
+                connection.doOutput = true
+
+                val boundary = "*****"
+                connection.setRequestProperty("Content-Type", "multipart/form-data;boundary=$boundary")
+                val outputStream = connection.outputStream
+                val writer = OutputStreamWriter(outputStream)
+
+                writer.apply {
+                    append("--$boundary\r\n")
+                    append("Content-Disposition: form-data; name=\"video\"; filename=\"${videoFile.name}\"\r\n")
+                    append("Content-Type: video/mp4\r\n\r\n")
+                    flush()
+                }
+
+                FileInputStream(videoFile).use { input ->
+                    input.copyTo(outputStream)
+                }
+                outputStream.flush()
+
+                writer.apply {
+                    append("\r\n--$boundary\r\n")
+                    append("Content-Disposition: form-data; name=\"user_id\"\r\n\r\n")
+                    append(userId)
+                    append("\r\n")
+                    append("--$boundary\r\n")
+                    append("Content-Disposition: form-data; name=\"videoTimestamp\"\r\n\r\n")
+                    append(recordingStartTime.toString())
+                }
+
+                currentLocation?.let { location ->
+                    writer.apply {
+                        append("\r\n--$boundary\r\n")
+                        append("Content-Disposition: form-data; name=\"latitude\"\r\n\r\n")
+                        append(location.latitude.toString())
+                        append("\r\n--$boundary\r\n")
+                        append("Content-Disposition: form-data; name=\"longitude\"\r\n\r\n")
+                        append(location.longitude.toString())
+                    }
+                }
+
+                writer.apply {
+                    append("\r\n--$boundary--\r\n")
+                    flush()
+                }
+
+                val responseCode = connection.responseCode
+                if (responseCode == HttpURLConnection.HTTP_OK) {
+                    Toast.makeText(context, "Video uploaded successfully", Toast.LENGTH_SHORT).show()
+                    recordedVideoFile = null
+                } else {
+                    Toast.makeText(context, "Upload failed: $responseCode", Toast.LENGTH_SHORT).show()
+                }
+                connection.disconnect()
+            } catch (e: Exception) {
+                Log.e("CameraScreen", "Upload failed", e)
+                Toast.makeText(context, "Upload failed: ${e.message}", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
     if (hasCameraPermission && hasAudioPermission) {
         Box(modifier = Modifier.fillMaxSize()) {
-            // Display reminder popup when the screen is opened.
             if (showReminderDialog) {
                 AlertDialog(
-                    onDismissRequest = { /* Prevent dismiss */ },
+                    onDismissRequest = { },
                     title = { Text(text = "Reminder") },
                     text = { Text("Remember to record the litter as you pick it up.") },
                     confirmButton = {
@@ -144,7 +206,6 @@ fun CameraScreen(navController: NavHostController) {
                     }
                 )
             }
-            // Setup CameraX live preview using AndroidView interoperability.
             androidx.compose.ui.viewinterop.AndroidView(
                 modifier = Modifier.fillMaxSize(),
                 factory = { ctx ->
@@ -153,7 +214,6 @@ fun CameraScreen(navController: NavHostController) {
                         previewView.isClickable = false
                         val cameraProviderFuture = ProcessCameraProvider.getInstance(ctx)
                         cameraProviderFuture.addListener({
-                            // Set up camera preview and video capture.
                             val cameraProvider = cameraProviderFuture.get()
                             val preview = Preview.Builder().build().apply {
                                 setSurfaceProvider(previewView.surfaceProvider)
@@ -163,7 +223,6 @@ fun CameraScreen(navController: NavHostController) {
                                 .build()
                             videoCapture = VideoCapture.withOutput(recorder)
                             val cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA
-
                             try {
                                 cameraProvider.unbindAll()
                                 cameraProvider.bindToLifecycle(
@@ -179,17 +238,15 @@ fun CameraScreen(navController: NavHostController) {
                     }
                 }
             )
-            // Back button to navigate back to the map screen.
             Button(
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .padding(20f.dp)
-                    .zIndex(5f),
+                    .padding(16.dp)
+                    .zIndex(3f),
                 onClick = { navController.navigate(Routes.mapScreen) }
             ) {
-                Text("Back")
+                Text("Back to Map")
             }
-            // Render Record button if no video is recorded yet.
             if (recordedVideoFile == null) {
                 Box(
                     modifier = Modifier
@@ -198,7 +255,7 @@ fun CameraScreen(navController: NavHostController) {
                         .size(80.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    // Draw the ring using the state variable 'progress'
+                    // Draw a ring showing recording progress.
                     Canvas(modifier = Modifier.matchParentSize()) {
                         drawArc(
                             color = Color.LightGray,
@@ -210,13 +267,11 @@ fun CameraScreen(navController: NavHostController) {
                         drawArc(
                             color = Color.Red,
                             startAngle = -90f,
-                            sweepAngle = 360f * progress, // Use the state variable here
+                            sweepAngle = 360f * progress,
                             useCenter = false,
                             style = Stroke(width = 8.dp.toPx(), cap = StrokeCap.Round)
                         )
                     }
-
-                    // The record button
                     Box(
                         modifier = Modifier
                             .size(60.dp)
@@ -239,7 +294,7 @@ fun CameraScreen(navController: NavHostController) {
                                                 currentRecording = vc.output
                                                     .prepareRecording(context, outputOptions)
                                                     .start(ContextCompat.getMainExecutor(context)) { event: VideoRecordEvent ->
-                                                        when(event) {
+                                                        when (event) {
                                                             is VideoRecordEvent.Finalize -> {
                                                                 showRecordingIndicator = false
                                                                 currentRecording = null
@@ -282,6 +337,11 @@ fun CameraScreen(navController: NavHostController) {
                                     MotionEvent.ACTION_UP -> {
                                         Log.d("RecordButton", "Button released")
                                         currentRecording?.stop()
+                                        currentRecording = null
+                                        coroutineScope.launch {
+                                            delay(1000)
+                                            showRecordingIndicator = false
+                                        }
                                         true
                                     }
                                     else -> false
@@ -289,9 +349,12 @@ fun CameraScreen(navController: NavHostController) {
                             },
                         contentAlignment = Alignment.Center
                     ) {
+                        if (showRecordingIndicator || currentRecording != null) {
+                            Text(text = "Recording", color = Color.White)
+                        }
                     }
                 }
-            }            // Display recorded video preview overlay if a video file exists.
+            }
             recordedVideoFile?.let { videoFile ->
                 if (videoFile.exists()) {
                     Box(
@@ -300,62 +363,51 @@ fun CameraScreen(navController: NavHostController) {
                             .background(Color.Black.copy(alpha = 0.8f))
                             .zIndex(4f)
                     ) {
-                        Column(
+                        androidx.compose.ui.viewinterop.AndroidView(
                             modifier = Modifier
                                 .align(Alignment.Center)
-                                .padding(16.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            androidx.compose.material3.Card(
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
-                                elevation = androidx.compose.material3.CardDefaults.cardElevation(12.dp),
-                                modifier = Modifier
-                                    .fillMaxWidth(0.9f)
-                                    .aspectRatio(9f / 16f)
-                            ) {
-                                androidx.compose.ui.viewinterop.AndroidView(
-                                    modifier = Modifier.fillMaxSize(),
-                                    factory = { ctx ->
-                                        VideoView(ctx).apply {
-                                            setVideoPath(videoFile.absolutePath)
-                                            setOnPreparedListener { mp: MediaPlayer ->
-                                                mp.isLooping = true
-                                                start()
-                                            }
-                                        }
+                                .padding(16.dp)
+                                .fillMaxSize(),
+                            factory = { ctx ->
+                                VideoView(ctx).apply {
+                                    setVideoPath(videoFile.absolutePath)
+                                    setOnPreparedListener { mp: MediaPlayer ->
+                                        mp.isLooping = true
+                                        start()
                                     }
-                                )
-                            }
-                            Row(
-                                modifier = Modifier
-                                    .padding(top = 24.dp),
-                                horizontalArrangement = Arrangement.spacedBy(16.dp)
-                            ) {
-                                Button(onClick = {
-                                    if (videoFile.exists()) {
-                                        videoFile.delete()
-                                    }
-                                    recordedVideoFile = null
-                                }) {
-                                    Text("Retake")
                                 }
-                                Button(onClick = {
-                                    isUploading = true
-                                    coroutineScope.launch {
-                                        delay(2000)
-                                        isUploading = false
-                                        recordedVideoFile = null
-                                        Log.i("Upload", "Video approved and uploaded")
+                            }
+                        )
+                        Row(
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            Button(onClick = {
+                                if (videoFile.exists()) {
+                                    videoFile.delete()
+                                }
+                                recordedVideoFile = null
+                            }) {
+                                Text("Cancel")
+                            }
+                            Button(onClick = {
+                                isUploading = true
+                                coroutineScope.launch {
+                                    recordedVideoFile?.let { vf ->
+                                        uploadVideo(vf, "user123")
                                     }
-                                }) {
-                                    if (isUploading) {
-                                        CircularProgressIndicator(
-                                            modifier = Modifier.size(24.dp),
-                                            color = Color.White
-                                        )
-                                    } else {
-                                        Text("Approve")
-                                    }
+                                    isUploading = false
+                                }
+                            }) {
+                                if (isUploading) {
+                                    CircularProgressIndicator(
+                                        modifier = Modifier.size(24.dp),
+                                        color = Color.White
+                                    )
+                                } else {
+                                    Text("Approve")
                                 }
                             }
                         }
@@ -388,6 +440,11 @@ fun CameraScreen(navController: NavHostController) {
                                 .clip(CircleShape)
                                 .background(Color.Red)
                         )
+                        Text(
+                            text = "Recording...",
+                            color = Color.White,
+                            modifier = Modifier.padding(top = 8.dp)
+                        )
                     }
                 }
             }
@@ -398,4 +455,3 @@ fun CameraScreen(navController: NavHostController) {
         }
     }
 }
-
