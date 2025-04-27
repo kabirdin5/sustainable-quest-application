@@ -28,6 +28,12 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import android.widget.Toast
+import androidx.compose.ui.platform.LocalContext
+import com.example.csc2033androidapp.network.loginUser
 
 @Composable
 fun StartingScreen(navController: NavHostController) {
@@ -226,9 +232,18 @@ fun LoginScreen(navController: NavHostController) {
 
                 Spacer(modifier = Modifier.height(20.dp))
 
+                val context = LocalContext.current
                 Button(
                     onClick = {
-                        navController.navigate(Routes.mapScreen)
+                        CoroutineScope(Dispatchers.Main).launch {
+                            val success = loginUser(usernameEmail, password)
+
+                            if (success) {
+                                navController.navigate(Routes.mapScreen)
+                            } else {
+                                Toast.makeText(context, "Login failed. Please try again later.", Toast.LENGTH_LONG).show()
+                            }
+                        }
                     },
                     Modifier.width(80.dp),
                     contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
