@@ -1,7 +1,9 @@
 from pymongo import MongoClient
+import os
 
 # MongoDB connection
-client = MongoClient("mongodb://trash_rush_db:27017/")
+MONGO_URI = os.getenv("MONGO_URI", "mongodb://trash_rush_db:27017/")
+client = MongoClient(MONGO_URI)
 db = client.trash_rush_database
 
 # Collections
