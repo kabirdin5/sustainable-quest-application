@@ -21,15 +21,6 @@ Below are the available backend API routes for the Trash Rush application:
 ### `GET /`
 - **Description:** Welcome message for the Trash Rush Backend.
 
-### `GET /tasks/generate`
-- **Description:** Generates a new litter-picking task using the Gemini API.
-- **Response:** JSON with a generated task, difficulty, and points.
-
-### `POST /tasks/validate`
-- **Description:** Validates if a video shows completion of a specific assigned task.
-- **Request Body:** `{ "video_path": "<path_to_video>", "task": "<task_description>" }`
-- **Response:** JSON indicating if the task was completed.
-
 ### `GET, POST /validate`
 - **Description:** Validates if a video shows completion of any litter disposal task (without a specific assigned task).
 - **Request (Form-Data):**

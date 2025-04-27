@@ -25,99 +25,6 @@ app = Flask(__name__)
 @app.route('/')
 def home():
     return jsonify({"message": "Welcome to Trash Rush Backend!"})
-
-
-@app.route('/tasks/generate', methods=['GET'])
-def task_generate():
-    """
-    Generates a response using the Gemini API based on a prompt.
-
-    This endpoint utilizes the Gemini API to analyze the prompt and generate
-    a reply.
-
-    Returns:
-        Response: A JSON response containing either:
-            - 'Gemini Response' with the model's generated text, or
-            - 'error' with error details if an exception occurs.
-
-    Raises:
-        500 Internal Server Error: If the Gemini API key is missing or an
-        unexpected error occurs during processing.
-    """
-    try:
-        prompt = """
-                Generate one litter-picking task for my app.
-                Don't include location (park bench, 50mtr radius)
-                Use the following format:
-                Task: <short task description>
-                Difficulty: <Easy / Medium / Hard>
-                Points: <integer>
-
-                Examples:
-                Task: Pick up 5 pieces of litter
-                Difficulty: Easy
-                Points: 10
-
-                Task: Recycle 10 cans
-                Difficulty: Medium
-                Points: 25
-
-                Task: Clean a litter hotspot completely
-                Difficulty: Hard
-                Points: 50
-
-                Only output one new task each time.
-                """
-
-        prompt2 = "look at task and determine number of points for task (1-10), just output number only"
-
-        assigned_task = AIOutput(prompt)
-        points = AIOutput(f"{prompt2} {assigned_task}")
-
-        return jsonify({
-            "Gemini Response": f"{assigned_task}, {points.strip()}"
-        })
-    except Exception as e:
-        return jsonify({"error": "Unexpected error", "details": str(e)}), 500
-
-@app.route('/tasks/validate', methods=['POST'])
-def task_validate():
-    '''
-    Validates whether a video shows completion of a specific assigned task.
-
-    This endpoint expects a JSON payload containing:
-        - 'video_path': Path to the video file to be validated.
-        - 'task': Description of the assigned task to check for.
-
-    The function uses the validate_video_task() function to extract key frames
-    from the video, send them to the Gemini AI model along with the task prompt,
-    and returns whether the task was completed.
-
-    Request Body (JSON):
-        {
-            "video_path": "<path_to_video>",
-            "task": "<task_description>"
-        }
-
-    Returns:
-        JSON response:
-            - 200 OK: {"validation_result": "Task Completed" or "Task Not Completed"}
-            - 400 Bad Request: {"error": "Missing video_path or task"}
-            - 500 Internal Server Error: {"error": "Unexpected error", "details": "<error details>"}
-
-    '''
-    try:
-        data = request.get_json()
-        video_path = data.get("video_path")
-        task = data.get("task")
-
-        if not video_path or not task:
-            return jsonify({"error": "Missing video_path or task"}), 400
-
-        result = validate_video_task(video_path, task)
-        return jsonify({"validation_result": result})
-    except Exception as e:
-        return jsonify({"error": "Unexpected error", "details": str(e)}), 500
     
 
 @app.route('/validate', methods=['GET','POST'])
@@ -345,6 +252,98 @@ def get_heatmap_data():
     except Exception as e:
         return jsonify({"error": "Unable to fetch heatmap data", "details": str(e)}), 500
 
+
+# @app.route('/tasks/generate', methods=['GET'])
+# def task_generate():
+#     """
+#     Generates a response using the Gemini API based on a prompt.
+
+#     This endpoint utilizes the Gemini API to analyze the prompt and generate
+#     a reply.
+
+#     Returns:
+#         Response: A JSON response containing either:
+#             - 'Gemini Response' with the model's generated text, or
+#             - 'error' with error details if an exception occurs.
+
+#     Raises:
+#         500 Internal Server Error: If the Gemini API key is missing or an
+#         unexpected error occurs during processing.
+#     """
+#     try:
+#         prompt = """
+#                 Generate one litter-picking task for my app.
+#                 Don't include location (park bench, 50mtr radius)
+#                 Use the following format:
+#                 Task: <short task description>
+#                 Difficulty: <Easy / Medium / Hard>
+#                 Points: <integer>
+
+#                 Examples:
+#                 Task: Pick up 5 pieces of litter
+#                 Difficulty: Easy
+#                 Points: 10
+
+#                 Task: Recycle 10 cans
+#                 Difficulty: Medium
+#                 Points: 25
+
+#                 Task: Clean a litter hotspot completely
+#                 Difficulty: Hard
+#                 Points: 50
+
+#                 Only output one new task each time.
+#                 """
+
+#         prompt2 = "look at task and determine number of points for task (1-10), just output number only"
+
+#         assigned_task = AIOutput(prompt)
+#         points = AIOutput(f"{prompt2} {assigned_task}")
+
+#         return jsonify({
+#             "Gemini Response": f"{assigned_task}, {points.strip()}"
+#         })
+#     except Exception as e:
+#         return jsonify({"error": "Unexpected error", "details": str(e)}), 500
+
+# @app.route('/tasks/validate', methods=['POST'])
+# def task_validate():
+#     '''
+#     Validates whether a video shows completion of a specific assigned task.
+
+#     This endpoint expects a JSON payload containing:
+#         - 'video_path': Path to the video file to be validated.
+#         - 'task': Description of the assigned task to check for.
+
+#     The function uses the validate_video_task() function to extract key frames
+#     from the video, send them to the Gemini AI model along with the task prompt,
+#     and returns whether the task was completed.
+
+#     Request Body (JSON):
+#         {
+#             "video_path": "<path_to_video>",
+#             "task": "<task_description>"
+#         }
+
+#     Returns:
+#         JSON response:
+#             - 200 OK: {"validation_result": "Task Completed" or "Task Not Completed"}
+#             - 400 Bad Request: {"error": "Missing video_path or task"}
+#             - 500 Internal Server Error: {"error": "Unexpected error", "details": "<error details>"}
+
+#     '''
+#     try:
+#         data = request.get_json()
+#         video_path = data.get("video_path")
+#         task = data.get("task")
+
+#         if not video_path or not task:
+#             return jsonify({"error": "Missing video_path or task"}), 400
+
+#         result = validate_video_task(video_path, task)
+#         return jsonify({"validation_result": result})
+#     except Exception as e:
+#         return jsonify({"error": "Unexpected error", "details": str(e)}), 500
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)
