@@ -18,12 +18,21 @@ def test_register_success(client):
     assert response.get_json()["message"] == "User created successfully"
 
 def test_register_duplicate_email(client):
+    # First, register a user
     user_data = {
+        "username": "originaluser",
+        "email": "duplicate@example.com",
+        "password": "securepassword"
+    }
+    client.post('/register', json=user_data)
+
+    # Now try to register with same email but different username
+    duplicate_data = {
         "username": "anotheruser",
-        "email": "test@example.com",  # same email as before
+        "email": "duplicate@example.com",  # same email
         "password": "anotherpassword"
     }
-    response = client.post('/register', json=user_data)
+    response = client.post('/register', json=duplicate_data)
     assert response.status_code == 400
     assert "Email already registered" in response.get_json()["error"]
 
