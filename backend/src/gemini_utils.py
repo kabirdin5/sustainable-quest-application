@@ -142,6 +142,7 @@ def validate_video_task(video_path, assigned_task = None):
     )
 
     reply = response.text.strip()
+    print("Reply: \n"+reply)
 
     for frame in frames:
         os.remove(frame)
@@ -152,6 +153,8 @@ def validate_video_task(video_path, assigned_task = None):
         if assigned_task:
             return "Task Completed" if result_json.get("taskCompleted") else "Task Not Completed"
         else:
+            print("Result JSON:\n" + str(result_json))
+            print(result_json.get("litterDisposed"))
             return "Task Completed" if result_json.get("litterDisposed") else "Task Not Completed"
     except json.JSONDecodeError:
         print("Warning: Failed to parse Gemini reply as JSON. Reply:", reply)
