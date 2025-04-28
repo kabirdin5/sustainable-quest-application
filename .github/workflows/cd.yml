@@ -38,7 +38,7 @@ jobs:
 
     - name: Build and run containers with Docker Compose
       working-directory: backend
-      environment:
+      env:
         GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       run: |
         sudo docker-compose up -d --build
