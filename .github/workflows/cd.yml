@@ -13,6 +13,11 @@ jobs:
 
     steps:
 
+    - name: Bring down old containers
+      working-directory: backend
+      run: |
+        sudo docker-compose down || true
+
     - name: Clean GitHub runner repo directory
       run: |
         echo "Forcefully cleaning old workflow files..."
@@ -21,6 +26,9 @@ jobs:
     - name: Checkout repository
       uses: actions/checkout@v4
 
+    - name: Remove old container
+      run: sudo docker rm -f trash_rush_container || true
+      
     - name: Remove old Docker images, containers, and volumes
       run: |
         echo "Pruning unused Docker images, containers, and volumes..."
@@ -42,14 +50,6 @@ jobs:
 
     - name: Pull latest Docker image
       run: sudo docker pull ${{ secrets.DOCKER_USERNAME }}/trash_rush_app:latest
-
-    - name: Remove old container
-      run: sudo docker rm -f trash_rush_container || true
-
-    - name: Bring down old containers
-      working-directory: backend
-      run: |
-        sudo docker-compose down || true
 
     - name: Build and run containers with Docker Compose
       working-directory: backend
