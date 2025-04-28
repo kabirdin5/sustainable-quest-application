@@ -15,10 +15,15 @@ jobs:
     - name: Checkout repository
       uses: actions/checkout@v4
 
-    - name: Remove old Docker images
+    - name: Remove old Docker images, containers, and volumes
       run: |
-        echo "Pruning unused Docker images to free up space..."
-        sudo docker image prune -a -f || true
+        echo "Pruning unused Docker images, containers, and volumes..."
+        sudo docker system prune -af --volumes || true
+
+    - name: Clean APT cache
+      run: |
+        echo "Cleaning APT cache to free space..."
+        sudo apt-get clean || true
 
     - name: Pull latest Docker image
       run: sudo docker pull ${{ secrets.DOCKER_USERNAME }}/trash_rush_app:latest
@@ -37,4 +42,3 @@ jobs:
         GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       run: |
         sudo docker-compose up -d --build
-
