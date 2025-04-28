@@ -12,6 +12,9 @@ jobs:
     runs-on: self-hosted
 
     steps:
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
     - name: Remove old Docker images
       run: |
         echo "Pruning unused Docker images to free up space..."
