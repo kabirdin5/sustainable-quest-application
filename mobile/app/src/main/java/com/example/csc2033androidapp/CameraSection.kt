@@ -1,4 +1,3 @@
-// Kotlin
 package com.example.csc2033androidapp
 
 import android.Manifest
@@ -68,9 +67,6 @@ import java.net.URL
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-
-
-// Helper function to get the actual video length in milliseconds.
 fun getVideoLength(context: android.content.Context, videoFile: File): Long {
     val retriever = MediaMetadataRetriever()
     retriever.setDataSource(context, Uri.fromFile(videoFile))
@@ -137,88 +133,104 @@ fun CameraScreen(navController: NavHostController) {
         }
     }
 
-    // Upload function with location and video timestamp.
     fun uploadVideo(videoFile: File, userId: String) {
         coroutineScope.launch {
             try {
+                isUploading = true
                 val responseCode = withContext(Dispatchers.IO) {
-                    val url = URL("https://ec2-98-82-3-82.compute-1.amazonaws.com/validate")
+                    val url = URL("http://ec2-98-82-3-82.compute-1.amazonaws.com:5000/validate")
                     val connection = url.openConnection() as HttpURLConnection
-                    connection.requestMethod = "POST"
-                    connection.doOutput = true
-                    connection.connectTimeout = 30000
-                    connection.readTimeout = 30000
-
-                    val boundary = "*****"
-                    connection.setRequestProperty("Content-Type", "multipart/form-data;boundary=$boundary")
-                    val outputStream = connection.outputStream
-                    val writer = OutputStreamWriter(outputStream)
-
-                    // Append video file.
-                    writer.apply {
-                        append("--$boundary\r\n")
-                        append("Content-Disposition: form-data; name=\"video\"; filename=\"${videoFile.name}\"\r\n")
-                        append("Content-Type: video/mp4\r\n\r\n")
-                        flush()
-                    }
-                    FileInputStream(videoFile).use { input ->
-                        input.copyTo(outputStream)
-                    }
-                    outputStream.flush()
-
-                    // Append user_id.
-                    writer.apply {
-                        append("\r\n--$boundary\r\n")
-                        append("Content-Disposition: form-data; name=\"user_id\"\r\n\r\n")
-                        append(userId)
+                    connection.apply {
+                        requestMethod = "POST"
+                        doOutput = true
+                        connectTimeout = 60000  // 60 seconds
+                        readTimeout = 60000     // 60 seconds
+                        useCaches = false
+                        defaultUseCaches = false
                     }
 
-                    // Append video_length.
-                    val videoLength = getVideoLength(context, videoFile)
-                    writer.apply {
-                        append("\r\n--$boundary\r\n")
-                        append("Content-Disposition: form-data; name=\"video_length\"\r\n\r\n")
-                        append(videoLength.toString())
-                    }
+                    try {
+                        val boundary = "*****"
+                        connection.setRequestProperty("Content-Type", "multipart/form-data;boundary=$boundary")
 
-                    // Append video_format.
-                    writer.apply {
-                        append("\r\n--$boundary\r\n")
-                        append("Content-Disposition: form-data; name=\"video_format\"\r\n\r\n")
-                        append("mp4")
-                    }
+                        connection.outputStream.use { outputStream ->
+                            val writer = OutputStreamWriter(outputStream)
 
-                    // Append location if available.
-                    currentLocation?.let { location ->
-                        writer.apply {
-                            append("\r\n--$boundary\r\n")
-                            append("Content-Disposition: form-data; name=\"latitude\"\r\n\r\n")
-                            append(location.latitude.toString())
-                            append("\r\n--$boundary\r\n")
-                            append("Content-Disposition: form-data; name=\"longitude\"\r\n\r\n")
-                            append(location.longitude.toString())
+                            // Write video file
+                            writer.apply {
+                                append("--$boundary\r\n")
+                                append("Content-Disposition: form-data; name=\"video\"; filename=\"${videoFile.name}\"\r\n")
+                                append("Content-Type: video/mp4\r\n\r\n")
+                                flush()
+                            }
+
+                            FileInputStream(videoFile).use { it.copyTo(outputStream) }
+                            outputStream.flush()
+
+                            // Write user ID
+                            writer.apply {
+                                append("\r\n--$boundary\r\n")
+                                append("Content-Disposition: form-data; name=\"user_id\"\r\n\r\n")
+                                append(userId)
+                            }
+
+                            // Write video length
+                            val videoLength = getVideoLength(context, videoFile)
+                            writer.apply {
+                                append("\r\n--$boundary\r\n")
+                                append("Content-Disposition: form-data; name=\"video_length\"\r\n\r\n")
+                                append(videoLength.toString())
+                            }
+
+                            // Write video format
+                            writer.apply {
+                                append("\r\n--$boundary\r\n")
+                                append("Content-Disposition: form-data; name=\"video_format\"\r\n\r\n")
+                                append("mp4")
+                            }
+
+                            // Write location if available
+                            currentLocation?.let { location ->
+                                writer.apply {
+                                    append("\r\n--$boundary\r\n")
+                                    append("Content-Disposition: form-data; name=\"latitude\"\r\n\r\n")
+                                    append(location.latitude.toString())
+                                    append("\r\n--$boundary\r\n")
+                                    append("Content-Disposition: form-data; name=\"longitude\"\r\n\r\n")
+                                    append(location.longitude.toString())
+                                }
+                            }
+
+                            writer.apply {
+                                append("\r\n--$boundary--\r\n")
+                                flush()
+                            }
                         }
-                    }
 
-                    writer.apply {
-                        append("\r\n--$boundary--\r\n")
-                        flush()
+                        connection.responseCode
+                    } finally {
+                        connection.disconnect()
                     }
-
-                    val response = connection.responseCode
-                    connection.disconnect()
-                    response
                 }
 
-                if (responseCode == HttpURLConnection.HTTP_OK) {
-                    Toast.makeText(context, "Task Completed", Toast.LENGTH_SHORT).show()
-                    recordedVideoFile = null
-                } else {
-                    Toast.makeText(context, "Task Not Completed: $responseCode", Toast.LENGTH_SHORT).show()
+                withContext(Dispatchers.Main) {
+                    when (responseCode) {
+                        HttpURLConnection.HTTP_OK -> {
+                            Toast.makeText(context, "Upload successful", Toast.LENGTH_SHORT).show()
+                            recordedVideoFile = null
+                        }
+                        else -> {
+                            Toast.makeText(context, "Upload failed: $responseCode", Toast.LENGTH_SHORT).show()
+                        }
+                    }
                 }
             } catch (e: Exception) {
                 Log.e("CameraScreen", "Upload failed", e)
-                Toast.makeText(context, "Upload failed: ${e.message}", Toast.LENGTH_SHORT).show()
+                withContext(Dispatchers.Main) {
+                    Toast.makeText(context, "Upload failed: ${e.message}", Toast.LENGTH_SHORT).show()
+                }
+            } finally {
+                isUploading = false
             }
         }
     }
