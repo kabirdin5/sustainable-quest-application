@@ -141,8 +141,18 @@ def validate_video_task(video_path, assigned_task = None):
         ]
     )
 
-    reply = response.text.strip()
-    print("Reply: \n"+reply)
+    try:
+        reply = response.text.strip()
+    except AttributeError:
+        print("Warning: Gemini response has no .text attribute. Full response:")
+        print(response)
+
+        for frame in frames:
+            os.remove(frame)
+
+        return "Task Not Completed"
+    
+    print("Reply received from Gemini:\n", reply)
 
     for frame in frames:
         os.remove(frame)
