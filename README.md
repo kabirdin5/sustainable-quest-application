@@ -32,6 +32,31 @@ Below are the available backend API routes for the Trash Rush application:
   - `latitude`: Latitude coordinate.
   - `longitude`: Longitude coordinate.
 - **Response:** JSON indicating if the litter disposal task was completed.
+  - On success:
+    ```json
+    {
+      "validation_result": "Task Completed"
+    }
+    ```
+  - Otherwise:
+    ```json
+    {
+      "validation_result": "Task Not Completed"
+    }
+    ```
+  - On client error (e.g., missing video or user_id):
+    ```json
+    {
+      "error": "Missing video or user_id"
+    }
+    ```
+  - On server error:
+    ```json
+    {
+      "error": "Unexpected error",
+      "details": "<error details>"
+    }
+    ```
 
 ### `POST /register`
 - **Description:** Registers a new user account.
