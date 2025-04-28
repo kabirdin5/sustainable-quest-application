@@ -16,8 +16,11 @@ COPY requirements.txt .
 
 ENV PIP_ONLY_BINARY=opencv-python-headless
 
+ENV PIP_NO_CACHE_DIR=1
+
 RUN pip install --upgrade pip setuptools wheel && \
-    pip install --no-cache-dir -r requirements.txt
+    pip install -r requirements.txt && \
+    rm -rf /root/.cache/pip /tmp/*
 
 COPY . .
 
