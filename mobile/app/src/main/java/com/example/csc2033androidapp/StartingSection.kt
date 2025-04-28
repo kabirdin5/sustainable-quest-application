@@ -33,7 +33,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
-import com.example.csc2033androidapp.network.loginUser
 
 @Composable
 fun StartingScreen(navController: NavHostController) {
@@ -147,8 +146,24 @@ fun RegistrationScreen(navController: NavHostController) {
 
                 Spacer(modifier = Modifier.height(20.dp))
 
+                val context = LocalContext.current
                 Button(
-                    onClick = {},
+                    onClick = {
+                        CoroutineScope(Dispatchers.Main).launch {
+                            if (password != confirmPassword) {
+                                Toast.makeText(context, "Passwords do not match.", Toast.LENGTH_LONG).show()
+                                return@launch
+                            }
+
+                            val success = registerUser(username, email, password)
+                            if (success) {
+                                Toast.makeText(context, "Registration successful! Please log in.", Toast.LENGTH_LONG).show()
+                                navController.navigate(Routes.loginScreen)
+                            } else {
+                                Toast.makeText(context, "Registration failed. Please try again later.", Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    },
                     Modifier.width(100.dp),
                     contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
                 ) {
