@@ -13,11 +13,10 @@ jobs:
 
     steps:
 
-#    Needs to be tested first.
-#    - name: Clean GitHub runner work directory
-#      run: |
-#        echo "Forcefully cleaning old workflow files..."
-#        sudo rm -rf /home/ubuntu/actions-runner/_work/CSC2033_Team15_24-25/CSC2033_Team15_24-25/*
+    - name: Clean GitHub runner repo directory
+      run: |
+        echo "Forcefully cleaning old workflow files..."
+        sudo rm -rf /home/ubuntu/actions-runner/_work/CSC2033_Team15_24-25/CSC2033_Team15_24-25/*
 
     - name: Checkout repository
       uses: actions/checkout@v4
@@ -55,8 +54,8 @@ jobs:
     - name: Build and run containers with Docker Compose
       working-directory: backend
       env:
-        GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        GOOGLE_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        # GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        # GOOGLE_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       run: |
         export GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
         export GOOGLE_API_KEY=${{ secrets.GEMINI_API_KEY }}
