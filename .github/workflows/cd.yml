@@ -13,10 +13,11 @@ jobs:
 
     steps:
 
-    - name: Clean GitHub runner work directory
-      run: |
-        echo "Forcefully cleaning old workflow files..."
-        sudo rm -rf /home/ubuntu/actions-runner/_work/CSC2033_Team15_24-25/*
+#    Needs to be tested first.
+#    - name: Clean GitHub runner work directory
+#      run: |
+#        echo "Forcefully cleaning old workflow files..."
+#        sudo rm -rf /home/ubuntu/actions-runner/_work/CSC2033_Team15_24-25/*
 
     - name: Checkout repository
       uses: actions/checkout@v4
