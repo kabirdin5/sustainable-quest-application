@@ -108,7 +108,8 @@ fun MapScreenWrapper(navController: NavHostController) {
                 IconButton(
                     onClick = { showProfileCard = false },
                     modifier = Modifier
-                        .offset(x = 340.dp, y = 75.dp)
+                        .align(Alignment.TopEnd)
+                        .offset(x = (-15).dp, y = 80.dp)
                         .size(60.dp)
                         .background(Color.Red, shape = CircleShape)
                         .border(2.dp, Color.Black, CircleShape)
