@@ -24,6 +24,9 @@ RUN pip install --upgrade pip setuptools wheel && \
 
 COPY . .
 
+# Force unbuffered output
+ENV PYTHONUNBUFFERED=1
+
 EXPOSE 5000
 
 CMD ["python", "app.py"]
