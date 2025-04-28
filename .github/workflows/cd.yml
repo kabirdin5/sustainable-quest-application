@@ -12,6 +12,12 @@ jobs:
     runs-on: self-hosted
 
     steps:
+
+    - name: Clean GitHub runner work directory
+      run: |
+        echo "Forcefully cleaning old workflow files..."
+        sudo rm -rf /home/ubuntu/actions-runner/_work/*
+        
     - name: Checkout repository
       uses: actions/checkout@v4
 
