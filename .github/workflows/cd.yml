@@ -29,11 +29,12 @@ jobs:
     - name: Bring down old containers
       working-directory: backend
       run: |
-        docker-compose down || true
+        sudo docker-compose down || true
 
     - name: Build and run containers with Docker Compose
       working-directory: backend
       env:
         GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       run: |
-        docker-compose up -d --build
+        sudo docker-compose up -d --build
+
