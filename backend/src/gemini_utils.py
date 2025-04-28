@@ -144,4 +144,4 @@ def validate_video_task(video_path, assigned_task = None):
     if "yes" in reply:
         return "Task Completed"
     else:
-        return "Task Not Completed" if assigned_task != None else ""
+        return "Task Not Completed"
