@@ -7,6 +7,12 @@ from PIL import Image
 from google.genai import types, client
 
 
+api_key = os.getenv("GEMINI_API_KEY")
+if api_key:
+    genai_vision_sdk.configure(api_key=api_key)
+else:
+    print("Warning: GEMINI_API_KEY not found. Some functionality may not work.")
+
 
 def AIOutput(prompt_array: list, temperature: float = 0.3, maxOutputTokens: int = 30):
     """
