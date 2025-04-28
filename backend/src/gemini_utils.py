@@ -143,29 +143,35 @@ def validate_video_task(video_path, assigned_task = None):
 
     try:
         reply = response.text.strip()
+        print("Raw reply from Gemini:\n", reply)
+
+        # Remove Markdown formatting
+        if reply.startswith("```json"):
+            reply = reply[7:]
+        if reply.endswith("```"):
+            reply = reply[:-3]
+        reply = reply.strip()
+
+        print("Cleaned reply:\n", reply)
+
     except AttributeError:
         print("Warning: Gemini response has no .text attribute. Full response:")
         print(response)
-
         for frame in frames:
             os.remove(frame)
-
         return "Task Not Completed"
-    
-    print("Reply received from Gemini:\n", reply)
 
     for frame in frames:
         os.remove(frame)
 
     try:
         result_json = json.loads(reply)
+        print("Result JSON:\n", result_json)
 
         if assigned_task:
             return "Task Completed" if result_json.get("taskCompleted") else "Task Not Completed"
         else:
-            print("Result JSON:\n" + str(result_json))
-            print(result_json.get("litterDisposed"))
             return "Task Completed" if result_json.get("litterDisposed") else "Task Not Completed"
     except json.JSONDecodeError:
-        print("Warning: Failed to parse Gemini reply as JSON. Reply:", reply)
+        print("Warning: Failed to parse Gemini reply as JSON. Cleaned reply:", reply)
         return "Task Not Completed"
