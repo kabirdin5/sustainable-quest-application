@@ -25,6 +25,15 @@ jobs:
         echo "Cleaning APT cache to free space..."
         sudo apt-get clean || true
 
+    - name: Deep clean Docker system
+      run: |
+        echo "Stopping Docker and cleaning up all system data..."
+        sudo systemctl stop docker || true
+        sudo rm -rf /var/lib/docker || true
+        sudo rm -rf /var/lib/containerd || true
+        sudo rm -rf /etc/docker || true
+        sudo systemctl start docker || true
+
     - name: Pull latest Docker image
       run: sudo docker pull ${{ secrets.DOCKER_USERNAME }}/trash_rush_app:latest
 
