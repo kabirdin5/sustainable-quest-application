@@ -49,5 +49,6 @@ jobs:
       working-directory: backend
       env:
         GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        GOOGLE_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       run: |
         sudo docker-compose up -d --build
