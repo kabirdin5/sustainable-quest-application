@@ -3,6 +3,7 @@ package com.example.csc2033androidapp
 
 import android.Manifest
 import android.location.Location
+import android.media.MediaMetadataRetriever
 import android.media.MediaPlayer
 import android.net.Uri
 import android.util.Log
@@ -28,9 +29,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -55,7 +54,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInteropFilter
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.core.content.ContextCompat
@@ -67,12 +65,26 @@ import java.io.FileInputStream
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+
+
+// Helper function to get the actual video length in milliseconds.
+fun getVideoLength(context: android.content.Context, videoFile: File): Long {
+    val retriever = MediaMetadataRetriever()
+    retriever.setDataSource(context, Uri.fromFile(videoFile))
+    val durationStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
+    val duration = durationStr?.toLongOrNull() ?: 0L
+    retriever.release()
+    return duration
+}
 
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun CameraScreen(navController: NavHostController) {
     val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     val coroutineScope = rememberCoroutineScope()
 
     var showReminderDialog by remember { mutableStateOf(true) }
@@ -129,62 +141,79 @@ fun CameraScreen(navController: NavHostController) {
     fun uploadVideo(videoFile: File, userId: String) {
         coroutineScope.launch {
             try {
-                val url = URL("http://ec2-98-82-3-82.compute-1.amazonaws.com/validate")
-                val connection = url.openConnection() as HttpURLConnection
-                connection.requestMethod = "POST"
-                connection.doOutput = true
+                val responseCode = withContext(Dispatchers.IO) {
+                    val url = URL("https://ec2-98-82-3-82.compute-1.amazonaws.com/validate")
+                    val connection = url.openConnection() as HttpURLConnection
+                    connection.requestMethod = "POST"
+                    connection.doOutput = true
 
-                val boundary = "*****"
-                connection.setRequestProperty("Content-Type", "multipart/form-data;boundary=$boundary")
-                val outputStream = connection.outputStream
-                val writer = OutputStreamWriter(outputStream)
+                    val boundary = "*****"
+                    connection.setRequestProperty("Content-Type", "multipart/form-data;boundary=$boundary")
+                    val outputStream = connection.outputStream
+                    val writer = OutputStreamWriter(outputStream)
 
-                writer.apply {
-                    append("--$boundary\r\n")
-                    append("Content-Disposition: form-data; name=\"video\"; filename=\"${videoFile.name}\"\r\n")
-                    append("Content-Type: video/mp4\r\n\r\n")
-                    flush()
-                }
+                    // Append video file.
+                    writer.apply {
+                        append("--$boundary\r\n")
+                        append("Content-Disposition: form-data; name=\"video\"; filename=\"${videoFile.name}\"\r\n")
+                        append("Content-Type: video/mp4\r\n\r\n")
+                        flush()
+                    }
+                    FileInputStream(videoFile).use { input ->
+                        input.copyTo(outputStream)
+                    }
+                    outputStream.flush()
 
-                FileInputStream(videoFile).use { input ->
-                    input.copyTo(outputStream)
-                }
-                outputStream.flush()
-
-                writer.apply {
-                    append("\r\n--$boundary\r\n")
-                    append("Content-Disposition: form-data; name=\"user_id\"\r\n\r\n")
-                    append(userId)
-                    append("\r\n")
-                    append("--$boundary\r\n")
-                    append("Content-Disposition: form-data; name=\"videoTimestamp\"\r\n\r\n")
-                    append(recordingStartTime.toString())
-                }
-
-                currentLocation?.let { location ->
+                    // Append user_id.
                     writer.apply {
                         append("\r\n--$boundary\r\n")
-                        append("Content-Disposition: form-data; name=\"latitude\"\r\n\r\n")
-                        append(location.latitude.toString())
-                        append("\r\n--$boundary\r\n")
-                        append("Content-Disposition: form-data; name=\"longitude\"\r\n\r\n")
-                        append(location.longitude.toString())
+                        append("Content-Disposition: form-data; name=\"user_id\"\r\n\r\n")
+                        append(userId)
                     }
+
+                    // Append video_length.
+                    val videoLength = getVideoLength(context, videoFile)
+                    writer.apply {
+                        append("\r\n--$boundary\r\n")
+                        append("Content-Disposition: form-data; name=\"video_length\"\r\n\r\n")
+                        append(videoLength.toString())
+                    }
+
+                    // Append video_format.
+                    writer.apply {
+                        append("\r\n--$boundary\r\n")
+                        append("Content-Disposition: form-data; name=\"video_format\"\r\n\r\n")
+                        append("mp4")
+                    }
+
+                    // Append location if available.
+                    currentLocation?.let { location ->
+                        writer.apply {
+                            append("\r\n--$boundary\r\n")
+                            append("Content-Disposition: form-data; name=\"latitude\"\r\n\r\n")
+                            append(location.latitude.toString())
+                            append("\r\n--$boundary\r\n")
+                            append("Content-Disposition: form-data; name=\"longitude\"\r\n\r\n")
+                            append(location.longitude.toString())
+                        }
+                    }
+
+                    writer.apply {
+                        append("\r\n--$boundary--\r\n")
+                        flush()
+                    }
+
+                    val response = connection.responseCode
+                    connection.disconnect()
+                    response
                 }
 
-                writer.apply {
-                    append("\r\n--$boundary--\r\n")
-                    flush()
-                }
-
-                val responseCode = connection.responseCode
                 if (responseCode == HttpURLConnection.HTTP_OK) {
                     Toast.makeText(context, "Task Completed", Toast.LENGTH_SHORT).show()
                     recordedVideoFile = null
                 } else {
                     Toast.makeText(context, "Task Not Completed: $responseCode", Toast.LENGTH_SHORT).show()
                 }
-                connection.disconnect()
             } catch (e: Exception) {
                 Log.e("CameraScreen", "Upload failed", e)
                 Toast.makeText(context, "Upload failed: ${e.message}", Toast.LENGTH_SHORT).show()
@@ -255,7 +284,6 @@ fun CameraScreen(navController: NavHostController) {
                         .size(80.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    // Draw a ring showing recording progress.
                     Canvas(modifier = Modifier.matchParentSize()) {
                         drawArc(
                             color = Color.LightGray,
@@ -335,7 +363,7 @@ fun CameraScreen(navController: NavHostController) {
                                         true
                                     }
                                     MotionEvent.ACTION_UP -> {
-                                        Log.d("RecordButton", "Button released")
+                                        Log.d("CameraScreen", "Button released")
                                         currentRecording?.stop()
                                         currentRecording = null
                                         coroutineScope.launch {
@@ -349,9 +377,7 @@ fun CameraScreen(navController: NavHostController) {
                             },
                         contentAlignment = Alignment.Center
                     ) {
-                        if (showRecordingIndicator || currentRecording != null) {
-                            Text(text = "Recording", color = Color.White)
-                        }
+
                     }
                 }
             }

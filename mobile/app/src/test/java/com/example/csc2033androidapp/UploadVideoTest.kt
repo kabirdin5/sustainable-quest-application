@@ -68,7 +68,7 @@ class UploadVideoTest {
     fun testUploadVideo() {
         // Set the mock response to simulate a backend success.
         mockWebServer.enqueue(MockResponse().setResponseCode(HttpURLConnection.HTTP_OK))
-        val url = mockWebServer.url("/upload").toString()
+        val url = mockWebServer.url("/validate").toString()
         
         // Create a temporary file to simulate a video file.
         val tempFile = File.createTempFile("test_video", ".mp4")
