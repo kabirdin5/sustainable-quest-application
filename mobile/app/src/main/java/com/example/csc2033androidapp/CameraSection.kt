@@ -129,7 +129,7 @@ fun CameraScreen(navController: NavHostController) {
     fun uploadVideo(videoFile: File, userId: String) {
         coroutineScope.launch {
             try {
-                val url = URL("http://ec2-98-82-3-82.compute-1.amazonaws.com/upload")
+                val url = URL("http://ec2-98-82-3-82.compute-1.amazonaws.com/validate")
                 val connection = url.openConnection() as HttpURLConnection
                 connection.requestMethod = "POST"
                 connection.doOutput = true
@@ -179,10 +179,10 @@ fun CameraScreen(navController: NavHostController) {
 
                 val responseCode = connection.responseCode
                 if (responseCode == HttpURLConnection.HTTP_OK) {
-                    Toast.makeText(context, "Video uploaded successfully", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Task Completed", Toast.LENGTH_SHORT).show()
                     recordedVideoFile = null
                 } else {
-                    Toast.makeText(context, "Upload failed: $responseCode", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Task Not Completed: $responseCode", Toast.LENGTH_SHORT).show()
                 }
                 connection.disconnect()
             } catch (e: Exception) {
@@ -439,11 +439,6 @@ fun CameraScreen(navController: NavHostController) {
                                 .size(16.dp)
                                 .clip(CircleShape)
                                 .background(Color.Red)
-                        )
-                        Text(
-                            text = "Recording...",
-                            color = Color.White,
-                            modifier = Modifier.padding(top = 8.dp)
                         )
                     }
                 }
