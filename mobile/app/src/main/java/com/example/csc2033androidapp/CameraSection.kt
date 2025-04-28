@@ -146,6 +146,8 @@ fun CameraScreen(navController: NavHostController) {
                     val connection = url.openConnection() as HttpURLConnection
                     connection.requestMethod = "POST"
                     connection.doOutput = true
+                    connection.connectTimeout = 30000
+                    connection.readTimeout = 30000
 
                     val boundary = "*****"
                     connection.setRequestProperty("Content-Type", "multipart/form-data;boundary=$boundary")
