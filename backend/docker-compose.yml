@@ -17,6 +17,8 @@ services:
     working_dir: /app
     environment:
       - PYTHONPATH=/app/src
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
     command: ["python", "src/app.py"]
 
   db:
