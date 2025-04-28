@@ -60,12 +60,6 @@ import androidx.navigation.NavHostController
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
-import java.io.FileInputStream
-import java.io.OutputStreamWriter
-import java.net.HttpURLConnection
-import java.net.URL
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 fun getVideoLength(context: android.content.Context, videoFile: File): Long {
     val retriever = MediaMetadataRetriever()
@@ -82,6 +76,7 @@ fun CameraScreen(navController: NavHostController) {
     val context = LocalContext.current
     val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     val coroutineScope = rememberCoroutineScope()
+    val videoUploader = remember { VideoUploader(context) }
 
     var showReminderDialog by remember { mutableStateOf(true) }
     var hasCameraPermission by remember { mutableStateOf(false) }
@@ -133,108 +128,6 @@ fun CameraScreen(navController: NavHostController) {
         }
     }
 
-    fun uploadVideo(videoFile: File, userId: String) {
-        coroutineScope.launch {
-            try {
-                isUploading = true
-                val responseCode = withContext(Dispatchers.IO) {
-                    val url = URL("http://ec2-98-82-3-82.compute-1.amazonaws.com:5000/validate")
-                    val connection = url.openConnection() as HttpURLConnection
-                    connection.apply {
-                        requestMethod = "POST"
-                        doOutput = true
-                        connectTimeout = 60000  // 60 seconds
-                        readTimeout = 60000     // 60 seconds
-                        useCaches = false
-                        defaultUseCaches = false
-                    }
-
-                    try {
-                        val boundary = "*****"
-                        connection.setRequestProperty("Content-Type", "multipart/form-data;boundary=$boundary")
-
-                        connection.outputStream.use { outputStream ->
-                            val writer = OutputStreamWriter(outputStream)
-
-                            // Write video file
-                            writer.apply {
-                                append("--$boundary\r\n")
-                                append("Content-Disposition: form-data; name=\"video\"; filename=\"${videoFile.name}\"\r\n")
-                                append("Content-Type: video/mp4\r\n\r\n")
-                                flush()
-                            }
-
-                            FileInputStream(videoFile).use { it.copyTo(outputStream) }
-                            outputStream.flush()
-
-                            // Write user ID
-                            writer.apply {
-                                append("\r\n--$boundary\r\n")
-                                append("Content-Disposition: form-data; name=\"user_id\"\r\n\r\n")
-                                append(userId)
-                            }
-
-                            // Write video length
-                            val videoLength = getVideoLength(context, videoFile)
-                            writer.apply {
-                                append("\r\n--$boundary\r\n")
-                                append("Content-Disposition: form-data; name=\"video_length\"\r\n\r\n")
-                                append(videoLength.toString())
-                            }
-
-                            // Write video format
-                            writer.apply {
-                                append("\r\n--$boundary\r\n")
-                                append("Content-Disposition: form-data; name=\"video_format\"\r\n\r\n")
-                                append("mp4")
-                            }
-
-                            // Write location if available
-                            currentLocation?.let { location ->
-                                writer.apply {
-                                    append("\r\n--$boundary\r\n")
-                                    append("Content-Disposition: form-data; name=\"latitude\"\r\n\r\n")
-                                    append(location.latitude.toString())
-                                    append("\r\n--$boundary\r\n")
-                                    append("Content-Disposition: form-data; name=\"longitude\"\r\n\r\n")
-                                    append(location.longitude.toString())
-                                }
-                            }
-
-                            writer.apply {
-                                append("\r\n--$boundary--\r\n")
-                                flush()
-                            }
-                        }
-
-                        connection.responseCode
-                    } finally {
-                        connection.disconnect()
-                    }
-                }
-
-                withContext(Dispatchers.Main) {
-                    when (responseCode) {
-                        HttpURLConnection.HTTP_OK -> {
-                            Toast.makeText(context, "Upload successful", Toast.LENGTH_SHORT).show()
-                            recordedVideoFile = null
-                        }
-                        else -> {
-                            Toast.makeText(context, "Upload failed: $responseCode", Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                }
-            } catch (e: Exception) {
-                Log.e("CameraScreen", "Upload failed", e)
-                withContext(Dispatchers.Main) {
-                    Toast.makeText(context, "Upload failed: ${e.message}", Toast.LENGTH_SHORT).show()
-                }
-            } finally {
-                isUploading = false
-            }
-        }
-    }
-
     if (hasCameraPermission && hasAudioPermission) {
         Box(modifier = Modifier.fillMaxSize()) {
             if (showReminderDialog) {
@@ -249,6 +142,8 @@ fun CameraScreen(navController: NavHostController) {
                     }
                 )
             }
+
+            // Camera Preview
             androidx.compose.ui.viewinterop.AndroidView(
                 modifier = Modifier.fillMaxSize(),
                 factory = { ctx ->
@@ -281,6 +176,8 @@ fun CameraScreen(navController: NavHostController) {
                     }
                 }
             )
+
+            // Back Button
             Button(
                 modifier = Modifier
                     .align(Alignment.TopStart)
@@ -290,6 +187,8 @@ fun CameraScreen(navController: NavHostController) {
             ) {
                 Text("Back to Map")
             }
+
+            // Recording Button
             if (recordedVideoFile == null) {
                 Box(
                     modifier = Modifier
@@ -391,10 +290,11 @@ fun CameraScreen(navController: NavHostController) {
                             },
                         contentAlignment = Alignment.Center
                     ) {
-
                     }
                 }
             }
+
+            // Video Preview and Controls
             recordedVideoFile?.let { videoFile ->
                 if (videoFile.exists()) {
                     Box(
@@ -410,10 +310,14 @@ fun CameraScreen(navController: NavHostController) {
                                 .fillMaxSize(),
                             factory = { ctx ->
                                 VideoView(ctx).apply {
-                                    setVideoPath(videoFile.absolutePath)
+                                    setVideoURI(Uri.fromFile(videoFile))
                                     setOnPreparedListener { mp: MediaPlayer ->
                                         mp.isLooping = true
                                         start()
+                                    }
+                                    setOnErrorListener { _, what, extra ->
+                                        Log.e("CameraScreen", "VideoView error: what=$what extra=$extra")
+                                        true
                                     }
                                 }
                             }
@@ -432,15 +336,22 @@ fun CameraScreen(navController: NavHostController) {
                             }) {
                                 Text("Cancel")
                             }
-                            Button(onClick = {
-                                isUploading = true
-                                coroutineScope.launch {
-                                    recordedVideoFile?.let { vf ->
-                                        uploadVideo(vf, "user123")
+                            Button(
+                                onClick = {
+                                    coroutineScope.launch {
+                                        isUploading = true
+                                        recordedVideoFile?.let { vf ->
+                                            videoUploader.uploadVideo(
+                                                videoFile = vf,
+                                                userId = "user123",
+                                                currentLocation = currentLocation,
+                                                onUploadComplete = { recordedVideoFile = null }
+                                            )
+                                        }
+                                        isUploading = false
                                     }
-                                    isUploading = false
                                 }
-                            }) {
+                            ) {
                                 if (isUploading) {
                                     CircularProgressIndicator(
                                         modifier = Modifier.size(24.dp),
@@ -451,42 +362,9 @@ fun CameraScreen(navController: NavHostController) {
                                 }
                             }
                         }
-                        if (isUploading) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .background(Color.Black.copy(alpha = 0.5f)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(text = "Uploading...", color = Color.White)
-                            }
-                        }
-                    }
-                } else {
-                    Log.e("CameraScreen", "Recorded video file does not exist")
-                }
-            }
-            if (showRecordingIndicator || currentRecording != null) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .padding(top = 16.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(
-                            modifier = Modifier
-                                .size(16.dp)
-                                .clip(CircleShape)
-                                .background(Color.Red)
-                        )
                     }
                 }
             }
-        }
-    } else {
-        Box(modifier = Modifier.fillMaxSize()) {
-            Text(text = "Requesting camera permission...")
         }
     }
 }
