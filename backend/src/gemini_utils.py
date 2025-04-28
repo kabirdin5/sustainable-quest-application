@@ -115,7 +115,7 @@ def validate_video_task(video_path, assigned_task = None):
             str: "Task Completed" if Gemini AI detects task completion, else "Task Not Completed".
     """
     os.makedirs("temp_frames", exist_ok=True)
-    frames = extract_key_frames(video_path)
+    frames = extract_key_frames(video_path, frame_interval=10)
     images_base64 = [image_to_base64(frame) for frame in frames]
 
     genai_vision_sdk.configure(api_key=os.getenv("GEMINI_API_KEY"))
@@ -129,9 +129,9 @@ def validate_video_task(video_path, assigned_task = None):
         )
     else:
         prompt = (
-            "Analyze these images and check if any litter was disposed of. "
-            "Respond strictly with JSON: { \"litterDisposed\": true } or { \"litterDisposed\": false }. "
-            "Nothing else."
+            "Analyze the attached frames carefully. Determine if any object was thrown into a trash bin or dropped intentionally into a disposal area. "
+            "Respond strictly in JSON: { \"litterDisposed\": true } or { \"litterDisposed\": false }. "
+            "Only respond with JSON. Be strict but don't require a perfect view — realistic human judgement should apply."
         )
 
     response = model.generate_content(
