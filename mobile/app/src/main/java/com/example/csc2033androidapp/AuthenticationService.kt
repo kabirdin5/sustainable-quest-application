@@ -107,7 +107,7 @@ suspend fun registerUser(username: String, email: String, password: String): Boo
 // Function to perform login
 suspend fun loginUser(usernameEmail: String, password: String): Boolean {
     return try {
-        val response = httpClient.post("https://ec2-98-82-3-82.compute-1.amazonaws.com/login") {
+        val response = httpClient.post("http://ec2-98-82-3-82.compute-1.amazonaws.com/login") {
             contentType(ContentType.Application.Json)
             setBody(
                 mapOf(
