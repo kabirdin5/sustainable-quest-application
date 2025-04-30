@@ -22,9 +22,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.core.content.ContextCompat
+import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 import com.google.android.gms.location.*
 import com.google.android.gms.maps.model.CameraPosition
@@ -108,7 +111,8 @@ fun MapScreenWrapper(navController: NavHostController) {
                 IconButton(
                     onClick = { showProfileCard = false },
                     modifier = Modifier
-                        .offset(x = 340.dp, y = 75.dp)
+                        .align(Alignment.TopEnd)
+                        .offset(x = (-15).dp, y = 80.dp)
                         .size(60.dp)
                         .background(Color.Red, shape = CircleShape)
                         .border(2.dp, Color.Black, CircleShape)
@@ -139,7 +143,7 @@ fun MapScreenWrapper(navController: NavHostController) {
                             .padding(16.dp)
                             .clickable(enabled = false) {}
                     ) {
-                        ProfileScreen()
+                        ProfileScreen(navController)
                     }
                 }
             }
@@ -307,3 +311,35 @@ private val REQUIRED_PERMISSIONS = arrayOf(
     Manifest.permission.ACCESS_FINE_LOCATION,
     Manifest.permission.ACCESS_COARSE_LOCATION
 )
+
+
+@Composable
+fun EditMapSection(navController: NavController) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(Color(0xFFFFFFFF))
+            .padding(20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Top,
+    ) {
+        Button(
+            onClick = {
+                navController.navigate(Routes.mapScreen)
+            },
+            contentPadding = PaddingValues(0.dp),
+            modifier = Modifier
+                .width(100.dp)
+                .height(40.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0x7E1D3849),
+                contentColor = Color.White
+            )
+        ) {
+            Text(
+                text = "Exit",
+                style = TextStyle(fontSize = 15.sp)
+            )
+        }
+    }
+}
