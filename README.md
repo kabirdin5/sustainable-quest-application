@@ -81,6 +81,10 @@ Below are the available backend API routes for the Trash Rush application:
 - **Description:** Returns location-based heatmap data based on approved submissions.
 - **Response:** JSON with heatmap data.
 
+### `GET /user`
+- **Description:** Retrieves user profile information by user_id.
+- **Response:** JSON response with user profile info or error
+
 ---
 
 For more details on request/response formats, see the backend source code in `backend/src/app.py`.
