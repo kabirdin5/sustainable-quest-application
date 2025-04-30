@@ -39,10 +39,11 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavController
 
 @SuppressLint("Range")
 @Composable
-fun ProfileScreen() {
+fun ProfileScreen(navController: NavController) {
     var profileName by remember { mutableStateOf("") }
     var dailyStreak by remember { mutableStateOf("") }
     var totalPoints by remember { mutableStateOf("") }
@@ -90,7 +91,9 @@ fun ProfileScreen() {
         Spacer(modifier = Modifier.height(10.dp))
 
         Button(
-            onClick = {},
+            onClick = {
+                navController.navigate(Routes.editMapScreen)
+            },
             contentPadding = PaddingValues(0.dp),
             modifier = Modifier
                 .width(100.dp)
@@ -101,7 +104,7 @@ fun ProfileScreen() {
             )
         ) {
             Text(
-                text = "Edit Profile",
+                text = "Edit Map",
                 style = TextStyle(fontSize = 15.sp)
             )
         }
@@ -196,3 +199,4 @@ fun ProfileScreen() {
         }
     }
 }
+

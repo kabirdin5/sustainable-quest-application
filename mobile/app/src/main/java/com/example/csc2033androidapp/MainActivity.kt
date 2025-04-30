@@ -31,13 +31,16 @@ class MainActivity : ComponentActivity() {
                     MapScreenWrapper(navController)
                 }
                 composable(Routes.profileScreen) {
-                    ProfileScreen()
+                    ProfileScreen(navController)
                 }
                 composable(Routes.leaderboardScreen) {
                     LeaderboardScreen(navController)
                 }
                 composable(Routes.cameraScreen) {
                     CameraScreen(navController)
+                }
+                composable(Routes.editMapScreen) {
+                    EditMapSection(navController)
                 }
             })
         }

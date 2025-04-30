@@ -8,4 +8,5 @@ object Routes {
     var profileScreen = "profile_screen"
     var leaderboardScreen = "leaderboard_screen"
     var cameraScreen = "camera_screen"
+    var editMapScreen = "edit_map_screen"
 }
