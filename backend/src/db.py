@@ -1,5 +1,6 @@
 from pymongo import MongoClient
 from bson import ObjectId
+from datetime import datetime, timezone, timedelta
 import os
 
 # MongoDB connection
@@ -55,13 +56,16 @@ def get_approved_submissions():
 # Heatmap retrieval
 def get_heatmap():
     approved_submissions = get_approved_submissions()
-
     heatmap_data = []
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(days=14)
+
     for submission in approved_submissions:
         location = submission.get("videoMetaData", {}).get("location")
         points = submission.get("pointsAwarded", 0)
         validation_time = submission.get("validationTimestamp")
-        if location and validation_time:
+
+        if location and validation_time and validation_time >= cutoff:
             heatmap_data.append({
                 "location": location,
                 "strength": points,
