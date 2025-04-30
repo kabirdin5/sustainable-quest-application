@@ -76,11 +76,21 @@ dependencies {
     // Navigation dependencies
     implementation("androidx.navigation:navigation-compose:2.8.9")
 
+    // IO dependencies
+    implementation("io.ktor:ktor-client-android:2.3.5")
+    implementation("io.ktor:ktor-client-okhttp:2.3.5")
+    implementation("io.ktor:ktor-client-content-negotiation:2.3.5")
+    implementation("io.ktor:ktor-serialization-kotlinx-json:2.3.5")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.0")
+
+    // org dependencies
+    implementation("org.jetbrains.kotlinx:kotlinx-datetime:0.6.0")
     implementation ("com.squareup.okhttp3:okhttp:4.12.0")
     testImplementation ("com.squareup.okhttp3:mockwebserver:4.9.3")
     testImplementation("io.mockk:mockk:1.13.8")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
     testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
+
 }
 
 secrets {
