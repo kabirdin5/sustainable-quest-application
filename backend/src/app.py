@@ -12,6 +12,7 @@ from db import (
     insert_trash_type,
     get_top_users,
     get_approved_submissions,
+    get_user_by_id,
     get_heatmap,
     insert_submission,
     update_user_points_on_submission
@@ -25,7 +26,28 @@ app = Flask(__name__)
 @app.route('/')
 def home():
     return jsonify({"message": "Welcome to Trash Rush Backend!"})
-    
+
+@app.route('/user/<user_id>', methods=['GET'])
+def get_user_profile(user_id):
+    """
+    Retrieves user profile information by user_id.
+
+    URL parameter:
+        user_id: MongoDB ObjectId of the user
+
+    Returns:
+        JSON response with user profile info or error.
+    """
+    try:
+        user = get_user_by_id(user_id)
+        if not user:
+            return jsonify({"error": "User not found"}), 404
+
+        # Convert ObjectId to string
+        user["_id"] = str(user["_id"])
+        return jsonify(user), 200
+    except Exception as e:
+        return jsonify({"error": "Unexpected error", "details": str(e)}), 500
 
 @app.route('/validate', methods=['GET','POST'])
 def task_validate_video_only():

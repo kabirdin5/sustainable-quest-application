@@ -1,4 +1,5 @@
 from pymongo import MongoClient
+from bson import ObjectId
 import os
 
 # MongoDB connection
@@ -83,3 +84,6 @@ def update_user_points_on_submission(user_id, points_awarded):
             }
         }
     )
+
+def get_user_by_id(user_id):
+    return users.find_one({"_id": ObjectId(user_id)})
