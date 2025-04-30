@@ -1,7 +1,11 @@
 from pymongo import MongoClient
+from bson import ObjectId
+from datetime import datetime, timezone, timedelta
+import os
 
 # MongoDB connection
-client = MongoClient("mongodb://trash_rush_db:27017/")
+MONGO_URI = os.getenv("MONGO_URI", "mongodb://trash_rush_db:27017/")
+client = MongoClient(MONGO_URI)
 db = client.trash_rush_database
 
 # Collections
@@ -52,16 +56,38 @@ def get_approved_submissions():
 # Heatmap retrieval
 def get_heatmap():
     approved_submissions = get_approved_submissions()
-
     heatmap_data = []
+    now = datetime.now(timezone.utc)
+    cutoff = now - timedelta(days=14)
+
     for submission in approved_submissions:
         location = submission.get("videoMetaData", {}).get("location")
         points = submission.get("pointsAwarded", 0)
         validation_time = submission.get("validationTimestamp")
-        if location and validation_time:
+
+        if location and validation_time and validation_time >= cutoff:
             heatmap_data.append({
                 "location": location,
                 "strength": points,
                 "validationTime": validation_time
             })
     return heatmap_data
+
+# Submission insertion
+def insert_submission(submission_data):
+    return submissions.insert_one(submission_data)
+
+# Update User's score on submission
+def update_user_points_on_submission(user_id, points_awarded):
+    return users.update_one(
+        {"_id": user_id},
+        {
+            "$inc": {
+                "points": points_awarded,
+                "totalCompletedTasks": 1
+            }
+        }
+    )
+
+def get_user_by_id(user_id):
+    return users.find_one({"_id": ObjectId(user_id)})

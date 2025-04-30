@@ -8,25 +8,50 @@ on:
 
 jobs:
   deploy:
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' }}
     runs-on: self-hosted
 
     steps:
-    - name: Remove old Docker images
+
+    - name: Bring down old containers
+      working-directory: backend
       run: |
-        echo "Pruning unused Docker images to free up space..."
-        sudo docker image prune -a -f || true
+        sudo docker-compose down || true
+
+    - name: Clean GitHub runner repo directory
+      run: |
+        echo "Forcefully cleaning old workflow files..."
+        sudo rm -rf /home/ubuntu/actions-runner/_work/CSC2033_Team15_24-25/CSC2033_Team15_24-25/*
+
+    - name: Checkout repository
+      uses: actions/checkout@v4
+
+    - name: Remove old container
+      run: sudo docker rm -f trash_rush_container || true
+      
+    - name: Remove old Docker images, containers, and volumes
+      run: |
+        echo "Pruning unused Docker images, containers, and volumes..."
+        sudo docker system prune -af --volumes || true
+
+    - name: Clean APT cache
+      run: |
+        echo "Cleaning APT cache to free space..."
+        sudo apt-get clean || true
+
+    - name: Deep clean Docker system
+      run: |
+        echo "Stopping Docker and cleaning up all system data..."
+        sudo systemctl stop docker || true
+        sudo rm -rf /var/lib/docker || true
+        sudo rm -rf /var/lib/containerd || true
+        sudo rm -rf /etc/docker || true
+        sudo systemctl start docker || true
 
     - name: Pull latest Docker image
       run: sudo docker pull ${{ secrets.DOCKER_USERNAME }}/trash_rush_app:latest
 
-    - name: Remove old container
-      run: sudo docker rm -f trash_rush_container || true
-
-    - name: Run new container
-      env:
-        GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+    - name: Build and run containers with Docker Compose
+      working-directory: backend
       run: |
-        sudo docker run -d -p 5000:5000 \
-          --name trash_rush_container \
-          -e GEMINI_API_KEY=$GEMINI_API_KEY \
-          ${{ secrets.DOCKER_USERNAME }}/trash_rush_app:latest
+        sudo GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }} GOOGLE_API_KEY=${{ secrets.GEMINI_API_KEY }} docker-compose up -d --build

@@ -13,12 +13,31 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
+    - name: Check required secrets
+      run: |
+        if [ -z "${{ secrets.GEMINI_API_KEY }}" ]; then
+          echo "Error: GEMINI_API_KEY secret is not set."
+          exit 1
+        fi
+        if [ -z "${{ secrets.DOCKER_USERNAME }}" ]; then
+          echo "Error: DOCKER_USERNAME secret is not set."
+          exit 1
+        fi
+        if [ -z "${{ secrets.DOCKER_PASSWORD }}" ]; then
+          echo "Error: DOCKER_PASSWORD secret is not set."
+          exit 1
+        fi
+      shell: bash
+
     - name: Set up Docker Compose
       run: sudo apt-get update && sudo apt-get install -y docker-compose
 
     - name: Build and run services with Docker Compose
       working-directory: ./backend
-      run: docker-compose up -d --build
+      run: |
+        export GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}
+        export GOOGLE_API_KEY=${{ secrets.GEMINI_API_KEY }}
+        docker-compose up -d --build
 
     - name: Wait for containers to be healthy
       working-directory: ./backend

@@ -5,7 +5,14 @@ from google import genai as genai_client_sdk
 import google.generativeai as genai_vision_sdk
 from PIL import Image
 from google.genai import types, client
+import json
 
+
+api_key = os.getenv("GEMINI_API_KEY")
+if api_key:
+    genai_vision_sdk.configure(api_key=api_key)
+else:
+    print("Warning: GEMINI_API_KEY not found. Some functionality may not work.")
 
 
 def AIOutput(prompt_array: list, temperature: float = 0.3, maxOutputTokens: int = 30):
@@ -107,35 +114,64 @@ def validate_video_task(video_path, assigned_task = None):
         Returns:
             str: "Task Completed" if Gemini AI detects task completion, else "Task Not Completed".
     """
-    #Extract frames
     os.makedirs("temp_frames", exist_ok=True)
-    frames = extract_key_frames(video_path)
-
-    # Convert Frames to Base64
+    frames = extract_key_frames(video_path, frame_interval=10)
     images_base64 = [image_to_base64(frame) for frame in frames]
 
-    #Configure Gemini
     genai_vision_sdk.configure(api_key=os.getenv("GEMINI_API_KEY"))
     model = genai_vision_sdk.GenerativeModel("gemini-1.5-flash")
+
     if assigned_task:
-        prompt = f"Do these images show someone completing the assigned task: '{assigned_task}'? Respond with only 'Yes' or 'No'. Be strict."
+        prompt = (
+            f"Do these images show someone completing the assigned task: '{assigned_task}'? "
+            "Respond strictly with JSON: { \"taskCompleted\": true } or { \"taskCompleted\": false }. "
+            "Nothing else."
+        )
     else:
-        prompt = ("Analyse this video and check if any litter was disposed of."
-                  "If litter was disposed of, return the name of the item (e.g., 'Coke can', 'Walkers crisp packet', 'Plastic water bottle')."
-                  "If no litter was disposed of, clearly state that (e.g., 'Coke can wasn't disposed', or 'No litter disposed')")
+        prompt = (
+            "Analyze the attached frames carefully. Determine if any object was thrown into a trash bin or dropped intentionally into a disposal area. "
+            "Respond strictly in JSON: { \"litterDisposed\": true } or { \"litterDisposed\": false }. "
+            "Only respond with JSON. Be strict but don't require a perfect view — realistic human judgement should apply."
+        )
+
     response = model.generate_content(
         contents=[
             {"role": "user", "parts": [{"text": prompt}] +
-                                      [{"inline_data": {"mime_type": "image/jpeg", "data": img}} for img in
-                                       images_base64]}
+             [{"inline_data": {"mime_type": "image/jpeg", "data": img}} for img in images_base64]}
         ]
     )
 
-    reply = response.text.strip().lower()
+    try:
+        reply = response.text.strip()
+        print("Raw reply from Gemini:\n", reply)
+
+        # Remove Markdown formatting
+        if reply.startswith("```json"):
+            reply = reply[7:]
+        if reply.endswith("```"):
+            reply = reply[:-3]
+        reply = reply.strip()
+
+        print("Cleaned reply:\n", reply)
+
+    except AttributeError:
+        print("Warning: Gemini response has no .text attribute. Full response:")
+        print(response)
+        for frame in frames:
+            os.remove(frame)
+        return "Task Not Completed"
+
     for frame in frames:
         os.remove(frame)
 
-    if "yes" in reply:
-        return "Task Completed"
-    else:
-        return "Task Not Completed" if assigned_task != None else ""
+    try:
+        result_json = json.loads(reply)
+        print("Result JSON:\n", result_json)
+
+        if assigned_task:
+            return "Task Completed" if result_json.get("taskCompleted") else "Task Not Completed"
+        else:
+            return "Task Completed" if result_json.get("litterDisposed") else "Task Not Completed"
+    except json.JSONDecodeError:
+        print("Warning: Failed to parse Gemini reply as JSON. Cleaned reply:", reply)
+        return "Task Not Completed"
