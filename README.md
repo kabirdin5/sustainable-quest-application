@@ -83,7 +83,7 @@ Below are the available backend API routes for the Trash Rush application:
 
 ### `GET /user`
 - **Description:** Retrieves user profile information by user_id.
-- **Response:** JSON response with user profile info or error
+- **Response:** JSON response with user profile info or error.
 
 ---
 
