@@ -90,23 +90,49 @@ fun ProfileScreen(navController: NavController) {
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        Button(
-            onClick = {
-                navController.navigate(Routes.editMapScreen)
-            },
-            contentPadding = PaddingValues(0.dp),
-            modifier = Modifier
-                .width(100.dp)
-                .height(40.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0x7E1D3849),
-                contentColor = Color.White
-            )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
         ) {
-            Text(
-                text = "Edit Map",
-                style = TextStyle(fontSize = 15.sp)
-            )
+            Button(
+                onClick = {
+                    navController.navigate(Routes.editMapScreen)
+                },
+                contentPadding = PaddingValues(0.dp),
+                modifier = Modifier
+                    .width(100.dp)
+                    .height(40.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0x7E1D3849),
+                    contentColor = Color.White
+                )
+            ) {
+                Text(
+                    text = "Edit Map",
+                    style = TextStyle(fontSize = 15.sp)
+                )
+            }
+
+            Spacer(modifier = Modifier.width(20.dp))
+
+            Button(
+                onClick = {
+
+                },
+                contentPadding = PaddingValues(0.dp),
+                modifier = Modifier
+                    .width(100.dp)
+                    .height(40.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0x7E1D3849),
+                    contentColor = Color.White
+                )
+            ) {
+                Text(
+                    text = "Logout",
+                    style = TextStyle(fontSize = 15.sp)
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(20.dp))
