@@ -11,8 +11,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
@@ -21,7 +23,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -39,7 +43,7 @@ import com.google.maps.android.compose.*
 import com.example.csc2033androidapp.ui.theme.CSC2033AndroidAppTheme
 
 object MapStyleState {
-    var currentStyle by mutableStateOf(R.raw.map_style)
+    var currentStyle by mutableStateOf(R.raw.map_style_original)
 }
 
 @Composable
@@ -250,7 +254,6 @@ fun MapScreen(
 
     val mapStyle = MapStyleState.currentStyle
 
-
     LaunchedEffect(Unit) {
         hasLocationPermission = REQUIRED_PERMISSIONS.all {
             ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
@@ -303,8 +306,8 @@ fun MapScreen(
         properties = MapProperties(
             mapType = MapType.NORMAL,
             isMyLocationEnabled = hasLocationPermission,
-            maxZoomPreference = 20f,
-            minZoomPreference = 20f,
+            //maxZoomPreference = 20f,
+            //minZoomPreference = 20f,
             mapStyleOptions = MapStyleOptions.loadRawResourceStyle(context, mapStyle)
         )
     )
@@ -323,8 +326,6 @@ fun EditMapScreen(navController: NavController) {
         LocationServices.getFusedLocationProviderClient(context)
     }
 
-    var mapStyle by remember { mutableStateOf(R.raw.map_style) }
-
     Column(modifier = Modifier.fillMaxSize()) {
         MapScreen(
             modifier = Modifier.weight(1f),
@@ -333,7 +334,6 @@ fun EditMapScreen(navController: NavController) {
 
         EditMapSection(
             navController = navController,
-            onStyleChange = { newStyle: Int -> mapStyle = newStyle }
         )
     }
 }
@@ -341,25 +341,26 @@ fun EditMapScreen(navController: NavController) {
 @Composable
 fun EditMapSection(
     navController: NavController,
-    onStyleChange: (Int) -> Unit
 ) {
+    val scrollState = rememberScrollState()
+
     Column(
         Modifier
             .fillMaxSize()
             .background(Color(0xFFFFFFFF))
+            .verticalScroll(scrollState)
             .padding(20.dp),
-        horizontalAlignment = Alignment.Start,
-        verticalArrangement = Arrangement.Top,
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Top
     ) {
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(40.dp))
         Button(
             onClick = {
-                navController.popBackStack()
+                navController.navigate(Routes.mapScreen)
             },
             contentPadding = PaddingValues(0.dp),
             modifier = Modifier
                 .width(100.dp)
-                .offset(x = (300).dp, y = (10).dp)
                 .height(40.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color(0x7E1D3849),
@@ -371,43 +372,378 @@ fun EditMapSection(
                 style = TextStyle(fontSize = 15.sp)
             )
         }
-        Button(
-            onClick = {
-                MapStyleState.currentStyle = R.raw.map_style
-            },
-            modifier = Modifier
-                .width(100.dp)
-                .offset(x = (20).dp, y = (40).dp)
-                .height(40.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0x7E1D3849),
-                contentColor = Color.White
-            )
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.Center,
         ) {
-            Text(
-                text = "Map 1",
-                style = TextStyle(fontSize = 15.sp)
-            )
+            Column(
+                modifier = Modifier
+                    .clickable {
+                        MapStyleState.currentStyle = R.raw.map_style_original
+                        navController.navigate(Routes.mapScreen)
+                    },
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.original_map),
+                    contentDescription = "Original Style",
+                    modifier = Modifier
+                        .size(180.dp)
+                        .clip(RoundedCornerShape(16.dp)),
+                    contentScale = ContentScale.Crop
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Original Style",
+                    fontSize = 20.sp,
+                    color = Color.Black
+                )
+            }
+
+            Spacer(modifier = Modifier.width(30.dp))
+
+            Column(
+                modifier = Modifier
+                    .clickable {
+                        MapStyleState.currentStyle = R.raw.map_style_greyscale
+                        navController.navigate(Routes.mapScreen)
+                    },
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.grayscale_map),
+                    contentDescription = "Grayscale Map Style",
+                    modifier = Modifier
+                        .size(180.dp)
+                        .clip(RoundedCornerShape(16.dp)),
+                    contentScale = ContentScale.Crop
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Grayscale Style",
+                    fontSize = 20.sp,
+                    color = Color.Black
+                )
+            }
         }
 
-        Button(
-            onClick = {
-                MapStyleState.currentStyle = R.raw.map_style_greyscale
-            },
-            contentPadding = PaddingValues(0.dp),
-            modifier = Modifier
-                .width(100.dp)
-                .offset(x = (20).dp, y = (60).dp)
-                .height(40.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color(0x7E1D3849),
-                contentColor = Color.White
-            )
+        Spacer(modifier = Modifier.height(20.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.Center,
         ) {
-            Text(
-                text = "Map 2",
-                style = TextStyle(fontSize = 15.sp)
-            )
+            Column(
+                modifier = Modifier
+                    .clickable {
+                        MapStyleState.currentStyle = R.raw.map_style_dark
+                        navController.navigate(Routes.mapScreen)
+                    },
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.dark_map),
+                    contentDescription = "Dark Map Style",
+                    modifier = Modifier
+                        .size(180.dp)
+                        .clip(RoundedCornerShape(16.dp)),
+                    contentScale = ContentScale.Crop
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Dark Style",
+                    fontSize = 20.sp,
+                    color = Color.Black
+                )
+            }
+
+            Spacer(modifier = Modifier.width(30.dp))
+
+            Column(
+                modifier = Modifier
+                    .clickable {
+                        MapStyleState.currentStyle = R.raw.map_style_blue
+                        navController.navigate(Routes.mapScreen)
+                    },
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.blue_map),
+                    contentDescription = "Blue Map Style",
+                    modifier = Modifier
+                        .size(180.dp)
+                        .clip(RoundedCornerShape(16.dp)),
+                    contentScale = ContentScale.Crop
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Blue Style",
+                    fontSize = 20.sp,
+                    color = Color.Black
+                )
+            }
         }
-    }
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Column(
+                modifier = Modifier
+                    .clickable {
+                        MapStyleState.currentStyle = R.raw.map_style_golden
+                        navController.navigate(Routes.mapScreen)
+                    },
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.golden_map),
+                    contentDescription = "Golden Map Style",
+                    modifier = Modifier
+                        .size(180.dp)
+                        .clip(RoundedCornerShape(16.dp)),
+                    contentScale = ContentScale.Crop
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Golden Style",
+                    fontSize = 20.sp,
+                    color = Color.Black
+                )
+            }
+
+            Spacer(modifier = Modifier.width(30.dp))
+
+            Column(
+                modifier = Modifier
+                    .clickable {
+                        MapStyleState.currentStyle = R.raw.map_style_red
+                        navController.navigate(Routes.mapScreen)
+                    },
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.red_map),
+                    contentDescription = "Red Map Style",
+                    modifier = Modifier
+                        .size(180.dp)
+                        .clip(RoundedCornerShape(16.dp)),
+                    contentScale = ContentScale.Crop
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Red Style",
+                    fontSize = 20.sp,
+                    color = Color.Black
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Column(
+                modifier = Modifier
+                    .clickable {
+                        MapStyleState.currentStyle = R.raw.map_style_retro
+                        navController.navigate(Routes.mapScreen)
+                    },
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.retro_map),
+                    contentDescription = "Retro Map Style",
+                    modifier = Modifier
+                        .size(180.dp)
+                        .clip(RoundedCornerShape(16.dp)),
+                    contentScale = ContentScale.Crop
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Retro Style",
+                    fontSize = 20.sp,
+                    color = Color.Black
+                )
+            }
+
+            Spacer(modifier = Modifier.width(30.dp))
+
+            Column(
+                modifier = Modifier
+                    .clickable {
+                        MapStyleState.currentStyle = R.raw.map_style_crazy
+                        navController.navigate(Routes.mapScreen)
+                    },
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.crazy_map),
+                    contentDescription = "Crazy Map Style",
+                    modifier = Modifier
+                        .size(180.dp)
+                        .clip(RoundedCornerShape(16.dp)),
+                    contentScale = ContentScale.Crop
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Crazy Style",
+                    fontSize = 20.sp,
+                    color = Color.Black
+                )
+            }
+        }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .clickable {
+                            MapStyleState.currentStyle = R.raw.map_style_gta5
+                            navController.navigate(Routes.mapScreen)
+                        },
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.gta5_map),
+                        contentDescription = "GTA 5 Map Style",
+                        modifier = Modifier
+                            .size(180.dp)
+                            .clip(RoundedCornerShape(16.dp)),
+                        contentScale = ContentScale.Crop
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = "GTA5 Style",
+                        fontSize = 20.sp,
+                        color = Color.Black
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(30.dp))
+
+                Column(
+                    modifier = Modifier
+                        .clickable {
+                            MapStyleState.currentStyle = R.raw.map_style_minimalistic
+                            navController.navigate(Routes.mapScreen)
+                        },
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.minimalistic_map),
+                        contentDescription = "Minimalistic Map Style",
+                        modifier = Modifier
+                            .size(180.dp)
+                            .clip(RoundedCornerShape(16.dp)),
+                        contentScale = ContentScale.Crop
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = "Minimalistic Style",
+                        fontSize = 20.sp,
+                        color = Color.Black
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                Column(
+                    modifier = Modifier
+                        .clickable {
+                            MapStyleState.currentStyle = R.raw.map_style_purple
+                            navController.navigate(Routes.mapScreen)
+                        },
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.purple_map),
+                        contentDescription = "Purple Map Style",
+                        modifier = Modifier
+                            .size(180.dp)
+                            .clip(RoundedCornerShape(16.dp)),
+                        contentScale = ContentScale.Crop
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = "Purple Style",
+                        fontSize = 20.sp,
+                        color = Color.Black
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(30.dp))
+
+                Column(
+                    modifier = Modifier
+                        .clickable {
+                            MapStyleState.currentStyle = R.raw.map_style_winter
+                            navController.navigate(Routes.mapScreen)
+                        },
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Image(
+                        painter = painterResource(id = R.drawable.winter_map),
+                        contentDescription = "Winter Map Style",
+                        modifier = Modifier
+                            .size(180.dp)
+                            .clip(RoundedCornerShape(16.dp)),
+                        contentScale = ContentScale.Crop
+                    )
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
+                    Text(
+                        text = "Winter Style",
+                        fontSize = 20.sp,
+                        color = Color.Black
+                    )
+                }
+            }
+        }
+
 }
