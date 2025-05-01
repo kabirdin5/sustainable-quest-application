@@ -88,7 +88,7 @@ class VideoUploader(private val context: Context) {
                 } else {
                     val errorMsg = connection.errorStream?.bufferedReader()?.readText() ?: "Unknown error"
                     Log.e("VideoUploader", "Upload failed: $code, error: $errorMsg")
-                    responseMessage = "Upload failed: $errorMsg"
+                    responseMessage = ""
                 }
                 connection.disconnect()
                 ValidationResult(

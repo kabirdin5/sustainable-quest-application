@@ -416,7 +416,8 @@ fun CustomPopupProfileStyle(
                 androidx.compose.foundation.layout.Spacer(modifier = Modifier.size(16.dp))
                 Text(text = message, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
                 androidx.compose.foundation.layout.Spacer(modifier = Modifier.size(24.dp))
-                Button(onClick = onDismiss) {
+                Button(onClick = onDismiss,
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color(0xFF20B2AA))) {
                     Text("OK")
                 }
             }
