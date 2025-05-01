@@ -306,8 +306,8 @@ fun MapScreen(
         properties = MapProperties(
             mapType = MapType.NORMAL,
             isMyLocationEnabled = hasLocationPermission,
-            //maxZoomPreference = 20f,
-            //minZoomPreference = 20f,
+            maxZoomPreference = 17f,
+            minZoomPreference = 17f,
             mapStyleOptions = MapStyleOptions.loadRawResourceStyle(context, mapStyle)
         )
     )
@@ -368,8 +368,8 @@ fun EditMapSection(
             )
         ) {
             Text(
-                text = "Exit",
-                style = TextStyle(fontSize = 15.sp)
+                text = "Return",
+                style = TextStyle(fontSize = 25.sp)
             )
         }
 
