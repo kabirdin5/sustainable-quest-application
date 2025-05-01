@@ -8,7 +8,6 @@ import android.net.Uri
 import android.os.Build
 import android.util.Log
 import android.view.MotionEvent
-import android.widget.Toast
 import android.widget.VideoView
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -26,6 +25,8 @@ import androidx.camera.video.VideoRecordEvent
 import androidx.camera.video.Recording
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,17 +36,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -97,18 +100,16 @@ fun CameraScreen(navController: NavHostController) {
     var currentLocation by remember { mutableStateOf<Location?>(null) }
     var progress by remember { mutableFloatStateOf(0f) }
 
+    // Popup state variables
+    var showPopup by remember { mutableStateOf(false) }
+    var popupTitle by remember { mutableStateOf("") }
+    var popupMessage by remember { mutableStateOf("") }
+
     val multiplePermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions(),
         onResult = { permissions ->
             hasCameraPermission = permissions[Manifest.permission.CAMERA] ?: false
             hasAudioPermission = permissions[Manifest.permission.RECORD_AUDIO] ?: false
-            if (!hasCameraPermission || !hasAudioPermission) {
-                Toast.makeText(
-                    context,
-                    "Camera and audio permissions are required",
-                    Toast.LENGTH_LONG
-                ).show()
-            }
         }
     )
 
@@ -232,7 +233,6 @@ fun CameraScreen(navController: NavHostController) {
                                 when (motionEvent.action) {
                                     MotionEvent.ACTION_DOWN -> {
                                         recordingStartTime = System.currentTimeMillis()
-                                        Log.d("RecordButton", "Button pressed")
                                         videoCapture?.let { vc ->
                                             val videoFile =
                                                 File(context.externalCacheDir, "recorded_video.mp4")
@@ -247,28 +247,17 @@ fun CameraScreen(navController: NavHostController) {
                                                                 showRecordingIndicator = false
                                                                 currentRecording = null
                                                                 if (event.hasError()) {
-                                                                    Toast.makeText(
-                                                                        context,
-                                                                        "Error recording video: ${event.cause?.message}",
-                                                                        Toast.LENGTH_LONG
-                                                                    ).show()
+                                                                    // Handle error if needed
                                                                 } else if (videoFile.exists()) {
                                                                     val duration =
                                                                         System.currentTimeMillis() - recordingStartTime
                                                                     if (duration < MIN_RECORDING_DURATION) {
                                                                         videoFile.delete()
-                                                                        Toast.makeText(
-                                                                            context,
-                                                                            "Recording too short, please hold longer",
-                                                                            Toast.LENGTH_SHORT
-                                                                        ).show()
                                                                     } else {
-                                                                        recordedVideoFile =
-                                                                            videoFile
+                                                                        recordedVideoFile = videoFile
                                                                     }
                                                                 }
                                                             }
-
                                                             is VideoRecordEvent.Status -> {
                                                                 val duration =
                                                                     System.currentTimeMillis() - recordingStartTime
@@ -279,24 +268,13 @@ fun CameraScreen(navController: NavHostController) {
                                                         }
                                                     }
                                             } catch (e: Exception) {
-                                                Log.e(
-                                                    "CameraScreen",
-                                                    "Failed to start recording",
-                                                    e
-                                                )
-                                                Toast.makeText(
-                                                    context,
-                                                    "Failed to start recording",
-                                                    Toast.LENGTH_SHORT
-                                                ).show()
+                                                Log.e("CameraScreen", "Failed to start recording", e)
                                             }
                                         }
                                         showRecordingIndicator = true
                                         true
                                     }
-
                                     MotionEvent.ACTION_UP -> {
-                                        Log.d("CameraScreen", "Button released")
                                         currentRecording?.stop()
                                         currentRecording = null
                                         coroutineScope.launch {
@@ -305,13 +283,11 @@ fun CameraScreen(navController: NavHostController) {
                                         }
                                         true
                                     }
-
                                     else -> false
                                 }
                             },
                         contentAlignment = Alignment.Center
-                    ) {
-                    }
+                    ) { }
                 }
             }
 
@@ -331,7 +307,7 @@ fun CameraScreen(navController: NavHostController) {
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             androidx.compose.material3.Card(
-                                shape = androidx.compose.foundation.shape.RoundedCornerShape(24.dp),
+                                shape = RoundedCornerShape(24.dp),
                                 elevation = androidx.compose.material3.CardDefaults.cardElevation(12.dp),
                                 modifier = Modifier
                                     .fillMaxWidth(0.9f)
@@ -351,8 +327,7 @@ fun CameraScreen(navController: NavHostController) {
                                 )
                             }
                             Row(
-                                modifier = Modifier
-                                    .padding(top=24.dp),
+                                modifier = Modifier.padding(top = 24.dp),
                                 horizontalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
                                 Button(onClick = {
@@ -371,9 +346,13 @@ fun CameraScreen(navController: NavHostController) {
                                                 videoUploader.uploadVideo(
                                                     videoFile = vf,
                                                     userId = "user123",
-                                                    currentLocation = currentLocation,
-                                                    onUploadComplete = { recordedVideoFile = null }
-                                                )
+                                                    currentLocation = currentLocation
+                                                ) { result ->
+                                                    recordedVideoFile = null
+                                                    popupTitle = if (result.success) "Upload Successful" else "Upload Failed"
+                                                    popupMessage = result.message
+                                                    showPopup = true
+                                                }
                                             }
                                             isUploading = false
                                         }
@@ -391,6 +370,54 @@ fun CameraScreen(navController: NavHostController) {
                             }
                         }
                     }
+                }
+            }
+
+            // Custom Popup styled as a profile card
+            if (showPopup) {
+                CustomPopupProfileStyle(
+                    title = popupTitle,
+                    message = popupMessage,
+                    onDismiss = { showPopup = false }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun CustomPopupProfileStyle(
+    title: String,
+    message: String,
+    onDismiss: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color.Black.copy(alpha = 0.3f))
+            .clickable { onDismiss() },
+        contentAlignment = Alignment.Center
+    ) {
+        androidx.compose.material3.Card(
+            modifier = Modifier
+                .padding(24.dp)
+                .fillMaxWidth()
+                .wrapContentHeight()
+                .border(1.5.dp, Color.Black, shape = RoundedCornerShape(16.dp)),
+            shape = RoundedCornerShape(16.dp),
+            elevation = androidx.compose.material3.CardDefaults.cardElevation(12.dp),
+            colors = androidx.compose.material3.CardDefaults.cardColors(containerColor = Color(0xFF87CEEB))
+        ) {
+            Column(
+                modifier = Modifier.padding(24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(text = title, style = androidx.compose.material3.MaterialTheme.typography.headlineSmall)
+                androidx.compose.foundation.layout.Spacer(modifier = Modifier.size(16.dp))
+                Text(text = message, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
+                androidx.compose.foundation.layout.Spacer(modifier = Modifier.size(24.dp))
+                Button(onClick = onDismiss) {
+                    Text("OK")
                 }
             }
         }

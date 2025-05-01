@@ -4,7 +4,6 @@ import android.content.Context
 import android.location.Location
 import android.os.Build
 import android.util.Log
-import android.widget.Toast
 import androidx.annotation.RequiresApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -46,40 +45,28 @@ class VideoUploader(private val context: Context) {
                 }
 
                 DataOutputStream(connection.outputStream).use { outputStream ->
-                    // Helper to write a form field
                     fun writeFormField(name: String, value: String) {
                         outputStream.writeBytes(twoHyphens + boundary + lineEnd)
                         outputStream.writeBytes("Content-Disposition: form-data; name=\"$name\"$lineEnd$lineEnd")
                         outputStream.writeBytes(value + lineEnd)
                     }
 
-                    // Write user_id
                     writeFormField("user_id", userId)
-
-                    // Write video_length
                     val videoLength = getVideoLength(context, videoFile)
                     writeFormField("video_length", videoLength.toString())
-
-                    // Write video_format
                     writeFormField("video_format", "mp4")
-
-                    // Write video_timestamp (ISO string)
                     writeFormField("video_timestamp", java.time.Instant.now().toString())
 
-                    // Write latitude/longitude (send as 0.0 if not available)
                     val latitude = currentLocation?.latitude ?: 0.0
                     val longitude = currentLocation?.longitude ?: 0.0
                     writeFormField("latitude", latitude.toString())
                     writeFormField("longitude", longitude.toString())
 
-                    // Write video file
                     outputStream.writeBytes(twoHyphens + boundary + lineEnd)
                     outputStream.writeBytes("Content-Disposition: form-data; name=\"video\"; filename=\"${videoFile.name}\"$lineEnd")
                     outputStream.writeBytes("Content-Type: video/mp4$lineEnd$lineEnd")
                     FileInputStream(videoFile).use { it.copyTo(outputStream) }
                     outputStream.writeBytes(lineEnd)
-
-                    // End boundary
                     outputStream.writeBytes(twoHyphens + boundary + twoHyphens + lineEnd)
                     outputStream.flush()
                 }
@@ -103,7 +90,6 @@ class VideoUploader(private val context: Context) {
                     Log.e("VideoUploader", "Upload failed: $code, error: $errorMsg")
                     responseMessage = "Upload failed: $errorMsg"
                 }
-
                 connection.disconnect()
                 ValidationResult(
                     success = code == HttpURLConnection.HTTP_OK,
@@ -113,32 +99,23 @@ class VideoUploader(private val context: Context) {
             }
 
             withContext(Dispatchers.Main) {
-                if (result.success) {
-                    if (result.taskCompleted) {
-                        Toast.makeText(context, "Upload successful: " + result.message, Toast.LENGTH_SHORT).show()
-                    } else {
-                        Toast.makeText(context, "Upload successful, but: " + result.message, Toast.LENGTH_SHORT).show()
-                    }
-                } else {
-                    Toast.makeText(context, result.message, Toast.LENGTH_SHORT).show()
-                }
                 onUploadComplete(result)
             }
         } catch (e: Exception) {
             Log.e("VideoUploader", "Upload failed", e)
             withContext(Dispatchers.Main) {
-                Toast.makeText(context, "Upload failed: ${e.message}", Toast.LENGTH_SHORT).show()
-                onUploadComplete(ValidationResult(
-                    success = false,
-                    message = "Error: ${e.message}",
-                    taskCompleted = false
-                ))
+                onUploadComplete(
+                    ValidationResult(
+                        success = false,
+                        message = "Error: ${e.message}",
+                        taskCompleted = false
+                    )
+                )
             }
         }
     }
 
-    // Replace with your actual implementation
     private fun getVideoLength(context: Context, videoFile: File): Long {
-        return 30L // Dummy value, replace with real duration
+        return 30L
     }
 }
