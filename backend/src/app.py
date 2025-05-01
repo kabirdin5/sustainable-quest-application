@@ -186,7 +186,33 @@ def upload_video():
 @app.route('/trashtypes', methods=['GET'])
 def get_all_trash_types():
     """
-    Returns all trash types from the database.
+    Retrieves all available trash types stored in the database.
+
+    This endpoint is primarily used for inspection, debugging, and validation purposes.
+    It queries the `trashtypes` MongoDB collection and returns all entries without their internal `_id` field.
+
+    Returns:
+        JSON: A list of trash type objects, each containing:
+            - trashType (str): The standardized label of the trash item.
+            - pointReward (int): The reward points assigned to that trash type.
+
+        Example:
+        [
+            {
+                "trashType": "Plastic bottle",
+                "pointReward": 5
+            },
+            ...
+        ]
+
+        On failure:
+        {
+            "error": "Failed to fetch trash types",
+            "details": "<error message>"
+        }
+
+    Raises:
+        500 Internal Server Error: If a database retrieval error occurs.
     """
     try:
         from db import trashtypes
