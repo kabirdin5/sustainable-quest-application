@@ -15,11 +15,13 @@ from db import (
     get_user_by_id,
     get_heatmap,
     insert_submission,
-    update_user_points_on_submission
+    update_user_points_on_submission,
+    trashtypes
 )
 import uuid
 import os
 from datetime import datetime
+from trash_match import *
 
 app = Flask(__name__)
 
@@ -50,7 +52,7 @@ def get_user_profile(user_id):
         return jsonify({"error": "Unexpected error", "details": str(e)}), 500
 
 @app.route('/validate', methods=['GET','POST'])
-def task_validate_video_only():
+def validate_video_only():
     """
     Validates whether a video shows completion of any litter disposal activity (without a specific assigned task).
 
@@ -75,15 +77,15 @@ def task_validate_video_only():
     try:
         video = request.files.get('video')
         user_id = request.form.get('user_id')
+        video_length = float(request.form.get('video_length', 0))
+        video_format = request.form.get('video_format', 'mp4')
+        video_timestamp = request.form.get('video_timestamp', datetime.now().isoformat())
+        latitude = float(request.form.get('latitude', 0))
+        longitude = float(request.form.get('longitude', 0))
 
         if not video or not user_id:
             return jsonify({"error": "Missing video or user_id"}), 400
         
-        video_length = float(request.form.get('video_length', 0))
-        video_format = request.form.get('video_format', 'mp4')
-        video_timestamp = request.form.get('video_timestamp', datetime.now().isoformat())
-        latitude = float(request.form.get('latitude'))
-        longitude = float(request.form.get('longitude'))
 
         # Save uploaded video
         upload_folder = "uploaded_videos"
@@ -95,7 +97,26 @@ def task_validate_video_only():
         # Run validation
         result = validate_video_task(video_path)
 
-        # Prepare SubmissionModel
+        trash_type_detected = AIOutput([
+            "Classify the trash in this video using one of the following general categories only: ['Drinks can', 'Plastic bottle', 'Glass bottle', 'Paper', 'Plastic bag', 'Food wrapper'].",
+            "Only output the category name. No brand names."
+        ])
+        trash_type_detected = trash_type_detected.strip()
+
+        existing_trash_docs = list(trashtypes.find({}, {"trashType": 1, "pointReward": 1}))
+        existing_trash_types = [doc["trashType"] for doc in existing_trash_docs]
+        matched_trash_type = fuzzy_match_trash_type(trash_type_detected, existing_trash_types)
+
+        if matched_trash_type:
+            score = next(doc["pointReward"] for doc in existing_trash_docs if doc["trashType"] == matched_trash_type)
+        else:
+            score = int(AIOutput([
+                f"Assign a point score (1-10) for disposing of: {trash_type_detected}. Only output a number."
+            ]).strip())
+            trashtypes.insert_one({"trashType": trash_type_detected, "pointReward": score})
+
+        wasDisposed = "task completed" in result.lower()
+
         submission = SubmissionModel(
             user_id=user_id,
             videoMetaData={
@@ -107,23 +128,27 @@ def task_validate_video_only():
                 },
                 "videoTimestamp": datetime.fromisoformat(video_timestamp)
             },
-            submissionStatus="approved" if "task completed" in result.lower() else "rejected",
+            submissionStatus="approved" if wasDisposed else "rejected",
             submissionTimestamp=datetime.now(timezone.utc),
             validationTimestamp=datetime.now(timezone.utc),
-            pointsAwarded=10 if "task completed" in result.lower() else 0
+            pointsAwarded=score if wasDisposed else 0
         )
 
         # Insert into DB using db.py helper
         insert_submission(submission.model_dump())
 
         # Update user points if task was completed
-        if "task completed" in result.lower():
+        if wasDisposed:
             update_user_points_on_submission(user_id, submission.pointsAwarded)
 
         # Clean up
         os.remove(video_path)
 
-        return jsonify({"validation_result": result}), 200
+        return jsonify({
+            "validation_result": result,
+            "trash_type": matched_trash_type or trash_type_detected,
+            "points_awarded": score if wasDisposed else 0
+        }), 200
 
     except Exception as e:
         return jsonify({"error": "Unexpected error", "details": str(e)}), 500
