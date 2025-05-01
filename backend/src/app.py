@@ -98,8 +98,8 @@ def validate_video_only():
         result = validate_video_task(video_path)
 
         trash_type_detected = AIOutput([
-            "Classify the trash in this video using one of the following general categories only: ['Drinks can', 'Plastic bottle', 'Glass bottle', 'Paper', 'Plastic bag', 'Food wrapper'].",
-            "Only output the category name. No brand names."
+            "From this video, pick only ONE most dominant trash type from this list: ['Drinks can', 'Plastic bottle', 'Glass bottle', 'Paper', 'Plastic bag', 'Food wrapper'].",
+            "Respond with only that one category name. Do not list multiple items. Do not explain."
         ])
         trash_type_detected = trash_type_detected.strip()
 
@@ -110,10 +110,20 @@ def validate_video_only():
         if matched_trash_type:
             score = next(doc["pointReward"] for doc in existing_trash_docs if doc["trashType"] == matched_trash_type)
         else:
-            score = int(AIOutput([
-                f"Assign a point score (1-10) for disposing of: {trash_type_detected}. Only output a number."
-            ]).strip())
-            trashtypes.insert_one({"trashType": trash_type_detected, "pointReward": score})
+            score_text = AIOutput([
+                f"Assign a point score (1-10) for disposing of: {trash_type_detected}. ONLY respond with the number. Do not explain. Do not list alternatives."
+            ]).strip()
+
+            # Clean & extract number
+            score_line = score_text.splitlines()[0]  # first line only
+            score = int(''.join(filter(str.isdigit, score_line)))  # extract digits only
+            score = max(1, min(score, 10))  # ensure score is between 1 and 10
+
+            existing = trashtypes.find_one({"trashType": trash_type_detected})
+            if not existing:
+                trashtypes.insert_one({"trashType": trash_type_detected, "pointReward": score})
+            else:
+                score = existing["pointReward"]
 
         wasDisposed = "task completed" in result.lower()
 
@@ -172,6 +182,19 @@ def upload_video():
 
     return jsonify({'validation_result': result})
 '''
+
+@app.route('/trashtypes', methods=['GET'])
+def get_all_trash_types():
+    """
+    Returns all trash types from the database.
+    """
+    try:
+        from db import trashtypes
+        all_types = list(trashtypes.find({}, {"_id": 0}))  # exclude internal Mongo IDs
+        return jsonify(all_types), 200
+    except Exception as e:
+        return jsonify({"error": "Failed to fetch trash types", "details": str(e)}), 500
+
 
 @app.route('/register', methods=['POST'])
 @validate()
