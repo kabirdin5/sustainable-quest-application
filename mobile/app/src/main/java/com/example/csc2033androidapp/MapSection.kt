@@ -17,6 +17,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -36,6 +38,10 @@ import com.google.android.gms.maps.model.MapStyleOptions
 import com.google.maps.android.compose.*
 import com.example.csc2033androidapp.ui.theme.CSC2033AndroidAppTheme
 
+object MapStyleState {
+    var currentStyle by mutableStateOf(R.raw.map_style)
+}
+
 @Composable
 fun MapScreenWrapper(navController: NavHostController) {
     val context = LocalContext.current
@@ -45,6 +51,7 @@ fun MapScreenWrapper(navController: NavHostController) {
 
     var showProfileCard by remember { mutableStateOf(false) }
     var showLeaderboardCard by remember { mutableStateOf(false) }
+
 
     CSC2033AndroidAppTheme {
         Box(modifier = Modifier.fillMaxSize()) {
@@ -59,7 +66,7 @@ fun MapScreenWrapper(navController: NavHostController) {
                     }
                 )
             }
-            // Profile icon
+
             IconButton(
                 onClick = { showProfileCard = true },
                 modifier = Modifier
@@ -72,7 +79,7 @@ fun MapScreenWrapper(navController: NavHostController) {
                     contentDescription = "Profile Icon",
                 )
             }
-            // Camera icon centered at bottom
+
             Surface(
                 onClick = { navController.navigate(Routes.cameraScreen) },
                 modifier = Modifier
@@ -86,7 +93,7 @@ fun MapScreenWrapper(navController: NavHostController) {
                     contentDescription = "Camera Icon",
                 )
             }
-            // Leaderboard icon
+
             IconButton(
                 onClick = { showLeaderboardCard = true },
                 modifier = Modifier
@@ -100,7 +107,6 @@ fun MapScreenWrapper(navController: NavHostController) {
                 )
             }
 
-            // Profile and leaderboard overlays (unchanged)
             if (showProfileCard) {
                 Box(
                     Modifier
@@ -235,18 +241,15 @@ fun LocationPermissionHandler(
 @Composable
 fun MapScreen(
     modifier: Modifier = Modifier,
-    locationClient: FusedLocationProviderClient
+    locationClient: FusedLocationProviderClient,
 ) {
     var userLocation by remember { mutableStateOf<LatLng?>(null) }
     val cameraPositionState = rememberCameraPositionState()
     val context = LocalContext.current
     var hasLocationPermission by remember { mutableStateOf(false) }
 
-    // Load map style JSON from raw resource
-    val styleJson = remember {
-        context.resources.openRawResource(R.raw.map_style)
-            .bufferedReader().use { it.readText() }
-    }
+    val mapStyle = MapStyleState.currentStyle
+
 
     LaunchedEffect(Unit) {
         hasLocationPermission = REQUIRED_PERMISSIONS.all {
@@ -302,7 +305,7 @@ fun MapScreen(
             isMyLocationEnabled = hasLocationPermission,
             maxZoomPreference = 20f,
             minZoomPreference = 20f,
-            mapStyleOptions = MapStyleOptions(styleJson)
+            mapStyleOptions = MapStyleOptions.loadRawResourceStyle(context, mapStyle)
         )
     )
 }
@@ -314,22 +317,49 @@ private val REQUIRED_PERMISSIONS = arrayOf(
 
 
 @Composable
-fun EditMapSection(navController: NavController) {
+fun EditMapScreen(navController: NavController) {
+    val context = LocalContext.current
+    val locationClient = remember {
+        LocationServices.getFusedLocationProviderClient(context)
+    }
+
+    var mapStyle by remember { mutableStateOf(R.raw.map_style) }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        MapScreen(
+            modifier = Modifier.weight(1f),
+            locationClient = locationClient,
+        )
+
+        EditMapSection(
+            navController = navController,
+            onStyleChange = { newStyle: Int -> mapStyle = newStyle }
+        )
+    }
+}
+
+@Composable
+fun EditMapSection(
+    navController: NavController,
+    onStyleChange: (Int) -> Unit
+) {
     Column(
         Modifier
             .fillMaxSize()
             .background(Color(0xFFFFFFFF))
             .padding(20.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+        horizontalAlignment = Alignment.Start,
         verticalArrangement = Arrangement.Top,
     ) {
+        Spacer(modifier = Modifier.height(20.dp))
         Button(
             onClick = {
-                navController.navigate(Routes.mapScreen)
+                navController.popBackStack()
             },
             contentPadding = PaddingValues(0.dp),
             modifier = Modifier
                 .width(100.dp)
+                .offset(x = (300).dp, y = (10).dp)
                 .height(40.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = Color(0x7E1D3849),
@@ -338,6 +368,44 @@ fun EditMapSection(navController: NavController) {
         ) {
             Text(
                 text = "Exit",
+                style = TextStyle(fontSize = 15.sp)
+            )
+        }
+        Button(
+            onClick = {
+                MapStyleState.currentStyle = R.raw.map_style
+            },
+            modifier = Modifier
+                .width(100.dp)
+                .offset(x = (20).dp, y = (40).dp)
+                .height(40.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0x7E1D3849),
+                contentColor = Color.White
+            )
+        ) {
+            Text(
+                text = "Map 1",
+                style = TextStyle(fontSize = 15.sp)
+            )
+        }
+
+        Button(
+            onClick = {
+                MapStyleState.currentStyle = R.raw.map_style_greyscale
+            },
+            contentPadding = PaddingValues(0.dp),
+            modifier = Modifier
+                .width(100.dp)
+                .offset(x = (20).dp, y = (60).dp)
+                .height(40.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0x7E1D3849),
+                contentColor = Color.White
+            )
+        ) {
+            Text(
+                text = "Map 2",
                 style = TextStyle(fontSize = 15.sp)
             )
         }
