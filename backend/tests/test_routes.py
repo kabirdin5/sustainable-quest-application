@@ -1,6 +1,9 @@
 import pytest
 from datetime import datetime
 from models import UserModel, TrashTypeModel
+import io
+from unittest.mock import patch, MagicMock
+
 
 def test_home(client):
     response = client.get('/')
@@ -100,3 +103,79 @@ def test_validate_missing_video_or_user_id(client):
     assert response.status_code == 400
     assert "Missing video or user_id" in response.get_json()["error"]
 
+def test_register_duplicate_username(client):
+    user_data = {
+        "username": "duplicateuser",
+        "email": "unique@example.com",
+        "password": "testpass"
+    }
+    client.post('/register', json=user_data)
+    duplicate_data = {
+        "username": "duplicateuser",
+        "email": "another@example.com",
+        "password": "testpass2"
+    }
+    response = client.post('/register', json=duplicate_data)
+    assert response.status_code == 400
+    assert "Username is taken" in response.get_json()["error"]
+
+def test_trash_types_get(client):
+    response = client.get('/trashtypes')
+    assert response.status_code == 200
+    assert isinstance(response.get_json(), list)
+
+
+def test_validate_video_success(client):
+    """
+    Unit test for the /validate route using a mocked video upload and mocked Gemini + DB behavior.
+
+    This test verifies:
+     the /validate route works correctly when given valid form-data input.
+     JSON response structure and point scoring logic behaves as expected.
+     The route handles video saving, Gemini classification, DB scoring, and user point updates — all via mocks.
+
+    Note:
+    - This is a unit test, not an integration test.
+    - It does not validate real video content, call the Gemini API, or analyze frames.
+    - The `video` input is a fake in-memory file, and all AI/DB logic is mocked to isolate backend flow.
+
+    To test Gemini AI frame analysis and actual model outputs, use a real video and write a separate integration test.
+
+    Returns:
+        Assert-based success if response matches expected values.
+    """
+    # Create a fake video-like object in memory
+    fake_video = io.BytesIO(b"fake video content")
+    fake_video.name = "test.mp4"
+
+    # Simulated form data
+    data = {
+        "video": (fake_video, "test.mp4"),
+        "user_id": "6813f8bd2c622ef31ea2f801",
+        "video_length": "12",
+        "video_format": "mp4",
+        "video_timestamp": "2025-05-01T10:30:00Z",
+        "latitude": "54.97",
+        "longitude": "-1.61"
+    }
+
+    mock_cursor = MagicMock()
+    mock_cursor.sort.return_value.limit.return_value = []
+
+    with patch("app.AIOutput", side_effect=["Plastic bottle", "5"]), \
+            patch("app.validate_video_task", return_value="Task Completed"), \
+            patch("app.trashtypes.find", return_value=mock_cursor), \
+            patch("app.trashtypes.insert_one"), \
+            patch("app.insert_submission"), \
+            patch("app.update_user_points_on_submission"):
+        response = client.post("/validate", content_type="multipart/form-data", data=data)
+
+    # 🔍 Debug output
+    print("DEBUG:", response.get_json())
+
+    # Assertions
+    assert response.status_code == 200
+    json_data = response.get_json()
+    assert json_data["validation_result"] == "Task Completed"
+    assert "trash_type" in json_data
+    assert isinstance(json_data["points_awarded"], int)

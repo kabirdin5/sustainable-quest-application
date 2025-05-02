@@ -15,11 +15,13 @@ from db import (
     get_user_by_id,
     get_heatmap,
     insert_submission,
-    update_user_points_on_submission
+    update_user_points_on_submission,
+    trashtypes
 )
 import uuid
 import os
 from datetime import datetime
+from trash_match import *
 
 app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 150 * 1024 * 1024 # 150 MB
@@ -51,7 +53,7 @@ def get_user_profile(user_id):
         return jsonify({"error": "Unexpected error", "details": str(e)}), 500
 
 @app.route('/validate', methods=['GET','POST'])
-def task_validate_video_only():
+def validate_video_only():
     """
     Validates whether a video shows completion of any litter disposal activity (without a specific assigned task).
 
@@ -76,15 +78,15 @@ def task_validate_video_only():
     try:
         video = request.files.get('video')
         user_id = request.form.get('user_id')
+        video_length = float(request.form.get('video_length', 0))
+        video_format = request.form.get('video_format', 'mp4')
+        video_timestamp = request.form.get('video_timestamp', datetime.now().isoformat())
+        latitude = float(request.form.get('latitude', 0))
+        longitude = float(request.form.get('longitude', 0))
 
         if not video or not user_id:
             return jsonify({"error": "Missing video or user_id"}), 400
         
-        video_length = float(request.form.get('video_length', 0))
-        video_format = request.form.get('video_format', 'mp4')
-        video_timestamp = request.form.get('video_timestamp', datetime.now().isoformat())
-        latitude = float(request.form.get('latitude'))
-        longitude = float(request.form.get('longitude'))
 
         # Save uploaded video
         upload_folder = "uploaded_videos"
@@ -96,7 +98,36 @@ def task_validate_video_only():
         # Run validation
         result = validate_video_task(video_path)
 
-        # Prepare SubmissionModel
+        trash_type_detected = AIOutput([
+            "From this video, pick only ONE most dominant trash type from this list: ['Drinks can', 'Plastic bottle', 'Glass bottle', 'Paper', 'Plastic bag', 'Food wrapper'].",
+            "Respond with only that one category name. Do not list multiple items. Do not explain."
+        ])
+        trash_type_detected = trash_type_detected.strip()
+
+        existing_trash_docs = list(trashtypes.find({}, {"trashType": 1, "pointReward": 1}))
+        existing_trash_types = [doc["trashType"] for doc in existing_trash_docs]
+        matched_trash_type = fuzzy_match_trash_type(trash_type_detected, existing_trash_types)
+
+        if matched_trash_type:
+            score = next(doc["pointReward"] for doc in existing_trash_docs if doc["trashType"] == matched_trash_type)
+        else:
+            score_text = AIOutput([
+                f"Assign a point score (1-10) for disposing of: {trash_type_detected}. ONLY respond with the number. Do not explain. Do not list alternatives."
+            ]).strip()
+
+            # Clean & extract number
+            score_line = score_text.splitlines()[0]  # first line only
+            score = int(''.join(filter(str.isdigit, score_line)))  # extract digits only
+            score = max(1, min(score, 10))  # ensure score is between 1 and 10
+
+            existing = trashtypes.find_one({"trashType": trash_type_detected})
+            if not existing:
+                trashtypes.insert_one({"trashType": trash_type_detected, "pointReward": score})
+            else:
+                score = existing["pointReward"]
+
+        wasDisposed = "task completed" in result.lower()
+
         submission = SubmissionModel(
             user_id=user_id,
             videoMetaData={
@@ -108,23 +139,27 @@ def task_validate_video_only():
                 },
                 "videoTimestamp": datetime.fromisoformat(video_timestamp)
             },
-            submissionStatus="approved" if "task completed" in result.lower() else "rejected",
+            submissionStatus="approved" if wasDisposed else "rejected",
             submissionTimestamp=datetime.now(timezone.utc),
             validationTimestamp=datetime.now(timezone.utc),
-            pointsAwarded=10 if "task completed" in result.lower() else 0
+            pointsAwarded=score if wasDisposed else 0
         )
 
         # Insert into DB using db.py helper
         insert_submission(submission.model_dump())
 
         # Update user points if task was completed
-        if "task completed" in result.lower():
+        if wasDisposed:
             update_user_points_on_submission(user_id, submission.pointsAwarded)
 
         # Clean up
         os.remove(video_path)
 
-        return jsonify({"validation_result": result}), 200
+        return jsonify({
+            "validation_result": result,
+            "trash_type": matched_trash_type or trash_type_detected,
+            "points_awarded": score if wasDisposed else 0
+        }), 200
 
     except Exception as e:
         return jsonify({"error": "Unexpected error", "details": str(e)}), 500
@@ -148,6 +183,45 @@ def upload_video():
 
     return jsonify({'validation_result': result})
 '''
+
+@app.route('/trashtypes', methods=['GET'])
+def get_all_trash_types():
+    """
+    Retrieves all available trash types stored in the database.
+
+    This endpoint is primarily used for inspection, debugging, and validation purposes.
+    It queries the `trashtypes` MongoDB collection and returns all entries without their internal `_id` field.
+
+    Returns:
+        JSON: A list of trash type objects, each containing:
+            - trashType (str): The standardized label of the trash item.
+            - pointReward (int): The reward points assigned to that trash type.
+
+        Example:
+        [
+            {
+                "trashType": "Plastic bottle",
+                "pointReward": 5
+            },
+            ...
+        ]
+
+        On failure:
+        {
+            "error": "Failed to fetch trash types",
+            "details": "<error message>"
+        }
+
+    Raises:
+        500 Internal Server Error: If a database retrieval error occurs.
+    """
+    try:
+        from db import trashtypes
+        all_types = list(trashtypes.find({}, {"_id": 0}))  # exclude internal Mongo IDs
+        return jsonify(all_types), 200
+    except Exception as e:
+        return jsonify({"error": "Failed to fetch trash types", "details": str(e)}), 500
+
 
 @app.route('/register', methods=['POST'])
 @validate()

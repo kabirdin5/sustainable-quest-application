@@ -87,5 +87,46 @@ Below are the available backend API routes for the Trash Rush application:
 
 ---
 
+Pytest-Based Unit Testing
+Description: Comprehensive unit tests were implemented using pytest to ensure core backend functionality.
+
+Test Coverage Includes:
+
+POST /register – success, duplicate email, and duplicate username handling.
+
+POST /login – success with valid credentials and failure with incorrect password.
+
+POST /trashtypes – creation of new trash types.
+
+GET /trashtypes – fetches existing trash types.
+
+GET /leaderboard – retrieves top 20 users by points.
+
+GET /heatmap – validates submission-based heatmap response.
+
+POST /validate – simulates file upload using mocked Gemini + DB behavior (unit test, not full integration).
+
+Mocks: Gemini API and MongoDB operations were mocked to isolate unit logic and improve test reliability.
+
+Location: Tests are located in backend/tests/test_app.py.
+
+Manual Testing (Windows Batch Script)
+Description: A .bat script has been added for quick manual testing of the routes using curl.
+
+File: backend/scripts/test_routes.bat
+
+Usage:
+
+Start your Flask backend (python app.py)
+
+Ensure MongoDB is running
+
+Open terminal and run:
+cd backend/scripts
+test_validate_video.bat
+
+The script sends a POST request to all routes with form-data and a local .mp4 file
+Note: Ensure that the file path in the .bat script points to an existing .mp4 file on your machine.
+
 For more details on request/response formats, see the backend source code in `backend/src/app.py`.
   
