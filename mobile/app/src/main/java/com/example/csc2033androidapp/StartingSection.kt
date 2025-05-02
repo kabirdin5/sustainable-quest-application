@@ -170,7 +170,7 @@ fun RegistrationScreen(navController: NavHostController) {
                                 navController.navigate(Routes.loginScreen)
                             } else {
                                 Toast.makeText(context, "Registration failed. Please try again later.", Toast.LENGTH_LONG).show()
-                                //Toast.makeText(context, "$", Toast.LENGTH_LONG).show()
+                                //Toast.makeText(context, "$username $email $password", Toast.LENGTH_LONG).show()
                             }
                         }
                     },

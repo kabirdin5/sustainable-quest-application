@@ -1,5 +1,6 @@
 package com.example.csc2033androidapp
 
+import android.annotation.SuppressLint
 import android.util.Log
 import io.ktor.client.*
 import io.ktor.client.engine.okhttp.*
@@ -21,6 +22,8 @@ val httpClient = HttpClient(OkHttp) {
     }
 }
 
+// tagSocket(118) with statsTag=0xffffffff, statsUid=-1
+
 /*@Serializable
 data class RegisterRequest(val username: String, val email: String, val password: String)
 
@@ -31,9 +34,9 @@ suspend fun registerUser(username: String, email: String, password: String): Boo
             contentType(ContentType.Application.Json)
             setBody(
                 RegisterRequest(
-                    "username" to username,
-                    "email" to email,
-                    "password" to password
+                    ("username" to username).toString(),
+                    ("email" to email).toString(),
+                    ("password" to password).toString()
                 )
             )
         }
@@ -66,6 +69,9 @@ suspend fun registerUser(username: String, email: String, password: String): Boo
         }
         response.status == HttpStatusCode.Created
     } catch (e: Exception) {
+        Log.e("RegisterError", "Other error: ${e.message}")
+        Log.e("NetworkError", "Failed to connect: ${e.message}")
+        Log.e("JsonParsingError", "Error parsing JSON: ${e.message}")
         false
     }
 }*/
@@ -103,7 +109,6 @@ suspend fun registerUser(username: String, email: String, password: String): Boo
         Log.e("RegisterError", "Other error: ${e.message}")
         Log.e("NetworkError", "Failed to connect: ${e.message}")
         Log.e("JsonParsingError", "Error parsing JSON: ${e.message}")
-        //Log.e("RegistrationResponseError", "Error: ${e.message}")
         false
     }
 }
