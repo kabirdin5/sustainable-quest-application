@@ -11,7 +11,7 @@ class UserModel(BaseModel):
     points: int = 0
     dailyStreak: int = 0
     profilePic: Optional[str] = None
-    registrationDate: Optional[datetime] = None
+    registrationDate: datetime
 
 class TrashTypeModel(BaseModel):
     trashType: str
