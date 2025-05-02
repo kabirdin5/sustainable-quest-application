@@ -170,8 +170,6 @@ def test_validate_video_success(client):
             patch("app.update_user_points_on_submission"):
         response = client.post("/validate", content_type="multipart/form-data", data=data)
 
-    # 🔍 Debug output
-    print("DEBUG:", response.get_json())
 
     # Assertions
     assert response.status_code == 200
