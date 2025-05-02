@@ -166,11 +166,10 @@ fun RegistrationScreen(navController: NavHostController) {
 
                             val success = registerUser(username, email, password)
                             if (success) {
-                                Toast.makeText(context, "Registration successful! Please log in.", Toast.LENGTH_LONG).show()
+                                Toast.makeText(context, "Registration Successful! Please Log In.", Toast.LENGTH_LONG).show()
                                 navController.navigate(Routes.loginScreen)
                             } else {
-                                Toast.makeText(context, "Registration failed. Please try again later.", Toast.LENGTH_LONG).show()
-                                //Toast.makeText(context, "$", Toast.LENGTH_LONG).show()
+                                Toast.makeText(context, "Registration Failed.", Toast.LENGTH_LONG).show()
                             }
                         }
                     },
@@ -264,9 +263,10 @@ fun LoginScreen(navController: NavHostController) {
                             val success = loginUser(usernameEmail, password)
 
                             if (success) {
+                                Toast.makeText(context, "Login Successful", Toast.LENGTH_LONG).show()
                                 navController.navigate(Routes.mapScreen)
                             } else {
-                                Toast.makeText(context, "Login failed. Please try again later.", Toast.LENGTH_LONG).show()
+                                Toast.makeText(context, "Incorrect Login Details", Toast.LENGTH_LONG).show()
                             }
                         }
                     },
