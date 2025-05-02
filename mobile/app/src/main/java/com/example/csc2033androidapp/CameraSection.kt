@@ -336,7 +336,7 @@ fun CameraScreen(navController: NavHostController) {
                                     }
                                     recordedVideoFile = null
                                 }) {
-                                    Text("Cancel")
+                                    Text("Retake")
                                 }
                                 Button(
                                     onClick = {
@@ -364,7 +364,7 @@ fun CameraScreen(navController: NavHostController) {
                                             color = Color.White
                                         )
                                     } else {
-                                        Text("Approve")
+                                        Text("Submit")
                                     }
                                 }
                             }
@@ -417,7 +417,10 @@ fun CustomPopupProfileStyle(
                 Text(text = message, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
                 androidx.compose.foundation.layout.Spacer(modifier = Modifier.size(24.dp))
                 Button(onClick = onDismiss,
-                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color(0xFF20B2AA))) {
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color(
+                        0xFF9CD0BF
+                    )
+                    )) {
                     Text("OK")
                 }
             }
