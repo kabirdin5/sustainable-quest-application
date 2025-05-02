@@ -1,5 +1,6 @@
 package com.example.csc2033androidapp
 
+import android.util.Log
 import io.ktor.client.*
 import io.ktor.client.engine.okhttp.*
 import io.ktor.client.plugins.contentnegotiation.*
@@ -99,6 +100,10 @@ suspend fun registerUser(username: String, email: String, password: String): Boo
         }
         response.status == HttpStatusCode.Created
     } catch (e: Exception) {
+        Log.e("RegisterError", "Other error: ${e.message}")
+        Log.e("NetworkError", "Failed to connect: ${e.message}")
+        Log.e("JsonParsingError", "Error parsing JSON: ${e.message}")
+        //Log.e("RegistrationResponseError", "Error: ${e.message}")
         false
     }
 }
