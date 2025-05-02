@@ -252,13 +252,13 @@ def registration(body: UserModel):
         hashed_password = generate_password_hash(body.password)
         user_dict = body.model_dump()
         user_dict["password"] = hashed_password
-        user_dict["registrationDate"] = datetime.now(timezone.utc)
 
         insert_user(user_dict)
 
         return jsonify({"message": "User created successfully"}), 201
     except Exception as e:
         return jsonify({"error": "Unexpected error", "details": str(e)}), 500
+
 
 @app.route('/login', methods=['POST'])
 def login():
