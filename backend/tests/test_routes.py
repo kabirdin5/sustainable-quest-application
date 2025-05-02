@@ -13,7 +13,7 @@ def test_home(client):
     assert response.get_json()["message"] == "Welcome to Trash Rush Backend!"
 
 def test_register_success(client):
-    reg_date = datetime.now(timezone.utc)
+    reg_date = datetime.now(timezone.utc).isoformat()
 
     user_data = {
         "username": "testuser",
@@ -27,7 +27,7 @@ def test_register_success(client):
 
 def test_register_duplicate_email(client):
     # First, register a user
-    reg_date = datetime.now(timezone.utc)
+    reg_date = datetime.now(timezone.utc).isoformat()
     user_data = {
         "username": "originaluser",
         "email": "duplicate@example.com",
@@ -49,7 +49,7 @@ def test_register_duplicate_email(client):
 
 def test_login_success(client):
     # First, register the user
-    reg_date = datetime.now(timezone.utc)
+    reg_date = datetime.now(timezone.utc).isoformat()
     user_data = {
         "username": "testuser",
         "email": "testuser@example.com",
@@ -70,7 +70,7 @@ def test_login_success(client):
 
 def test_login_failure_wrong_password(client):
     # Register the user
-    reg_date = datetime.now(timezone.utc)
+    reg_date = datetime.now(timezone.utc).isoformat()
     user_data = {
         "username": "testuser",
         "email": "testuser@example.com",
@@ -117,7 +117,7 @@ def test_validate_missing_video_or_user_id(client):
 
 def test_register_duplicate_username(client):
     # First register user
-    reg_date = datetime.now(timezone.utc)
+    reg_date = datetime.now(timezone.utc).isoformat()
     user_data = {
         "username": "duplicateuser",
         "email": "unique@example.com",
