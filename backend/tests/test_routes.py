@@ -1,6 +1,8 @@
 import pytest
 from datetime import datetime
 from models import UserModel, TrashTypeModel
+from datetime import datetime, timezone
+
 import io
 from unittest.mock import patch, MagicMock
 
@@ -11,10 +13,13 @@ def test_home(client):
     assert response.get_json()["message"] == "Welcome to Trash Rush Backend!"
 
 def test_register_success(client):
+    reg_date = datetime.now(timezone.utc)
+
     user_data = {
         "username": "testuser",
         "email": "test@example.com",
-        "password": "securepassword123"
+        "password": "securepassword123",
+        "registrationDate": reg_date
     }
     response = client.post('/register', json=user_data)
     assert response.status_code == 201
@@ -22,10 +27,12 @@ def test_register_success(client):
 
 def test_register_duplicate_email(client):
     # First, register a user
+    reg_date = datetime.now(timezone.utc)
     user_data = {
         "username": "originaluser",
         "email": "duplicate@example.com",
-        "password": "securepassword"
+        "password": "securepassword",
+        "registrationDate": reg_date
     }
     client.post('/register', json=user_data)
 
@@ -33,7 +40,8 @@ def test_register_duplicate_email(client):
     duplicate_data = {
         "username": "anotheruser",
         "email": "duplicate@example.com",  # same email
-        "password": "anotherpassword"
+        "password": "anotherpassword",
+        "registrationDate": reg_date
     }
     response = client.post('/register', json=duplicate_data)
     assert response.status_code == 400
@@ -41,14 +49,16 @@ def test_register_duplicate_email(client):
 
 def test_login_success(client):
     # First, register the user
+    reg_date = datetime.now(timezone.utc)
     user_data = {
         "username": "testuser",
         "email": "testuser@example.com",
-        "password": "securepassword123"
+        "password": "securepassword123",
+        "registrationDate": reg_date
     }
     client.post('/register', json=user_data)
 
-    # Now attempt to login
+    # Now attempt to log in
     login_data = {
         "usernameEmail": "testuser",  # username login
         "password": "securepassword123"
@@ -60,10 +70,12 @@ def test_login_success(client):
 
 def test_login_failure_wrong_password(client):
     # Register the user
+    reg_date = datetime.now(timezone.utc)
     user_data = {
         "username": "testuser",
         "email": "testuser@example.com",
-        "password": "securepassword123"
+        "password": "securepassword123",
+        "registrationDate": reg_date
     }
     client.post('/register', json=user_data)
 
@@ -104,17 +116,24 @@ def test_validate_missing_video_or_user_id(client):
     assert "Missing video or user_id" in response.get_json()["error"]
 
 def test_register_duplicate_username(client):
+    # First register user
+    reg_date = datetime.now(timezone.utc)
     user_data = {
         "username": "duplicateuser",
         "email": "unique@example.com",
-        "password": "testpass"
+        "password": "testpass",
+        "registrationDate": reg_date
     }
     client.post('/register', json=user_data)
+
+    # Now try to register with same username but different email
     duplicate_data = {
         "username": "duplicateuser",
         "email": "another@example.com",
-        "password": "testpass2"
+        "password": "testpass2",
+        "registrationDate": reg_date
     }
+
     response = client.post('/register', json=duplicate_data)
     assert response.status_code == 400
     assert "Username is taken" in response.get_json()["error"]
