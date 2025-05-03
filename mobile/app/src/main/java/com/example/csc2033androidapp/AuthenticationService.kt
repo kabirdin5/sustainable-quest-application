@@ -9,9 +9,6 @@ import io.ktor.serialization.kotlinx.json.*
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-import kotlinx.datetime.Clock
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 
 // Create a Ktor HttpClient
 val httpClient = HttpClient(OkHttp) {
@@ -35,13 +32,11 @@ data class UserRegistration(
 )
 
 suspend fun registerUser(username: String, email: String, password: String): Boolean {
-    val currentDateTimeUtc = Clock.System.now().toLocalDateTime(TimeZone.UTC).toString()
 
     val user = UserRegistration(
         username = username,
         email = email,
         password = password,
-        registrationDate = currentDateTimeUtc
     )
 
     return try {

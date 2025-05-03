@@ -20,7 +20,6 @@ from db import (
 )
 import uuid
 import os
-from datetime import datetime
 from trash_match import *
 
 app = Flask(__name__)
@@ -252,6 +251,7 @@ def registration(body: UserModel):
         hashed_password = generate_password_hash(body.password)
         user_dict = body.model_dump()
         user_dict["password"] = hashed_password
+        user_dict["registrationDate"] = datetime.now(timezone.utc)
 
         insert_user(user_dict)
 
