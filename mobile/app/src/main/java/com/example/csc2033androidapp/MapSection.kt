@@ -351,19 +351,56 @@ fun MapScreen(
         }
     }
 
-    // Add a toggle button for heatmap
-    Column(
-        modifier = Modifier.fillMaxSize()
-    ) {
-        // Heatmap controls
+    Box(modifier = Modifier.fillMaxSize()) {
+
+        // GoogleMap as background layer
+        GoogleMap(
+            modifier = modifier.fillMaxSize(),
+            cameraPositionState = cameraPositionState,
+            uiSettings = MapUiSettings(
+                scrollGesturesEnabled = false,
+                zoomGesturesEnabled = true,
+                tiltGesturesEnabled = false,
+                rotationGesturesEnabled = false,
+                myLocationButtonEnabled = false,
+                zoomControlsEnabled = false,
+                scrollGesturesEnabledDuringRotateOrZoom = false,
+                compassEnabled = false,
+                mapToolbarEnabled = false
+            ),
+            properties = MapProperties(
+                mapType = MapType.NORMAL,
+                isMyLocationEnabled = hasLocationPermission,
+                maxZoomPreference = 17f,
+                minZoomPreference = 17f,
+                mapStyleOptions = MapStyleOptions.loadRawResourceStyle(context, mapStyle)
+            )
+        ) {
+            if (showHeatmap && heatmapData.isNotEmpty()) {
+                val heatmapProvider = HeatmapUtils.createHeatmapTileProvider(
+                    heatmapData = heatmapData,
+                    radius = 50,
+                    opacity = 0.7
+                )
+                heatmapProvider?.let { provider ->
+                    TileOverlay(
+                        tileProvider = provider,
+                        transparency = 0.5f,
+                        fadeIn = true
+                    )
+                }
+            }
+        }
+
+        // Overlay heatmap controls row on top of the map
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(8.dp),
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 40.dp, start = 8.dp, end = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Refresh button for testing (generates new mock data)
             Button(
                 onClick = {
                     if (userLocation != null) {
@@ -387,7 +424,6 @@ fun MapScreen(
                 Text("Test Data")
             }
 
-            // Heatmap toggle
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -403,52 +439,9 @@ fun MapScreen(
                 )
             }
         }
-
-        // Map with heatmap layer
-        GoogleMap(
-            modifier = modifier.fillMaxSize(),
-            cameraPositionState = cameraPositionState,
-            uiSettings = MapUiSettings(
-                scrollGesturesEnabled = false,
-                zoomGesturesEnabled = true,
-                tiltGesturesEnabled = false,
-                rotationGesturesEnabled = false,
-                myLocationButtonEnabled = false,
-                zoomControlsEnabled = false,
-                scrollGesturesEnabledDuringRotateOrZoom = false,
-                compassEnabled = false,
-                mapToolbarEnabled = false
-            ),
-            properties = MapProperties(
-                mapType = MapType.NORMAL,
-                isMyLocationEnabled = hasLocationPermission,
-                maxZoomPreference = 17f,
-                minZoomPreference = 17f,
-                mapStyleOptions = MapStyleOptions.loadRawResourceStyle(context, mapStyle)
-            )
-        ) {
-            // Add heatmap layer if toggle is enabled
-            if (showHeatmap && heatmapData.isNotEmpty()) {
-                // Create and add heatmap tile provider using our utility
-                val heatmapProvider = HeatmapUtils.createHeatmapTileProvider(
-                    heatmapData = heatmapData,
-                    radius = 50,
-                    opacity = 0.7
-                )
-
-                // Add the tile overlay if provider exists
-                heatmapProvider?.let { provider ->
-                    TileOverlay(
-                        tileProvider = provider,
-                        transparency = 0.5f,
-                        fadeIn = true
-                    )
-                }
-            }
-        }
     }
 
-    // Loading indicator
+    // Loading indicator and ...existing code...
     if (isLoading) {
         Box(
             modifier = Modifier.fillMaxSize(),
@@ -465,6 +458,7 @@ private val REQUIRED_PERMISSIONS = arrayOf(
 )
 
 
+
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun EditMapScreen(navController: NavController) {
@@ -472,22 +466,35 @@ fun EditMapScreen(navController: NavController) {
     val locationClient = remember {
         LocationServices.getFusedLocationProviderClient(context)
     }
+    var showEdit by remember { mutableStateOf(true) }
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Box(modifier = Modifier.fillMaxSize()) {
+        // Show the full-screen map
         MapScreen(
-            modifier = Modifier.weight(1f),
-            locationClient = locationClient,
+            modifier = Modifier.fillMaxSize(),
+            locationClient = locationClient
         )
 
-        EditMapSection(
-            navController = navController,
-        )
+        // Overlay the edit section above the map when visible
+        if (showEdit) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.3f))
+            ) {
+                EditMapSection(
+                    navController = navController,
+                    onClose = { showEdit = false }
+                )
+            }
+        }
     }
 }
 
 @Composable
 fun EditMapSection(
     navController: NavController,
+    onClose: () -> Unit
 ) {
     val scrollState = rememberScrollState()
 
@@ -502,9 +509,7 @@ fun EditMapSection(
     ) {
         Spacer(modifier = Modifier.height(40.dp))
         Button(
-            onClick = {
-                navController.navigate(Routes.mapScreen)
-            },
+            onClick = onClose,
             contentPadding = PaddingValues(0.dp),
             modifier = Modifier
                 .width(100.dp)
@@ -519,7 +524,6 @@ fun EditMapSection(
                 style = TextStyle(fontSize = 25.sp)
             )
         }
-
         Spacer(modifier = Modifier.height(20.dp))
 
         Row(
@@ -894,3 +898,4 @@ fun EditMapSection(
     }
 
 }
+
