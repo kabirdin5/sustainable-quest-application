@@ -2,6 +2,7 @@ package com.example.csc2033androidapp
 
 import android.content.Context
 import android.location.Location
+import android.media.MediaMetadataRetriever
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
@@ -52,7 +53,7 @@ class VideoUploader(private val context: Context) {
                     }
 
                     writeFormField("user_id", userId)
-                    val videoLength = getVideoLength(context, videoFile)
+                    val videoLength = getVideoLength(videoFile)
                     writeFormField("video_length", videoLength.toString())
                     writeFormField("video_format", "mp4")
                     writeFormField("video_timestamp", java.time.Instant.now().toString())
@@ -115,7 +116,16 @@ class VideoUploader(private val context: Context) {
         }
     }
 
-    private fun getVideoLength(context: Context, videoFile: File): Long {
-        return 30L
+    private fun getVideoLength(videoFile: File): Long {
+        return try {
+            val retriever = MediaMetadataRetriever()
+            retriever.setDataSource(videoFile.absolutePath)
+            val time = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
+            retriever.release()
+            time?.toLong() ?: 0L
+        } catch (e: Exception) {
+            Log.e("VideoUploader", "Failed to retrieve video duration", e)
+            0L
+        }
     }
 }
