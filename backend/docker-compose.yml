@@ -14,9 +14,10 @@ services:
       - db
     volumes:
       - ./src:/app
+      - ./tests:/app/tests
     working_dir: /app
     environment:
-      - PYTHONPATH=/app/src
+      - PYTHONPATH=/app
       - GEMINI_API_KEY=${GEMINI_API_KEY}
       - GOOGLE_API_KEY=${GOOGLE_API_KEY}
     command: ["python", "app.py"]

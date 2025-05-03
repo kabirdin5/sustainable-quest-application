@@ -1,11 +1,5 @@
-import os, sys
 import pytest
 import mongomock
-
-# === make src/ importable ===
-HERE = os.path.dirname(__file__)            # .../backend/tests
-SRC  = os.path.abspath(os.path.join(HERE, "..", "src"))
-sys.path.insert(0, SRC)
 
 # now imports like `from app import app` will load src/app.py
 from app import app as flask_app
