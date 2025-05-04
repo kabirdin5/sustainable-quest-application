@@ -59,5 +59,4 @@ class MapSectionTest {
             .assertIsDisplayed()
     }
 
-    // Other test methods remain the same...
 }
