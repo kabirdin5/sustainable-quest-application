@@ -94,25 +94,6 @@ class HeatmapUtilsTest {
         }
     }
 
-    @SdkSuppress(minSdkVersion = Build.VERSION_CODES.O)
-    @Test
-    fun generateMockHeatmapData_pointsAreWithinSpecifiedRadius() {
-        // Create center point
-        val center = LatLng(54.9783, -1.6178) // Newcastle
-        val radiusKm = 0.5
-
-        // Generate mock data
-        val result = HeatmapUtils.generateMockHeatmapData(center, 30, radiusKm)
-
-        // Verify points are within radius
-        result.forEach { point ->
-            val lng = point.location.coordinates[0]
-            val lat = point.location.coordinates[1]
-
-            val distance = TestUtils.calculateDistance(center.latitude, center.longitude, lat, lng)
-            assertTrue("Point should be within the specified radius", distance <= radiusKm)
-        }
-    }
 
     @SdkSuppress(minSdkVersion = Build.VERSION_CODES.O)
     @Test

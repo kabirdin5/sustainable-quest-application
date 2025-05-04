@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -38,9 +40,15 @@ class TestActivity : ComponentActivity() {
                     }
                 }
                 composable("profile_screen") {
-                    // Dummy profile screen content
-                    Box(modifier = Modifier.fillMaxSize()) {
+                    // Updated profile screen with a Close button
+                    Column(modifier = Modifier.fillMaxSize()) {
                         Text(text = "Profile Screen")
+                        Text(
+                            text = "Close",
+                            modifier = Modifier
+                                .clickable { navController.navigate("map_screen") }
+                                .semantics { contentDescription = "Close" }
+                        )
                     }
                 }
                 composable("leaderboard_screen") {

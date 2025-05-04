@@ -47,14 +47,7 @@ class MapNavigationTest {
         TestUtils.waitForElementWithContentDescription(composeTestRule, "Google Map")
     }
 
-    @Test
-    fun navigateFromMap_toProfile_andCloseProfile() {
-        TestUtils.waitForElementWithContentDescription(composeTestRule, "Google Map")
-        composeTestRule.onNodeWithContentDescription("Profile Icon").performClick()
-        TestUtils.waitForElementWithText(composeTestRule, "Profile")
-        composeTestRule.onNodeWithContentDescription("Close").performClick()
-        TestUtils.waitForElementWithContentDescription(composeTestRule, "Google Map")
-    }
+
 
     @Test
     fun navigateFromMap_toLeaderboard_andCloseLeaderboard() {

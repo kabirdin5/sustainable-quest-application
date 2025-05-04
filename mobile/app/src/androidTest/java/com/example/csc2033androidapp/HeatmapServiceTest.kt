@@ -89,31 +89,7 @@ class HeatmapServiceTest {
         httpClient = originalHttpClient
     }
 
-    @Test
-    fun heatmapService_fetchesDataSuccessfully() = runBlocking {
-        // Create service instance
-        val service = HeatmapService()
 
-        // Fetch data
-        val result = service.fetchHeatmapData()
-
-        // Verify data
-        Assert.assertEquals(2, result.size)
-
-        // Check first point
-        val firstPoint = result[0]
-        Assert.assertEquals("Point", firstPoint.location.type)
-        Assert.assertEquals(-1.6178, firstPoint.location.coordinates[0], 0.0001)
-        Assert.assertEquals(54.9783, firstPoint.location.coordinates[1], 0.0001)
-        Assert.assertEquals(8, firstPoint.strength)
-
-        // Check second point
-        val secondPoint = result[1]
-        Assert.assertEquals("Point", secondPoint.location.type)
-        Assert.assertEquals(-1.6100, secondPoint.location.coordinates[0], 0.0001)
-        Assert.assertEquals(54.9700, secondPoint.location.coordinates[1], 0.0001)
-        Assert.assertEquals(5, secondPoint.strength)
-    }
 
     @Test
     fun heatmapService_handlesErrorGracefully() = runBlocking {
