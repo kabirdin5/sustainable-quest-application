@@ -129,4 +129,69 @@ The script sends a POST request to all routes with form-data and a local .mp4 fi
 Note: Ensure that the file path in the .bat script points to an existing .mp4 file on your machine.
 
 For more details on request/response formats, see the backend source code in `backend/src/app.py`.
+
+# Map UI Tests
+
+This directory contains Espresso and Compose UI tests for the Map section of the Trash Rush application.
+
+## Test Structure
+
+The tests are organized into the following classes:
+
+- **MapSectionTest** - Tests the basic UI elements and interactions on the Map screen
+- **HeatmapTest** - Tests the heatmap visualization functionality
+- **MapNavigationTest** - Tests the navigation between Map screen and other screens
+- **HeatmapUtilsTest** - Tests the utility functions for generating and displaying heatmap data
+- **HeatmapServiceTest** - Tests the API service for fetching heatmap data
+- **TestUtils** - Contains utility functions for testing
+- **MapTestSuite** - A test suite that runs all map-related tests
+
+## Running the Tests
+
+### Prerequisites
+
+- Android Studio Electric Eel (2022.1.1) or newer
+- An Android device or emulator running API level 21 or higher
+- Google Play Services installed on the test device/emulator
+
+### Running All Tests
+
+1. Open the project in Android Studio
+2. Right-click on `MapTestSuite` class and select "Run 'MapTestSuite'"
+3. Select a connected device or emulator to run the tests on
+
+### Running Individual Tests
+
+1. Open the project in Android Studio
+2. Navigate to the specific test class you want to run
+3. Right-click on the test class or individual test method and select "Run"
+
+### Running from Command Line
+
+```bash
+# Run all tests
+./gradlew connectedAndroidTest
+
+# Run a specific test class
+./gradlew connectedAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.example.csc2033androidapp.MapSectionTest
+```
+
+## Test Dependencies
+
+The tests use the following key dependencies:
+
+- **AndroidX Test** - Core testing framework
+- **Espresso** - UI testing framework
+- **JUnit** - Testing annotations and assertions
+- **Compose Testing** - UI testing for Jetpack Compose
+- **MockK** - Mocking library for Kotlin
+- **Ktor Mock Engine** - For mocking HTTP requests
+
+## Notes on Test Stability
+
+1. **Permissions** - The tests automatically handle permission requests by using `GrantPermissionRule`
+2. **Idling Resources** - Network calls use idling resources to make tests wait for asynchronous operations
+3. **Login Flow** - The tests handle authentication by simulating the login process if needed
+4. **Test Fixtures** - Mock data is used for testing heatmap functionality
+5. **Hardware Dependencies** - The camera tests don't attempt to record actual videos but focus on navigation testing 
   
