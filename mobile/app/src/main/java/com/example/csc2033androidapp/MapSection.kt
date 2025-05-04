@@ -31,6 +31,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -353,9 +355,11 @@ fun MapScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
 
-        // GoogleMap as background layer
+        // GoogleMap as background layer with content description for testing
         GoogleMap(
-            modifier = modifier.fillMaxSize(),
+            modifier = modifier
+                .fillMaxSize()
+                .semantics { contentDescription = "Google Map" },
             cameraPositionState = cameraPositionState,
             uiSettings = MapUiSettings(
                 scrollGesturesEnabled = false,
