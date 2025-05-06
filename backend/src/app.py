@@ -11,7 +11,6 @@ from db import (
     insert_user,
     insert_trash_type,
     get_top_users,
-    get_approved_submissions,
     get_user_by_id,
     get_heatmap,
     insert_submission,
