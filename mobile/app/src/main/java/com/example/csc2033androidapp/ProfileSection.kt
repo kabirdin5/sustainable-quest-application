@@ -159,7 +159,11 @@ fun ProfileScreen(navController: NavController) {
 
             Button(
                 onClick = {
+                    UserManager.userId = null
 
+                    navController.navigate(Routes.startingScreen) {
+                        popUpTo(0)
+                    }
                 },
                 contentPadding = PaddingValues(0.dp),
                 modifier = Modifier
