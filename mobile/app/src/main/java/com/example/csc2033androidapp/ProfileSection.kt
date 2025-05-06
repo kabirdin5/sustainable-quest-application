@@ -48,7 +48,8 @@ import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import io.ktor.client.call.*
 
-// Data class representing the user's profile structure fetched from the backend API
+// Data class representing the user's profile structure returned from the backend API
+// Marked with @Serializable so it can be easily parsed using Kotlinx Serialization
 @Serializable
 data class UserProfile(
     val username: String,
@@ -61,40 +62,40 @@ data class UserProfile(
 @SuppressLint("Range")
 @Composable
 fun ProfileScreen(navController: NavController) {
-    // Variables contain user profile data. Initially stored as "Loading..." before actual data is fetched
+    // UI states variables to hold the profile data after it is fetched from the backend.
     var profileName by remember { mutableStateOf("Loading...") }
-    var dailyStreak by remember { mutableStateOf("Loading...") }
-    var totalPoints by remember { mutableStateOf("Loading...") }
-    var tasksCompleted by remember { mutableStateOf("Loading...") }
-    var startDate by remember { mutableStateOf("Loading...") }
+    var dailyStreak by remember { mutableStateOf("") }
+    var totalPoints by remember { mutableStateOf("") }
+    var tasksCompleted by remember { mutableStateOf("") }
+    var startDate by remember { mutableStateOf("") }
 
-    // Calculate level and progress using points, with fixed level cap
+    // Used to calculate user level and level-up progress visually.
     val totalPointsInt = totalPoints.toIntOrNull() ?: 0
-    val levelCap = 20
-    val currentLevel = (totalPointsInt / levelCap) + 1
-    val levelProgress = (totalPointsInt % levelCap).toFloat() / levelCap.toFloat()
+    val levelCap = 20 // Points needed to level up (fixed cap for simplicity)
+    val currentLevel = (totalPointsInt / levelCap) + 1 // Derive current level
+    val levelProgress = (totalPointsInt % levelCap).toFloat() / levelCap.toFloat() // modulus progress in current level
 
-    // Coroutine scope for launching background operations
+    // Create a coroutine scope tied to the Compatible's lifecycle
     val coroutineScope = rememberCoroutineScope()
 
-    // Fetch user profile
+    // Fetch user profile information from the server once this Composable is composed
     LaunchedEffect(Unit) {
         coroutineScope.launch {
-            val userId = UserManager.userId
+            val userId = UserManager.userId // Retrieve the current user ID from a global session manager
             if (userId != null) {
                 try {
-                    // HTTP GET request to retrieve user profile data
+                    // Perform a GET request to retrieve the user's profile
                     val response: HttpResponse = httpClient.get("http://ec2-98-82-3-82.compute-1.amazonaws.com/user/$userId")
                     val userProfile = response.body<UserProfile>()
 
-                    // Update state variables with retrieved user data
+                    // Update the UI state with fetched values
                     profileName = userProfile.username
                     dailyStreak = userProfile.dailyStreak.toString()
                     totalPoints = userProfile.points.toString()
                     tasksCompleted = userProfile.totalCompletedTasks.toString()
                     startDate = userProfile.registrationDate
                 } catch (e: Exception) {
-                    // If API fails, log error messages and set error values
+                    // Shows error messages in UI and log the exception
                     Log.e("ProfileScreen", "Failed to load profile", e)
                     profileName = "Error loading profile"
                     dailyStreak = "Error"
@@ -106,16 +107,17 @@ fun ProfileScreen(navController: NavController) {
         }
     }
 
-    // UI Layout - Main Profile Screen
+
+    // ----------- UI SECTION ------------
     Column(
         Modifier
             .fillMaxSize()
-            .background(Color(0xFF87CEEB)) // Sky blue background
+            .background(Color(0xFF87CEEB)) // Set background to sky blue
             .padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top,
     ) {
-        // Display username
+        // Display the user's name at the top
         Text(
             profileName,
             modifier = Modifier.padding(top = 20.dp),
@@ -127,23 +129,23 @@ fun ProfileScreen(navController: NavController) {
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Display profile picture
+        // User profile picture
         Image(
             painter = painterResource(id = R.drawable.profile_icon),
             contentDescription = "Profile Picture",
             modifier = Modifier
                 .size(250.dp)
-                .clip(RoundedCornerShape(50.dp))
+                .clip(RoundedCornerShape(50.dp)) // Rounded edges for a circular effect
         )
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Edit Map and Logout button row
+        // Row containing "Edit Map" and "Logout" buttons
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Center,
         ) {
-            // Navigate to Edit Map screen
+            // Navigates to a screen where user can change map styles
             Button(
                 onClick = {
                     navController.navigate(Routes.editMapScreen)
@@ -153,7 +155,7 @@ fun ProfileScreen(navController: NavController) {
                     .width(100.dp)
                     .height(40.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0x7E1D3849),
+                    containerColor = Color(0x7E1D3849), // Transparent dark blue
                     contentColor = Color.White
                 )
             ) {
@@ -165,12 +167,12 @@ fun ProfileScreen(navController: NavController) {
 
             Spacer(modifier = Modifier.width(20.dp))
 
-            // Logout button that clears user session and navigates to starting screen
+            // Logs out the user by clearing the stored ID and navigating back to the starting screen
             Button(
                 onClick = {
-                    UserManager.userId = null
+                    UserManager.userId = null // Clears session
                     navController.navigate(Routes.startingScreen) {
-                        popUpTo(0) // Navigation stack clears
+                        popUpTo(0) // Clears the navigation stack
                     }
                 },
                 contentPadding = PaddingValues(0.dp),
@@ -191,14 +193,15 @@ fun ProfileScreen(navController: NavController) {
 
         Spacer(modifier = Modifier.height(20.dp))
 
-        // Column for user stats and level progress
+
+        // ------------------ STATS SECTION ---------------------
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .offset(x = 20.dp),
             horizontalAlignment = Alignment.Start
         ) {
-            // Display calculated level
+            // Show the current level based on points
             Text(
                 text = "Level $currentLevel",
                 modifier = Modifier
@@ -209,7 +212,7 @@ fun ProfileScreen(navController: NavController) {
                 fontWeight = FontWeight.Bold
             )
 
-            // Visual bar to show level progress
+            // Level progress bar showing user’s progress toward the next level
             LinearProgressIndicator(
                 progress = { levelProgress },
                 modifier = Modifier
@@ -218,13 +221,13 @@ fun ProfileScreen(navController: NavController) {
                     .offset(x = (0).dp)
                     .clip(RoundedCornerShape(8.dp))
                     .background(Color.LightGray),
-                color = Color(0xFFDAA520), // Gold colour for bar
+                color = Color(0xFFDAA520), // Golden progress bar
                 trackColor = Color.Transparent
             )
 
             Spacer(modifier = Modifier.height(5.dp))
 
-            // Line divider
+            // Visual divider between level and stats
             HorizontalDivider(
                 modifier = Modifier
                     .padding(vertical = 16.dp)
@@ -236,7 +239,7 @@ fun ProfileScreen(navController: NavController) {
 
             Spacer(modifier = Modifier.height(5.dp))
 
-            // Daily Streak Display with icon
+            // Daily streak indicator
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     painter = painterResource(id = R.drawable.fire_icon),
@@ -250,7 +253,7 @@ fun ProfileScreen(navController: NavController) {
 
             Spacer(modifier = Modifier.height(6.dp))
 
-            // Total Points Display with icon
+            // Show total points gained by user
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     painter = painterResource(id = R.drawable.points_icon),
@@ -264,7 +267,7 @@ fun ProfileScreen(navController: NavController) {
 
             Spacer(modifier = Modifier.height(6.dp))
 
-            // Tasks Completed Display with icon
+            // Number of tasks completed by the user
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     painter = painterResource(id = R.drawable.clipboard_icon),
@@ -278,7 +281,7 @@ fun ProfileScreen(navController: NavController) {
 
             Spacer(modifier = Modifier.height(7.dp))
 
-            // Registration Date Display with icon
+            // Registration date to when the user created their account
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     painter = painterResource(id = R.drawable.calendar_icon),
