@@ -166,11 +166,13 @@ def test_validate_video_success(client):
     mock_cursor.sort.return_value.limit.return_value = []
 
     with patch("app.validate_video_task", return_value="Task Completed"), \
-         patch("app.detect_dominant_trash_type", return_value="Plastic bottle"), \
-         patch("app.trashtypes.find", return_value=mock_cursor), \
-         patch("app.trashtypes.insert_one"), \
-         patch("app.insert_submission"), \
-         patch("app.update_user_points_on_submission"):
+        patch("app.detect_dominant_trash_type", return_value="Plastic bottle"), \
+        patch("app.trashtypes.find", return_value=[
+            {"trashType": "Plastic bottle", "pointReward": 5}
+        ]), \
+        patch("app.trashtypes.insert_one"), \
+        patch("app.insert_submission"), \
+        patch("app.update_user_points_on_submission"):
         
         response = client.post("/validate", content_type="multipart/form-data", data=data)
 
