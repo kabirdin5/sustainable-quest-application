@@ -1,3 +1,4 @@
+// Kotlin
 package com.example.csc2033androidapp
 
 import android.Manifest
@@ -31,6 +32,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,7 +44,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -67,6 +73,7 @@ import androidx.navigation.NavHostController
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
+import java.io.FileOutputStream
 
 fun getVideoLength(context: android.content.Context, videoFile: File): Long {
     val retriever = MediaMetadataRetriever()
@@ -193,6 +200,26 @@ fun CameraScreen(navController: NavHostController) {
             ) {
                 Text("Back to Map")
             }
+
+            // Test Video Button
+            IconButton(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(16.dp)
+                    .zIndex(3f),
+                onClick = {
+                    // Copy test video from res/raw to cache and set as recordedVideoFile
+                    val inputStream = context.resources.openRawResource(R.raw.test_video)
+                    val tempFile = File(context.cacheDir, "test_video.mp4")
+                    inputStream.use { input ->
+                        FileOutputStream(tempFile).use { output ->
+                            input.copyTo(output)
+                        }
+                    }
+                    recordedVideoFile = tempFile
+                }
+            ) {
+                Icon(Icons.Filled.Build, contentDescription = "Test Video")            }
 
             // Recording Button
             if (recordedVideoFile == null) {
@@ -413,10 +440,10 @@ fun CustomPopupProfileStyle(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(text = title, style = androidx.compose.material3.MaterialTheme.typography.headlineSmall)
-                androidx.compose.foundation.layout.Spacer(modifier = Modifier.size(16.dp))
+                Spacer(modifier = Modifier.size(16.dp))
                 Text(text = message, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
-                androidx.compose.foundation.layout.Spacer(modifier = Modifier.size(24.dp))
-                Button(onClick = onDismiss,) {
+                Spacer(modifier = Modifier.size(24.dp))
+                Button(onClick = onDismiss) {
                     Text("OK")
                 }
             }
