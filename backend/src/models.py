@@ -37,8 +37,8 @@ class SubmissionModel(BaseModel):
 
 class LogModel(BaseModel):
     eventType: Literal[
-        "submission_outcome",
-        "submission_failed",
+        "video_submission_outcome",
+        "video_submission_failed",
         "registration_success",
         "registration_failed"
     ]
