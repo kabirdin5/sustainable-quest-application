@@ -11,7 +11,7 @@ import kotlinx.serialization.json.Json
 
 
 // Create a Ktor HttpClient
-val httpClient = HttpClient(OkHttp) {
+var httpClient = HttpClient(OkHttp) {
     install(ContentNegotiation) {
         json(Json { ignoreUnknownKeys = true })
     }

@@ -98,6 +98,9 @@ dependencies {
     testImplementation ("com.squareup.okhttp3:mockwebserver:4.9.3")
     testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
 
+    androidTestImplementation("io.ktor:ktor-client-mock:2.3.7")
+    androidTestImplementation("androidx.test:rules:1.5.0")
+
 }
 
 secrets {
