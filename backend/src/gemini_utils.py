@@ -175,3 +175,66 @@ def validate_video_task(video_path, assigned_task = None):
     except json.JSONDecodeError:
         print("Warning: Failed to parse Gemini reply as JSON. Cleaned reply:", reply)
         return "Task Not Completed"
+
+
+
+def detect_dominant_trash_type(video_path: str) -> str:
+    """
+    Prompts Gemini to identify the most dominant trash type in a video.
+
+    Returns:
+        str: One of the expected trash types as predicted by Gemini.
+    """
+    os.makedirs("temp_frames", exist_ok=True)
+    frames = extract_key_frames(video_path, frame_interval=10)
+    images_base64 = [image_to_base64(frame) for frame in frames]
+
+    prompt = (
+        "From these images, pick only ONE most dominant trash type from this list: "
+        "['Drinks can', 'Plastic bottle', 'Glass bottle', 'Paper', 'Plastic bag', 'Food wrapper'].\n"
+        "Respond with only that one category name. Do not list multiple items. Do not explain."
+    )
+
+    model = genai_vision_sdk.GenerativeModel("gemini-1.5-flash")
+
+    response = model.generate_content(
+        contents=[
+            {"role": "user", "parts": [{"text": prompt}] +
+                                      [{"inline_data": {"mime_type": "image/jpeg", "data": img}} for img in
+                                       images_base64]}
+        ]
+    )
+
+    for frame in frames:
+        os.remove(frame)
+
+    try:
+        reply = response.text.strip()
+        if reply.startswith("```json") or reply.startswith("```"):
+            reply = reply.split("```")[1].strip()
+        return reply
+    except Exception:
+        return "Unknown"
+
+
+def assign_points_for_trash_type(trash_type: str) -> int:
+    """
+    Asks Gemini to assign a point value for a new trash type and extracts a valid score (1-10).
+
+    Args:
+        trash_type (str): The name of the detected trash item.
+
+    Returns:
+        int: Point value between 1 and 10.
+    """
+    prompt = [
+        f"Assign a point score (1-10) for disposing of: {trash_type}. ONLY respond with the number. Do not explain. Do not list alternatives."
+    ]
+    score_text = AIOutput(prompt).strip()
+    score_line = score_text.splitlines()[0]  # first line only
+    digits = ''.join(filter(str.isdigit, score_line))
+    try:
+        score = int(digits)
+        return max(1, min(score, 10))  # Clamp between 1 and 10
+    except ValueError:
+        return 1  # fallback in case of unexpected response

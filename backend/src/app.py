@@ -97,11 +97,8 @@ def validate_video_only():
         # Run validation
         result = validate_video_task(video_path)
 
-        trash_type_detected = AIOutput([
-            "From this video, pick only ONE most dominant trash type from this list: ['Drinks can', 'Plastic bottle', 'Glass bottle', 'Paper', 'Plastic bag', 'Food wrapper'].",
-            "Respond with only that one category name. Do not list multiple items. Do not explain."
-        ])
-        trash_type_detected = trash_type_detected.strip()
+        trash_type_detected = detect_dominant_trash_type(video_path)
+
 
         existing_trash_docs = list(trashtypes.find({}, {"trashType": 1, "pointReward": 1}))
         existing_trash_types = [doc["trashType"] for doc in existing_trash_docs]
@@ -110,14 +107,7 @@ def validate_video_only():
         if matched_trash_type:
             score = next(doc["pointReward"] for doc in existing_trash_docs if doc["trashType"] == matched_trash_type)
         else:
-            score_text = AIOutput([
-                f"Assign a point score (1-10) for disposing of: {trash_type_detected}. ONLY respond with the number. Do not explain. Do not list alternatives."
-            ]).strip()
-
-            # Clean & extract number
-            score_line = score_text.splitlines()[0]  # first line only
-            score = int(''.join(filter(str.isdigit, score_line)))  # extract digits only
-            score = max(1, min(score, 10))  # ensure score is between 1 and 10
+            score = assign_points_for_trash_type(trash_type_detected)
 
             existing = trashtypes.find_one({"trashType": trash_type_detected})
             if not existing:
@@ -319,6 +309,10 @@ def create_trash_type(body: TrashTypeModel):
             - 500 Internal Server Error: {"error": "Unexpected error"}
     """
     try:
+        existing = trashtypes.find_one({"trashType": body.trashType})
+        if existing:
+            return jsonify({"error": "Trash type already exists"}), 409
+
         insert_trash_type(body.model_dump())
         return jsonify({"message": "Trash type added successfully"}), 201
     except Exception as e:
