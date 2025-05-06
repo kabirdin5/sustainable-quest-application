@@ -46,28 +46,24 @@ data class LeaderboardEntry(
 
 @Composable
 fun LeaderboardScreen(navController: NavHostController) {
-    // Modified sample data to include profile picture resource ID (ensure a valid resource is used)
     val leaderboardData = (1..20).map { i ->
         LeaderboardEntry(
             name = "Player$i",
             score = (21 - i) * 100,
-            profilePictureResId = R.drawable.profile_icon // Example: Use a default picture or replace with actual resources
+            profilePictureResId = R.drawable.profile_icon
         )
-    } // to be modified for back end functionality
+    }
 
-    Box( // Use Box as the main container in LeaderboardScreen
+    Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF9CCFFF)) // Apply background to the Box
+            .background(Color(0xFF9CCFFF))
     ) {
-        // Leaderboard content (Surface) as one child of the Box
         Surface(
             modifier = Modifier
-                // Adjusted padding to reduce the visible blue border
-                .padding(horizontal = 8.dp, vertical = 24.dp) // Less horizontal, slightly more vertical padding
-                .align(Alignment.Center) // Keep aligning the leaderboard to the center
-                .fillMaxWidth(0.9f), // Make the leaderboard card take up 90% of the width
-            // You could also use fillMaxHeight() or weight to control height
+                .padding(horizontal = 8.dp, vertical = 24.dp)
+                .align(Alignment.Center)
+                .fillMaxWidth(0.9f),
             shape = RoundedCornerShape(16.dp),
             color = Color(0xFFD5E1FF),
             tonalElevation = 2.dp,
@@ -88,17 +84,16 @@ fun LeaderboardScreen(navController: NavHostController) {
             }
         }
 
-        // IconButton as another child of the Box, aligned to top-end
         IconButton(
             onClick = {
                 navController.navigate(Routes.mapScreen)
             },
             modifier = Modifier
-                .align(Alignment.TopEnd) // Align to the top-right of the parent Box (LeaderboardScreen)
-                .padding(top = 8.dp, end = 8.dp) // Adjusted padding slightly for better look with background
-                .size(48.dp) // Increased size slightly to accommodate background
-                .background(Color(0xFFDEE7E4), shape = CircleShape) // Add white background with CircleShape
-                .padding(4.dp) // Add some padding inside the button
+                .align(Alignment.TopEnd)
+                .padding(top = 8.dp, end = 8.dp)
+                .size(48.dp)
+                .background(Color(0xFFDEE7E4), shape = CircleShape)
+                .padding(4.dp)
         ) {
             Image(
                 painter = painterResource(id = R.drawable.cross_circle),
@@ -128,25 +123,23 @@ fun LeaderboardItem(entry: LeaderboardEntry) {
                 painter = painterResource(id = entry.profilePictureResId),
                 contentDescription = "Profile Picture for ${entry.name}",
                 modifier = Modifier
-                    .size(40.dp) // Set size of the profile picture
-                    .clip(CircleShape), // Clip to a circle
-                contentScale = ContentScale.Crop // Scale the image
+                    .size(40.dp)
+                    .clip(CircleShape),
+                contentScale = ContentScale.Crop
             )
-            Spacer(Modifier.width(10.dp)) // Space between picture and name
+            Spacer(Modifier.width(10.dp))
 
             Text(
                 entry.name,
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
-                modifier = Modifier.weight(1f) // Give the name text weight
+                modifier = Modifier.weight(1f)
             )
 
-            Spacer(Modifier.width(16.dp)) // Space between name and score
+            Spacer(Modifier.width(16.dp))
 
             Text(
                 entry.score.toString(),
-                //style = MaterialTheme.typography.titleMedium, // Commented out as in original
-                //fontWeight = FontWeight.SemiBold, // Commented out as in original
                 color = Color(0xFF000000),
             )
         }
