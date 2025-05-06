@@ -17,6 +17,19 @@ def get_db():
     return db
 
 # Users collection operations
+
+# User insertion
+def insert_user(user_data):
+    return users.insert_one(user_data)
+
+# Retrieve specific user information
+def get_user_by_id(user_id):
+    return users.find_one({"_id": ObjectId(user_id)})
+
+# Retrieve top users based on points
+def get_top_users(limit=20):
+    return list(users.find({}, {"_id": 0, "username": 1, "points": 1}).sort("points", -1).limit(limit))
+
 def find_user_by_email(email):
     return users.find_one({"email": email})
 
@@ -31,17 +44,33 @@ def find_user_by_username_or_email(username_email):
         ]
     })
 
-def insert_user(user_data):
-    return users.insert_one(user_data)
+# Update User's score on submission
+def update_user_points_on_submission(user_id, points_awarded):
+    return users.update_one(
+        {"_id": user_id},
+        {
+            "$inc": {
+                "points": points_awarded,
+                "totalCompletedTasks": 1
+            }
+        }
+    )
 
-def get_top_users(limit=20):
-    return list(users.find({}, {"_id": 0, "username": 1, "points": 1}).sort("points", -1).limit(limit))
 
 # Trash Types collection operations
+
+# Trash type insertion
 def insert_trash_type(trash_type_data):
     return trashtypes.insert_one(trash_type_data)
 
+
 # Submissions collection operations
+
+# Submission insertion
+def insert_submission(submission_data):
+    return submissions.insert_one(submission_data)
+
+# Retrieve submissions marked as approved
 def get_approved_submissions():
     return submissions.find(
         {"submissionStatus": "approved"},
@@ -53,7 +82,7 @@ def get_approved_submissions():
         }
     )
 
-# Heatmap retrieval
+# Retrieves information required for heatmap display
 def get_heatmap():
     approved_submissions = get_approved_submissions()
     heatmap_data = []
@@ -72,22 +101,3 @@ def get_heatmap():
                 "validationTime": validation_time
             })
     return heatmap_data
-
-# Submission insertion
-def insert_submission(submission_data):
-    return submissions.insert_one(submission_data)
-
-# Update User's score on submission
-def update_user_points_on_submission(user_id, points_awarded):
-    return users.update_one(
-        {"_id": user_id},
-        {
-            "$inc": {
-                "points": points_awarded,
-                "totalCompletedTasks": 1
-            }
-        }
-    )
-
-def get_user_by_id(user_id):
-    return users.find_one({"_id": ObjectId(user_id)})
