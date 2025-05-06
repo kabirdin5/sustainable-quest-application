@@ -1,6 +1,7 @@
 package com.example.csc2033androidapp
 
 import android.annotation.SuppressLint
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -16,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -25,9 +25,11 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,26 +42,66 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
+import io.ktor.client.request.get
+import io.ktor.client.statement.HttpResponse
+import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
+import io.ktor.client.call.*
+
+@Serializable
+data class UserProfile(
+    val username: String,
+    val dailyStreak: Int,
+    val points: Int,
+    val totalCompletedTasks: Int,
+    val registrationDate: String
+)
 
 @SuppressLint("Range")
 @Composable
 fun ProfileScreen(navController: NavController) {
-    var profileName by remember { mutableStateOf("") }
-    var dailyStreak by remember { mutableStateOf("") }
-    var totalPoints by remember { mutableStateOf("") }
-    var tasksCompleted by remember { mutableStateOf("") }
-    var startDate by remember { mutableStateOf("") }
+    var profileName by remember { mutableStateOf("Loading...") }
+    var dailyStreak by remember { mutableStateOf("Loading...") }
+    var totalPoints by remember { mutableStateOf("Loading...") }
+    var tasksCompleted by remember { mutableStateOf("Loading...") }
+    var startDate by remember { mutableStateOf("Loading...") }
 
-    profileName = "F3ARxThunderZ"
-    dailyStreak = 10.toString()
-    totalPoints = 76.toString()
-    tasksCompleted = 25.toString()
-    startDate = "17-04-2025"
 
     val totalPointsInt = totalPoints.toIntOrNull() ?: 0
     val levelCap = 20
     val currentLevel = (totalPointsInt / levelCap) + 1
     val levelProgress = (totalPointsInt % levelCap).toFloat() / levelCap.toFloat()
+
+    val coroutineScope = rememberCoroutineScope()
+
+    LaunchedEffect(Unit) {
+        coroutineScope.launch {
+            val userId = UserManager.userId
+            if (userId != null) {
+                try {
+                    val response: HttpResponse = httpClient.get("http://ec2-98-82-3-82.compute-1.amazonaws.com/user/$userId")
+
+                    val userProfile = response.body<UserProfile>()
+
+                    profileName = userProfile.username
+                    dailyStreak = userProfile.dailyStreak.toString()
+                    totalPoints = userProfile.points.toString()
+                    tasksCompleted = userProfile.totalCompletedTasks.toString()
+                    startDate = userProfile.registrationDate
+
+                } catch (e: Exception) {
+                    Log.e("ProfileScreen", "Failed to load profile", e)
+                    profileName = "Error loading profile"
+                    dailyStreak = "Error"
+                    totalPoints = "Error"
+                    tasksCompleted = "Error"
+                    startDate = "Error"
+                }
+            }
+        }
+    }
+
+
 
     Column(
         Modifier
@@ -117,7 +159,11 @@ fun ProfileScreen(navController: NavController) {
 
             Button(
                 onClick = {
+                    UserManager.userId = null
 
+                    navController.navigate(Routes.startingScreen) {
+                        popUpTo(0)
+                    }
                 },
                 contentPadding = PaddingValues(0.dp),
                 modifier = Modifier
