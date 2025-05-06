@@ -2,6 +2,7 @@ from pymongo import MongoClient
 from bson import ObjectId
 from datetime import datetime, timezone, timedelta
 import os
+from models import LogModel
 
 # MongoDB connection
 MONGO_URI = os.getenv("MONGO_URI", "mongodb://trash_rush_db:27017/")
@@ -12,6 +13,7 @@ db = client.trash_rush_database
 users = db.users
 trashtypes = db.trashtypes
 submissions = db.submissions
+logs = db.logs
 
 def get_db():
     return db
@@ -101,3 +103,24 @@ def get_heatmap():
                 "validationTime": validation_time
             })
     return heatmap_data
+
+
+# Logs collection operations
+
+# Log insertion
+def insert_log(event_type, message, metadata=None):
+    log_data = {
+        "eventType": event_type,
+        "message": message,
+        "metadata": metadata or {},
+        "timestamp": datetime.now(timezone.utc)
+    }
+    log_model = LogModel(**log_data)
+    return logs.insert_one(log_model.model_dump())
+
+# Retrieve logs
+def get_logs(event_type=None, limit=40):
+    query = {}
+    if event_type:
+        query["eventType"] = event_type
+    return list(logs.find(query).sort("timestamp", -1).limit(limit))
