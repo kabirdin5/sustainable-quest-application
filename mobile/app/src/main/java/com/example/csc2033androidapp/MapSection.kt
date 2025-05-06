@@ -172,19 +172,20 @@ fun MapScreenWrapper(navController: NavHostController) {
                     modifier = Modifier
                         .fillMaxSize()
                         .background(Color.Black.copy(alpha = 0.3f))
-                        .clickable { showLeaderboardCard = false }
+                        .clickable { showLeaderboardCard = false },
                 )
                 Card(
                     modifier = Modifier
-                        .padding(24.dp)
-                        .fillMaxWidth()
-                        .heightIn(min = 300.dp),
-                    shape = RoundedCornerShape(16.dp),
+                        .align(Alignment.Center)
+                        .fillMaxWidth(0.8f)
+                        .fillMaxHeight(0.8f),
+                    shape = RoundedCornerShape(8.dp),
+                    CardDefaults.cardColors(containerColor = Color(0xFF9CCFFF)),
                     elevation = CardDefaults.cardElevation(12.dp)
                 ) {
                     Box(
                         Modifier
-                            .padding(16.dp)
+                            .padding(8.dp)
                             .clickable(enabled = false) {}
                     ) {
                         LeaderboardScreen(navController)

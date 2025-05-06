@@ -3,18 +3,21 @@ package com.example.csc2033androidapp
 import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border // Import the border modifier
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Box // Import Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row // Keep Row for centering the Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset // Import offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.width // Import width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -43,51 +46,112 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
+// Define your color palette
+val White = Color(0xFFFFFFFF)
+val LightGrayishCyan = Color(0xFFdee7e4)
+val MainBlue = Color(0xFF9ccfff) // Your main color
+val LightBlue = Color(0xFFd5e1ff)
+val Black = Color(0xFF000000)
+
 @Composable
 fun StartingScreen(navController: NavHostController) {
-    Column (
+    Column(
         Modifier
             .fillMaxSize()
-            .background(Color(0xFF90EE90)),
+            .background(White), // Use your main color for the background
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Image(
-            painter = painterResource(id = R.drawable.logo),
-            contentDescription = "Logo",
+            painter = painterResource(id = R.drawable.trashrush_logo), // Changed to your new logo
+            contentDescription = "TrashRish Logo", // Updated content description
             modifier = Modifier
-                .size(400.dp)
-                .clip(RoundedCornerShape(50.dp))
+                .size(500.dp) // Increased size of the trashrush_logo
+                .clip(RoundedCornerShape(16.dp)) // Slightly less rounded corners
         )
 
-        Spacer(modifier = Modifier.height(100.dp))
+        Spacer(modifier = Modifier.height(0.dp)) // Adjusted spacing to compensate for larger logo
 
-        Button(
-            onClick = {
-                navController.navigate(Routes.loginScreen)
-            },
-            Modifier.width(150.dp),
-            contentPadding = PaddingValues(horizontal = 32.dp, vertical = 20.dp)
+        // Login Button and Logo in a Box within a Row for centering
+        Row(
+            horizontalArrangement = Arrangement.Center, // Center the Box horizontally within the Row
+            modifier = Modifier.fillMaxWidth()
         ) {
-            Text(
-                text = "Login",
-                style = TextStyle(fontSize = 30.sp)
-            )
-
+            Box { // Use Box to stack Button and Image
+                Button(
+                    onClick = {
+                        navController.navigate(Routes.loginScreen)
+                    },
+                    modifier = Modifier
+                        .width(300.dp)
+                        .height(75.dp)
+                        .border(8.dp, MainBlue, RoundedCornerShape(8.dp))
+                        .offset(x = -40.dp),
+                    contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp), // Adjusted padding inside the button
+                    shape = RoundedCornerShape(32.dp),
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                        containerColor = White, // Change button background to White
+                        contentColor = Black // Text color
+                    )
+                ) {
+                    Text(
+                        text = "Login",
+                        style = TextStyle(fontSize = 24.sp)
+                    )
+                }
+                // Image placed within the Box
+                Image(
+                    painter = painterResource(id = R.drawable.login_logo), // Your login logo
+                    contentDescription = "Login Icon",
+                    modifier = Modifier
+                        .size(160.dp) // Increased size of the logo image
+                        .align(Alignment.CenterEnd) // Align the image to the end (right) of the Box
+                        .offset(x = 30.dp, y = -43.dp) // Offset the image to the right to overlap the button
+                )
+            }
         }
-        Spacer(modifier = Modifier.height(100.dp))
-        Button(
-            onClick = {
-                navController.navigate(Routes.registrationScreen)
-                      },
-            Modifier.width(240.dp),
-            contentPadding = PaddingValues(horizontal = 32.dp, vertical = 20.dp)
-        ) {
-            Text(
-                text = "Registration",
-                style = TextStyle(fontSize = 30.sp)
-            )
 
+
+        Spacer(modifier = Modifier.height(64.dp)) // Adjusted spacing
+
+        // Registration Button and Logo in a Box within a Row for centering
+        Row(
+            horizontalArrangement = Arrangement.Center, // Center the Box horizontally within the Row
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Box { // Use Box to stack Button and Image
+                Button(
+                    onClick = {
+                        navController.navigate(Routes.registrationScreen)
+                    },
+                    modifier = Modifier
+                        .width(300.dp) // New width
+                        .height(75.dp) // New height
+                        .border(8.dp, MainBlue, RoundedCornerShape(8.dp)) // New border
+                        .offset(x = -25.dp), // Adjusted offset
+                    contentPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp), // Adjusted padding inside the button
+                    shape = RoundedCornerShape(32.dp),
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                        containerColor = White, // Change button background to White
+                        contentColor = Black // Text color
+                    )
+                ) {
+                    Text(
+                        text = "Registration",
+                        style = TextStyle(fontSize = 24.sp)
+                    )
+                }
+                // Image placed within the Box
+                Image(
+                    painter = painterResource(id = R.drawable.register_logo), // Your registration logo
+                    contentDescription = "Registration Icon",
+                    modifier = Modifier
+                        .size(200.dp)
+                        .align(Alignment.CenterEnd) // Align the image to the end (right) of the Box
+                        .offset(x = 85.dp, y = -60.dp) // Offset the image to the right to overlap the button
+
+                )
+            }
         }
     }
 }
@@ -103,7 +167,7 @@ fun RegistrationScreen(navController: NavHostController) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xAA90EE90)),
+            .background(Color(0xFFd5e1ff)),
         contentAlignment = Alignment.Center
     ) {
         Card(
@@ -194,7 +258,7 @@ fun RegistrationScreen(navController: NavHostController) {
                     text = "Login",
                     style = TextStyle(
                         fontSize = 15.sp,
-                        color = Color(0xFF00008B),
+                        color = Color(0xFF9ccfff),
                         textDecoration = TextDecoration.Underline
                     ),
                     modifier = Modifier
@@ -216,7 +280,7 @@ fun LoginScreen(navController: NavHostController) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xAA90EE90)),
+            .background(Color(0xFFd5e1ff)),
         contentAlignment = Alignment.Center
     ) {
         Card(
@@ -291,7 +355,7 @@ fun LoginScreen(navController: NavHostController) {
                     text = "Register",
                     style = TextStyle(
                         fontSize = 15.sp,
-                        color = Color(0xFF00008B),
+                        color = Color(0xFF9ccfff),
                         textDecoration = TextDecoration.Underline
                     ),
                     modifier = Modifier
