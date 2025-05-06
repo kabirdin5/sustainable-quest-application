@@ -4,10 +4,14 @@ import io.ktor.client.*
 import io.ktor.client.engine.okhttp.*
 import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 
 // Create a Ktor HttpClient
@@ -30,6 +34,10 @@ data class UserRegistration(
     val profilePic: String? = null,
     val registrationDate: String? = null
 )
+
+object UserManager {
+    var userId: String? = null
+}
 
 suspend fun registerUser(username: String, email: String, password: String): Boolean {
 
@@ -63,7 +71,20 @@ suspend fun loginUser(usernameEmail: String, password: String): Boolean {
                 )
             )
         }
-        response.status == HttpStatusCode.OK
+        if (response.status == HttpStatusCode.OK) {
+            val responseBody = response.bodyAsText()
+            val json = Json.parseToJsonElement(responseBody).jsonObject
+            val userId = json["user_id"]?.jsonPrimitive?.contentOrNull
+
+            if (userId != null) {
+                UserManager.userId = userId
+                true
+            } else {
+                false
+            }
+        } else {
+            false
+        }
     } catch (e: Exception) {
         false
     }
