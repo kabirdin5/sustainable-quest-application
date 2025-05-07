@@ -27,7 +27,7 @@ curl http://localhost:5000/heatmap
 echo.
 
 echo Testing /validate
-curl -X POST http://localhost:5000/validate -F "video=@\"C:\Users\Mouad\PycharmProjects\CSC2033_Team15_24-25\backend\src\picking up litter on the beach.mp4\"" -F "user_id=6813f8bd2c622ef31ea2f801" -F "video_length=12" -F "video_format=mp4" -F "video_timestamp=2025-05-01T10:30:00Z" -F "latitude=54.97" -F "longitude=-1.61"
+curl -X POST http://localhost:5000/validate -F "video=@\"C:\Users\Mouad\PycharmProjects\CSC2033_Team15_24-25\backend\src\picking_up_litter.mp4\"" -F "user_id=6813f8bd2c622ef31ea2f801" -F "video_length=12" -F "video_format=mp4" -F "video_timestamp=2025-05-01T10:30:00Z" -F "latitude=54.97" -F "longitude=-1.61"
 echo.
 
 pause

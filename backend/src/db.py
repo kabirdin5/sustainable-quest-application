@@ -41,6 +41,13 @@ def get_top_users(limit=20):
 def insert_trash_type(trash_type_data):
     return trashtypes.insert_one(trash_type_data)
 
+def find_trash_type_by_name(trash_type_name):
+    return trashtypes.find_one({"trashType": trash_type_name}, {"_id": 0})
+
+def get_trash_types():
+    return list(trashtypes.find({}, {"_id": 0}))
+
+
 # Submissions collection operations
 def get_approved_submissions():
     return submissions.find(

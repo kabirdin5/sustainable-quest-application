@@ -62,7 +62,7 @@ class HeatmapServiceTest {
 
         // Configure mock engine
         mockEngine = MockEngine.Companion { request ->
-            if (request.url.toString() == "http://ec2-98-82-3-82.compute-1.amazonaws.com/heatmap") {
+            if (request.url.toString() == "http://ec2-54-165-7-140.compute-1.amazonaws.com/heatmap") {
                 respond(
                     content = ByteReadChannel(json.encodeToString(mockData)),
                     status = HttpStatusCode.Companion.OK,
