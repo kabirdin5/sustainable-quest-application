@@ -50,6 +50,7 @@ import com.google.android.gms.maps.model.TileOverlay
 import com.google.maps.android.compose.*
 import kotlinx.coroutines.launch
 
+// Holds global state for the current map style resource.
 object MapStyleState {
     var currentStyle by mutableStateOf(R.raw.map_style_original)
 }
@@ -57,17 +58,20 @@ object MapStyleState {
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun MapScreenWrapper(navController: NavHostController) {
+    // Get current context and location client.
     val context = LocalContext.current
     val locationClient = remember {
         LocationServices.getFusedLocationProviderClient(context)
     }
 
+    // State controls for profile and leaderboard overlays.
     var showProfileCard by remember { mutableStateOf(false) }
     var showLeaderboardCard by remember { mutableStateOf(false) }
 
 
     CSC2033AndroidAppTheme {
         Box(modifier = Modifier.fillMaxSize()) {
+            // Show main map content with location permission handling.
             Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
                 LocationPermissionHandler(
                     onPermissionGranted = { },
@@ -80,6 +84,7 @@ fun MapScreenWrapper(navController: NavHostController) {
                 )
             }
 
+            // Profile icon button to trigger profile overlay.
             IconButton(
                 onClick = { showProfileCard = true },
                 modifier = Modifier
@@ -93,6 +98,7 @@ fun MapScreenWrapper(navController: NavHostController) {
                 )
             }
 
+            // Camera button that navigates to the camera screen.
             Surface(
                 onClick = { navController.navigate(Routes.cameraScreen) },
                 modifier = Modifier
@@ -107,6 +113,7 @@ fun MapScreenWrapper(navController: NavHostController) {
                 )
             }
 
+            // Trophy icon button to trigger leaderboard overlay.
             IconButton(
                 onClick = { showLeaderboardCard = true },
                 modifier = Modifier
@@ -121,12 +128,14 @@ fun MapScreenWrapper(navController: NavHostController) {
             }
 
             if (showProfileCard) {
+                // Semi-transparent background overlay; tap to dismiss profile overlay.
                 Box(
                     Modifier
                         .fillMaxSize()
                         .background(Color.Black.copy(alpha = 0.3f))
                         .clickable { showProfileCard = false }
                 )
+                // Close button for the profile overlay.
                 IconButton(
                     onClick = { showProfileCard = false },
                     modifier = Modifier
@@ -144,6 +153,7 @@ fun MapScreenWrapper(navController: NavHostController) {
                         modifier = Modifier.size(50.dp),
                     )
                 }
+                // Card containing the profile screen.
                 Card(
                     Modifier
                         .offset(y = 70.dp)
@@ -168,12 +178,14 @@ fun MapScreenWrapper(navController: NavHostController) {
             }
 
             if (showLeaderboardCard) {
+                // Semi-transparent background overlay for leaderboard.
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(Color.Black.copy(alpha = 0.3f))
                         .clickable { showLeaderboardCard = false },
                 )
+                // Card containing the leaderboard screen.
                 Card(
                     modifier = Modifier
                         .align(Alignment.Center)
@@ -201,9 +213,11 @@ fun LocationPermissionHandler(
     onPermissionGranted: () -> Unit,
     content: @Composable () -> Unit
 ) {
+    // Handler to manage location permission requests.
     val context = LocalContext.current
     var showPermissionDialog by remember { mutableStateOf(false) }
 
+    // Launcher for requesting multiple permissions.
     val requestPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { permissions ->
@@ -215,6 +229,7 @@ fun LocationPermissionHandler(
     }
 
     DisposableEffect(Unit) {
+        // Check if all required location permissions are granted.
         val hasLocationPermissions = REQUIRED_PERMISSIONS.all {
             ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
         }
@@ -227,6 +242,7 @@ fun LocationPermissionHandler(
     }
 
     if (showPermissionDialog) {
+        // Display an alert dialog to request location permission.
         AlertDialog(
             onDismissRequest = { showPermissionDialog = true },
             title = { Text("Location Permission Required") },
@@ -249,6 +265,7 @@ fun LocationPermissionHandler(
         )
     }
 
+    // Render the provided composable content.
     content()
 }
 
@@ -258,6 +275,7 @@ fun MapScreen(
     modifier: Modifier = Modifier,
     locationClient: FusedLocationProviderClient,
 ) {
+    // State variables for user location, camera position, and heatmap data.
     var userLocation by remember { mutableStateOf<LatLng?>(null) }
     val cameraPositionState = rememberCameraPositionState()
     val context = LocalContext.current
@@ -272,6 +290,7 @@ fun MapScreen(
     val mapStyle = MapStyleState.currentStyle
 
     LaunchedEffect(Unit) {
+        // Check if required location permissions are granted.
         hasLocationPermission = REQUIRED_PERMISSIONS.all {
             ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
         }
@@ -279,30 +298,28 @@ fun MapScreen(
         // Fetch heatmap data when component is first loaded
         isLoading = true
         try {
-            // Try to fetch data from the backend first
+            // Try to fetch real data from the backend.
             val backendData = heatmapService.fetchHeatmapData()
 
             if (backendData.isNotEmpty()) {
-                // Use real data if available
+                // Use real backend data if available.
                 heatmapData = backendData
                 Log.d("MapScreen", "Using real backend data: ${backendData.size} points")
             } else {
-                // Use mock data for testing if no real data exists
-                // Wait until we have the user's location before generating mock data
+                // Use mock data for testing if no real data exists.
                 if (userLocation != null) {
                     heatmapData = HeatmapUtils.generateMockHeatmapData(
                         center = userLocation!!,
-                        count = 100,  // Generate 100 random points
-                        radiusInKm = 2.0  // Within a 2km radius
+                        count = 100,  // Generate 100 random points.
+                        radiusInKm = 2.0  // Within a 2km radius.
                     )
                     Log.d("MapScreen", "Using mock data: ${heatmapData.size} points")
                 }
             }
         } catch (e: Exception) {
+            // Fallback to mock data in case of an error.
             Toast.makeText(context, "Using test data for heatmap", Toast.LENGTH_SHORT).show()
             Log.e("MapScreen", "Error loading heatmap data, using mock data", e)
-
-            // Use mock data in case of error too
             if (userLocation != null) {
                 heatmapData = HeatmapUtils.generateMockHeatmapData(
                     center = userLocation!!,
@@ -318,23 +335,26 @@ fun MapScreen(
     LaunchedEffect(hasLocationPermission) {
         if (hasLocationPermission) {
             try {
+                // Create a high accuracy location request.
                 val locationRequest = LocationRequest.Builder(
                     Priority.PRIORITY_HIGH_ACCURACY,
                     1000
                 ).setMinUpdateDistanceMeters(1f).
                 build()
 
+                // Request location updates from the location client.
                 locationClient.requestLocationUpdates(
                     locationRequest,
                     object : LocationCallback() {
                         override fun onLocationResult(result: LocationResult) {
                             result.lastLocation?.let { location ->
+                                // Convert location to LatLng and update camera position.
                                 userLocation = LatLng(location.latitude, location.longitude)
                                 cameraPositionState.position = CameraPosition.fromLatLngZoom(
                                     userLocation!!, 15f
                                 )
 
-                                // Generate mock data if no real data exists yet
+                                // Generate mock data if real data is not available yet.
                                 if (heatmapData.isEmpty()) {
                                     heatmapData = HeatmapUtils.generateMockHeatmapData(
                                         center = userLocation!!,
@@ -356,7 +376,7 @@ fun MapScreen(
 
     Box(modifier = Modifier.fillMaxSize()) {
 
-        // GoogleMap as background layer with content description for testing
+        // GoogleMap as background layer with a content description for testing.
         GoogleMap(
             modifier = modifier
                 .fillMaxSize()
@@ -397,7 +417,7 @@ fun MapScreen(
             }
         }
 
-        // Overlay heatmap controls row on top of the map
+        // Overlay heatmap controls row on top of the map.
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -406,6 +426,7 @@ fun MapScreen(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // Button to generate new test heatmap data.
             Button(
                 onClick = {
                     if (userLocation != null) {
@@ -432,6 +453,7 @@ fun MapScreen(
             Row(
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // Toggle switch to show or hide the heatmap layer.
                 Switch(
                     checked = showHeatmap,
                     onCheckedChange = { showHeatmap = it },
@@ -446,7 +468,7 @@ fun MapScreen(
         }
     }
 
-    // Loading indicator and ...existing code...
+    // Show loading indicator while data is being fetched.
     if (isLoading) {
         Box(
             modifier = Modifier.fillMaxSize(),
@@ -460,13 +482,12 @@ fun MapScreen(
 private val REQUIRED_PERMISSIONS = arrayOf(
     Manifest.permission.ACCESS_FINE_LOCATION,
     Manifest.permission.ACCESS_COARSE_LOCATION
-)
-
-
+) // List of required location permissions.
 
 @RequiresApi(Build.VERSION_CODES.O)
 @Composable
 fun EditMapScreen(navController: NavController) {
+    // Composable for editing the map with style options.
     val context = LocalContext.current
     val locationClient = remember {
         LocationServices.getFusedLocationProviderClient(context)
@@ -474,13 +495,13 @@ fun EditMapScreen(navController: NavController) {
     var showEdit by remember { mutableStateOf(true) }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        // Show the full-screen map
+        // Show the full-screen map.
         MapScreen(
             modifier = Modifier.fillMaxSize(),
             locationClient = locationClient
         )
 
-        // Overlay the edit section above the map when visible
+        // Overlay the edit section above the map when visible.
         if (showEdit) {
             Box(
                 modifier = Modifier
@@ -502,6 +523,7 @@ fun EditMapSection(
     navController: NavController,
     onClose: () -> Unit
 ) {
+    // Section for selecting map styles.
     val scrollState = rememberScrollState()
 
     Column(
@@ -514,6 +536,7 @@ fun EditMapSection(
         verticalArrangement = Arrangement.Top
     ) {
         Spacer(modifier = Modifier.height(40.dp))
+        // Button to return to the map screen.
         Button(
             onClick = {
                 navController.popBackStack()
@@ -534,6 +557,7 @@ fun EditMapSection(
         }
 
         Spacer(modifier = Modifier.height(20.dp))
+        // Map style options row (first group).
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.Top,
@@ -595,7 +619,7 @@ fun EditMapSection(
         }
 
         Spacer(modifier = Modifier.height(20.dp))
-
+        // Map style options row (second group).
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.Top,
@@ -657,7 +681,7 @@ fun EditMapSection(
         }
 
         Spacer(modifier = Modifier.height(20.dp))
-
+        // Map style options row (third group).
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.Top,
@@ -719,7 +743,7 @@ fun EditMapSection(
         }
 
         Spacer(modifier = Modifier.height(20.dp))
-
+        // Map style options row (fourth group).
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.Top,
@@ -781,7 +805,7 @@ fun EditMapSection(
         }
 
         Spacer(modifier = Modifier.height(20.dp))
-
+        // Map style options row (fifth group).
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.Top,
@@ -843,7 +867,7 @@ fun EditMapSection(
         }
 
         Spacer(modifier = Modifier.height(20.dp))
-
+        // Map style options row (sixth group).
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.Top,
