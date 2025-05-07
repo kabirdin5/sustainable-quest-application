@@ -36,7 +36,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -45,7 +44,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -409,7 +407,12 @@ fun CameraScreen(navController: NavHostController) {
                                                 ) { result ->
                                                     recordedVideoFile = null
                                                     popupTitle = if (result.success) "Upload Successful" else "Upload Failed"
-                                                    popupMessage = result.message
+                                                    popupMessage = if (result.success && result.taskCompleted) {
+                                                        "You earned ${result.pointsAwarded} points for disposing of ${result.trashType}!"
+                                                    }
+                                                    else {
+                                                        result.message
+                                                    }
                                                     showPopup = true
                                                 }
                                             }
@@ -435,7 +438,7 @@ fun CameraScreen(navController: NavHostController) {
 
             // Display custom popup as a profile card style if needed.
             if (showPopup) {
-                CustomPopupProfileStyle(
+                CustomPopup(
                     title = popupTitle,
                     message = popupMessage,
                     onDismiss = { showPopup = false }
@@ -448,7 +451,7 @@ fun CameraScreen(navController: NavHostController) {
 // Custom Popup styled as a profile card that displays the title and message.
 // A green check icon is shown if title is "Upload Successful"; otherwise, a red cross is shown.
 @Composable
-fun CustomPopupProfileStyle(
+fun CustomPopup(
     title: String,
     message: String,
     onDismiss: () -> Unit
@@ -515,3 +518,11 @@ fun CustomPopupProfileStyle(
         }
     }
 }
+
+data class ValidationResult(
+    val success: Boolean,
+    val message: String,
+    val taskCompleted: Boolean,
+    val pointsAwarded: Int = 0,
+    val trashType: String = ""
+)
