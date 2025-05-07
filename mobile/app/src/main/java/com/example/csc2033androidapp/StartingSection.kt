@@ -219,7 +219,7 @@ fun StartingScreen(navController: NavHostController) {
                                 val (success, message) = registerUser(registerUsername, registerEmail, registerPassword)
                                 Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                                 if (success) {
-                                    navController.navigate(Routes.loginScreen)
+                                    isLogin = true
                                 }
                             }
                         },
