@@ -245,7 +245,7 @@ def registration(body: UserModel):
 
         insert_user(user_dict)
 
-        return jsonify({"message": "Please Log In."}), 201
+        return jsonify({"message": "User created successfully"}), 201
     except Exception as e:
         return jsonify({"error": "Unexpected error.", "details": str(e)}), 500
 
