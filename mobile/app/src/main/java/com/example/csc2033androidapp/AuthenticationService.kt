@@ -1,6 +1,5 @@
 package com.example.csc2033androidapp
 
-import android.util.Log
 import io.ktor.client.*
 import io.ktor.client.call.body
 import io.ktor.client.engine.okhttp.*
@@ -60,7 +59,6 @@ suspend fun registerUser(username: String, email: String, password: String): Pai
             contentType(ContentType.Application.Json)
             setBody(user)
         }
-        response.status == HttpStatusCode.Created
         val body = response.body<RegistrationResponse>()
         if (response.status == HttpStatusCode.Created) {
             // Always use this message if registration is successful
