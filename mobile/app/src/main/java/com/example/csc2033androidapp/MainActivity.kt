@@ -24,12 +24,6 @@ class MainActivity : ComponentActivity() {
                 composable(Routes.startingScreen) {
                     StartingScreen(navController)
                 }
-                composable(Routes.registrationScreen) {
-                    RegistrationScreen(navController)
-                }
-                composable(Routes.loginScreen) {
-                    LoginScreen(navController)
-                }
                 composable(Routes.mapScreen) {
                     MapScreenWrapper(navController)
                 }
