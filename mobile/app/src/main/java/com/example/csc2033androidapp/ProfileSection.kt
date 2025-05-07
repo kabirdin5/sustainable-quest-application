@@ -79,7 +79,7 @@ fun ProfileScreen(navController: NavController) {
             val userId = UserManager.userId
             if (userId != null) {
                 try {
-                    val response: HttpResponse = httpClient.get("http://ec2-98-82-3-82.compute-1.amazonaws.com/user/$userId")
+                    val response: HttpResponse = httpClient.get("http://ec2-54-165-7-140.compute-1.amazonaws.com/user/$userId")
 
                     val userProfile = response.body<UserProfile>()
 

@@ -60,30 +60,17 @@ suspend fun registerUser(username: String, email: String, password: String): Pai
             contentType(ContentType.Application.Json)
             setBody(user)
         }
-<<<<<<< Updated upstream
-
-=======
-        //response.status == HttpStatusCode.Created
->>>>>>> Stashed changes
+        response.status == HttpStatusCode.Created
         val body = response.body<RegistrationResponse>()
         if (response.status == HttpStatusCode.Created) {
             // Always use this message if registration is successful
             Pair(true, "Registration Successful! Please Log In.")
         } else {
             // Use backend error message if present, fallback otherwise
-<<<<<<< Updated upstream
             Pair(false, body.error?.ifBlank { null } ?: "Registration Failed.")
         }
-
     } catch (e: Exception) {
-        Pair(false, "Registration Failed. Please try again.")
-=======
-            Pair(false, body.error?.ifBlank { null } ?: "Registration Failed Else.")
-        }
-    } catch (e: Exception) {
-        Log.e("RegisterError", "Other error: ${e.message}")
-        Pair(false, "Registration Failed Catch.")
->>>>>>> Stashed changes
+        Pair(false, "Registration Failed.")
     }
 }
 
