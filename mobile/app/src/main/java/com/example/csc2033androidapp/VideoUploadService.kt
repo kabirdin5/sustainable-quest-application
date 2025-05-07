@@ -29,7 +29,7 @@ class VideoUploader(private val context: Context) {
     ) {
         try {
             val result = withContext(Dispatchers.IO) {
-                val url = URL("http://ec2-98-82-3-82.compute-1.amazonaws.com/validate")
+                val url = URL("http://ec2-54-165-7-140.compute-1.amazonaws.com/validate")
                 val connection = url.openConnection() as HttpURLConnection
 
                 val boundary = "Boundary-${System.currentTimeMillis()}"

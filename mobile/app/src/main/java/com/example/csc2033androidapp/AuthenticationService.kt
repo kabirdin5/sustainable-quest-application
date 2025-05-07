@@ -1,6 +1,8 @@
 package com.example.csc2033androidapp
 
+import android.util.Log
 import io.ktor.client.*
+import io.ktor.client.call.body
 import io.ktor.client.engine.okhttp.*
 import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
@@ -35,6 +37,12 @@ data class UserRegistration(
     val registrationDate: String? = null
 )
 
+@Serializable
+data class RegistrationResponse(
+    val message: String? = null,
+    val error: String? = null
+)
+
 object UserManager {
     var userId: String? = null
 }
@@ -48,22 +56,34 @@ suspend fun registerUser(username: String, email: String, password: String): Pai
     )
 
     return try {
-        val response = httpClient.post("http://ec2-98-82-3-82.compute-1.amazonaws.com/register") {
+        val response = httpClient.post("http://ec2-54-165-7-140.compute-1.amazonaws.com/register") {
             contentType(ContentType.Application.Json)
             setBody(user)
         }
+<<<<<<< Updated upstream
 
+=======
+        //response.status == HttpStatusCode.Created
+>>>>>>> Stashed changes
         val body = response.body<RegistrationResponse>()
         if (response.status == HttpStatusCode.Created) {
             // Always use this message if registration is successful
             Pair(true, "Registration Successful! Please Log In.")
         } else {
             // Use backend error message if present, fallback otherwise
+<<<<<<< Updated upstream
             Pair(false, body.error?.ifBlank { null } ?: "Registration Failed.")
         }
 
     } catch (e: Exception) {
         Pair(false, "Registration Failed. Please try again.")
+=======
+            Pair(false, body.error?.ifBlank { null } ?: "Registration Failed Else.")
+        }
+    } catch (e: Exception) {
+        Log.e("RegisterError", "Other error: ${e.message}")
+        Pair(false, "Registration Failed Catch.")
+>>>>>>> Stashed changes
     }
 }
 
@@ -71,7 +91,7 @@ suspend fun registerUser(username: String, email: String, password: String): Pai
 // Function to perform login
 suspend fun loginUser(usernameEmail: String, password: String): Boolean {
     return try {
-        val response = httpClient.post("http://ec2-98-82-3-82.compute-1.amazonaws.com/login") {
+        val response = httpClient.post("http://ec2-54-165-7-140.compute-1.amazonaws.com/login") {
             contentType(ContentType.Application.Json)
             setBody(
                 mapOf(

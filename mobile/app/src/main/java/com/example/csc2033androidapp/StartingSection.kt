@@ -158,6 +158,18 @@ fun RegistrationScreen(navController: NavHostController) {
                 val context = LocalContext.current
                 Button(
                     onClick = {
+                        /*CoroutineScope(Dispatchers.Main).launch {
+                            if (password != confirmPassword) {
+                                Toast.makeText(context, "Passwords do not match.", Toast.LENGTH_LONG).show()
+                                return@launch
+                            }
+
+                            val (success, message) = registerUser(username, email, password)
+                            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                            if (success) {
+                                navController.navigate(Routes.loginScreen)
+                            }
+                        }*/
                         CoroutineScope(Dispatchers.Main).launch {
                             if (password != confirmPassword) {
                                 Toast.makeText(context, "Passwords do not match.", Toast.LENGTH_LONG).show()
@@ -170,6 +182,7 @@ fun RegistrationScreen(navController: NavHostController) {
                                 navController.navigate(Routes.loginScreen)
                             }
                         }
+
                     },
                     Modifier.width(100.dp),
                     contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
