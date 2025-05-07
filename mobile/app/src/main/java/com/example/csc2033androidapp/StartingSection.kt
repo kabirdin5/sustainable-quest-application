@@ -34,16 +34,20 @@ val Black = Color(0xFF000000)
 
 @Composable
 fun StartingScreen(navController: NavHostController) {
+    // State variable to toggle between Login and Registration views.
     var isLogin by remember { mutableStateOf(true) }
 
+    // State variables for login form inputs.
     var loginUsernameEmail by remember { mutableStateOf("") }
     var loginPassword by remember { mutableStateOf("") }
 
+    // State variables for registration form inputs.
     var registerUsername by remember { mutableStateOf("") }
     var registerEmail by remember { mutableStateOf("") }
     var registerPassword by remember { mutableStateOf("") }
     var registerConfirmPassword by remember { mutableStateOf("") }
 
+    // Obtain the context for showing Toast messages.
     val context = LocalContext.current
 
     Column(
@@ -54,6 +58,7 @@ fun StartingScreen(navController: NavHostController) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
+        // Display the app logo at the top.
         Image(
             painter = painterResource(id = R.drawable.trashrush_logo),
             contentDescription = "TrashRush Logo",
@@ -63,6 +68,7 @@ fun StartingScreen(navController: NavHostController) {
                 .padding(bottom = 8.dp)
         )
 
+        // Authentication card container.
         Card(
             modifier = Modifier
                 .fillMaxWidth(0.9f)
@@ -76,6 +82,7 @@ fun StartingScreen(navController: NavHostController) {
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier.padding(24.dp)
             ) {
+                // Button row to toggle between Login and Register.
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceEvenly
@@ -107,6 +114,7 @@ fun StartingScreen(navController: NavHostController) {
                 }
 
                 if (isLogin) {
+                    // --- Login Section ---
                     Text(
                         text = "Login",
                         fontSize = 24.sp,
@@ -114,6 +122,7 @@ fun StartingScreen(navController: NavHostController) {
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
 
+                    // Input field for username or email.
                     OutlinedTextField(
                         value = loginUsernameEmail,
                         onValueChange = { loginUsernameEmail = it },
@@ -121,6 +130,7 @@ fun StartingScreen(navController: NavHostController) {
                         modifier = Modifier.fillMaxWidth()
                     )
 
+                    // Input field for password with masked visual.
                     OutlinedTextField(
                         value = loginPassword,
                         onValueChange = { loginPassword = it },
@@ -131,8 +141,10 @@ fun StartingScreen(navController: NavHostController) {
 
                     Spacer(modifier = Modifier.height(8.dp))
 
+                    // Login button; performs login asynchronously.
                     Button(
                         onClick = {
+                            // Attempt login on the main dispatcher.
                             CoroutineScope(Dispatchers.Main).launch {
                                 val success = loginUser(loginUsernameEmail, loginPassword)
                                 if (success) {
@@ -152,6 +164,7 @@ fun StartingScreen(navController: NavHostController) {
                         Text("Login")
                     }
 
+                    // Prompt text and link to switch to the Registration form.
                     Text (
                         text = "Don't have an account?",
                         style = TextStyle(fontSize = 15.sp),
@@ -166,6 +179,7 @@ fun StartingScreen(navController: NavHostController) {
                         ),
                         modifier = Modifier
                             .clickable {
+                                // Switch to registration view.
                                 isLogin = false
                             }
                             .align(Alignment.Start)
@@ -179,18 +193,21 @@ fun StartingScreen(navController: NavHostController) {
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
 
+                    // Input field for new username.
                     OutlinedTextField(
                         value = registerUsername,
                         onValueChange = { registerUsername = it },
                         label = { Text("Username") },
                         modifier = Modifier.fillMaxWidth()
                     )
+                    // Input field for new email.
                     OutlinedTextField(
                         value = registerEmail,
                         onValueChange = { registerEmail = it },
                         label = { Text("Email") },
                         modifier = Modifier.fillMaxWidth()
                     )
+                    // Input field for new password with masked input.
                     OutlinedTextField(
                         value = registerPassword,
                         onValueChange = { registerPassword = it },
@@ -198,6 +215,7 @@ fun StartingScreen(navController: NavHostController) {
                         visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth()
                     )
+                    // Input field for confirming new password.
                     OutlinedTextField(
                         value = registerConfirmPassword,
                         onValueChange = { registerConfirmPassword = it },
@@ -208,6 +226,7 @@ fun StartingScreen(navController: NavHostController) {
 
                     Spacer(modifier = Modifier.height(20.dp))
 
+                    // Register button; validates inputs and registers the user asynchronously.
                     Button(
                         onClick = {
                             CoroutineScope(Dispatchers.Main).launch {
@@ -219,6 +238,7 @@ fun StartingScreen(navController: NavHostController) {
                                 val (success, message) = registerUser(registerUsername, registerEmail, registerPassword)
                                 Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                                 if (success) {
+                                    // On successful registration, switch to login view.
                                     isLogin = true
                                 }
                             }
@@ -232,6 +252,7 @@ fun StartingScreen(navController: NavHostController) {
                         Text("Register")
                     }
 
+                    // Prompt text and link to switch back to the Login form.
                     Text (
                         text = "Already have an account?",
                         style = TextStyle(fontSize = 15.sp),
@@ -246,6 +267,7 @@ fun StartingScreen(navController: NavHostController) {
                         ),
                         modifier = Modifier
                             .clickable {
+                                // Switch back to login view.
                                 isLogin = true
                             }
                             .align(Alignment.Start)
