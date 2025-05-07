@@ -39,8 +39,8 @@ class LogModel(BaseModel):
     eventType: Literal[
         "video_submission_outcome",
         "video_submission_failed",
-        "registration_success",
-        "registration_failed"
+        "user_registration_success",
+        "user_registration_failed"
     ]
     message: str
     metadata: Optional[dict] = None
