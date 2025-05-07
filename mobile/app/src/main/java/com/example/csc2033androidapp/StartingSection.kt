@@ -79,75 +79,6 @@ fun StartingScreen(navController: NavHostController) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceEvenly
-                  
-                Text(
-                    text = "Registration",
-                    fontSize = 24.sp,
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.padding(bottom = 16.dp)
-                )
-
-                OutlinedTextField(
-                    value = username,
-                    onValueChange = { username = it },
-                    label = { Text("Username") },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = email,
-                    onValueChange = { email = it },
-                    label = { Text("Email") },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = password,
-                    onValueChange = { password = it },
-                    label = { Text("Password") },
-                    visualTransformation = PasswordVisualTransformation(),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = confirmPassword,
-                    onValueChange = { confirmPassword = it },
-                    label = { Text("Confirm Password") },
-                    visualTransformation = PasswordVisualTransformation(),
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                val context = LocalContext.current
-                Button(
-                    onClick = {
-                        /*CoroutineScope(Dispatchers.Main).launch {
-                            if (password != confirmPassword) {
-                                Toast.makeText(context, "Passwords do not match.", Toast.LENGTH_LONG).show()
-                                return@launch
-                            }
-
-                            val (success, message) = registerUser(username, email, password)
-                            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-                            if (success) {
-                                navController.navigate(Routes.loginScreen)
-                            }
-                        }*/
-                        CoroutineScope(Dispatchers.Main).launch {
-                            if (password != confirmPassword) {
-                                Toast.makeText(context, "Passwords do not match.", Toast.LENGTH_LONG).show()
-                                return@launch
-                            }
-
-                            val (success, message) = registerUser(username, email, password)
-                            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
-                            if (success) {
-                                navController.navigate(Routes.loginScreen)
-                            }
-                        }
-
-                    },
-                    Modifier.width(100.dp),
-                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
-
                 ) {
                     Button(
                         onClick = { isLogin = true },
@@ -285,12 +216,10 @@ fun StartingScreen(navController: NavHostController) {
                                     return@launch
                                 }
 
-                                val success = registerUser(registerUsername, registerEmail, registerPassword)
+                                val (success, message) = registerUser(registerUsername, registerEmail, registerPassword)
+                                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                                 if (success) {
-                                    Toast.makeText(context, "Registration Successful! Please Log In.", Toast.LENGTH_LONG).show()
-                                    isLogin = true
-                                } else {
-                                    Toast.makeText(context, "Registration Failed.", Toast.LENGTH_LONG).show()
+                                    navController.navigate(Routes.loginScreen)
                                 }
                             }
                         },
