@@ -16,7 +16,7 @@ from db import (
     insert_submission,
     update_user_points_on_submission,
     trashtypes,
-    insert_log
+    insert_log, get_logs
 )
 import uuid
 import os
@@ -384,11 +384,11 @@ def get_heatmap_data():
 @app.route('/logs', methods=['GET'])
 def fetch_logs():
     """
-    Fetches logs from the database.
+    Retrieves logs from the database.
 
     Optional query params:
     - event_type: Filter logs by event type (e.g., 'user_registration', 'video_submission_created')
-    - limit: Max number of logs to fetch (default 40, maximum 40)
+    - limit: Max number of logs to retrieve (default 40, maximum 100)
 
     Returns:
         JSON list of logs.
@@ -396,7 +396,7 @@ def fetch_logs():
     try:
         event_type = request.args.get('event_type')
         limit = int(request.args.get('limit', 40))
-        limit = min(limit, 40)
+        limit = min(limit, 100)
         logs = get_logs(event_type=event_type, limit=limit)
 
         for log in logs:
