@@ -19,7 +19,7 @@ def test_register_success(client):
     }
     response = client.post('/register', json=user_data)
     assert response.status_code == 201
-    assert response.get_json()["message"] == "User created successfully"
+    assert response.get_json()["message"] == "User created successfully."
 
 def test_register_duplicate_email(client):
     # First, register a user
