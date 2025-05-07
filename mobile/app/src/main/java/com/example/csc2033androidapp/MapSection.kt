@@ -496,6 +496,7 @@ fun EditMapScreen(navController: NavController) {
     }
 }
 
+
 @Composable
 fun EditMapSection(
     navController: NavController,
@@ -514,7 +515,9 @@ fun EditMapSection(
     ) {
         Spacer(modifier = Modifier.height(40.dp))
         Button(
-            onClick = onClose,
+            onClick = {
+                navController.popBackStack()
+            },
             contentPadding = PaddingValues(0.dp),
             modifier = Modifier
                 .width(100.dp)
@@ -529,8 +532,8 @@ fun EditMapSection(
                 style = TextStyle(fontSize = 25.sp)
             )
         }
-        Spacer(modifier = Modifier.height(20.dp))
 
+        Spacer(modifier = Modifier.height(20.dp))
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.Top,
