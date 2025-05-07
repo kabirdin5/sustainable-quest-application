@@ -1,5 +1,6 @@
 package com.example.csc2033androidapp
 
+// ...existing imports...
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -38,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
 
+// Represents a single leaderboard entry.
 data class LeaderboardEntry(
     val name: String,
     val score: Int,
@@ -46,6 +48,7 @@ data class LeaderboardEntry(
 
 @Composable
 fun LeaderboardScreen(navController: NavHostController) {
+    // Generate sample leaderboard data.
     val leaderboardData = (1..20).map { i ->
         LeaderboardEntry(
             name = "Player$i",
@@ -57,7 +60,7 @@ fun LeaderboardScreen(navController: NavHostController) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF9CCFFF))
+            .background(Color(0xFF9CCFFF)) // Set background color for the leaderboard screen.
     ) {
         Surface(
             modifier = Modifier
@@ -69,6 +72,7 @@ fun LeaderboardScreen(navController: NavHostController) {
             tonalElevation = 2.dp,
         ) {
             Column(Modifier.padding(16.dp)) {
+                // Title section for the leaderboard.
                 Text(
                     "Leaderboard",
                     style = MaterialTheme.typography.headlineMedium,
@@ -76,6 +80,7 @@ fun LeaderboardScreen(navController: NavHostController) {
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
                 Divider(Modifier.padding(bottom = 8.dp))
+                // Display each leaderboard entry.
                 LazyColumn {
                     items(leaderboardData) { entry ->
                         LeaderboardItem(entry = entry)
@@ -84,8 +89,10 @@ fun LeaderboardScreen(navController: NavHostController) {
             }
         }
 
+        // Exit button positioned at the top right.
         IconButton(
             onClick = {
+                // Navigate back to the map screen.
                 navController.navigate(Routes.mapScreen)
             },
             modifier = Modifier
@@ -105,6 +112,7 @@ fun LeaderboardScreen(navController: NavHostController) {
 
 @Composable
 fun LeaderboardItem(entry: LeaderboardEntry) {
+    // Card to represent a single leaderboard item.
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -119,6 +127,7 @@ fun LeaderboardItem(entry: LeaderboardEntry) {
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // Display the profile picture with circular crop.
             Image(
                 painter = painterResource(id = entry.profilePictureResId),
                 contentDescription = "Profile Picture for ${entry.name}",
@@ -129,6 +138,7 @@ fun LeaderboardItem(entry: LeaderboardEntry) {
             )
             Spacer(Modifier.width(10.dp))
 
+            // Display the player's name.
             Text(
                 entry.name,
                 style = MaterialTheme.typography.bodyLarge,
@@ -138,6 +148,7 @@ fun LeaderboardItem(entry: LeaderboardEntry) {
 
             Spacer(Modifier.width(16.dp))
 
+            // Display the player's score.
             Text(
                 entry.score.toString(),
                 color = Color(0xFF000000),
