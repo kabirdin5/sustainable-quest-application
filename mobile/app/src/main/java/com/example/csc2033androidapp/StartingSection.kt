@@ -65,7 +65,7 @@ fun StartingScreen(navController: NavHostController) {
             painter = painterResource(id = R.drawable.trashrush_logo),
             contentDescription = "TrashRish Logo",
             modifier = Modifier
-                .size(500.dp)
+                .size(400.dp)
                 .clip(RoundedCornerShape(16.dp))
         )
 
@@ -109,7 +109,7 @@ fun StartingScreen(navController: NavHostController) {
             }
         }
 
-        Spacer(modifier = Modifier.height(64.dp))
+        Spacer(modifier = Modifier.height(40.dp))
 
         Row(
             horizontalArrangement = Arrangement.Center,
@@ -160,13 +160,15 @@ fun RegistrationScreen(navController: NavHostController) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFd5e1ff)),
+            .background(Color(0xFFd5e1ff))
+            .border(8.dp, MainBlue, RoundedCornerShape(8.dp)),
         contentAlignment = Alignment.Center
     ) {
         Card(
             modifier = Modifier
                 .fillMaxWidth(0.8f)
-                .padding(16.dp),
+                .padding(16.dp)
+                .border(8.dp, MainBlue, RoundedCornerShape(8.dp)),
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
@@ -180,6 +182,7 @@ fun RegistrationScreen(navController: NavHostController) {
                     text = "Registration",
                     fontSize = 24.sp,
                     style = MaterialTheme.typography.headlineMedium,
+                    letterSpacing = 2.sp,
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
 
@@ -231,7 +234,11 @@ fun RegistrationScreen(navController: NavHostController) {
                         }
                     },
                     Modifier.width(100.dp),
-                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                        containerColor = MainBlue,
+                        contentColor = White
+                    )
                 ) {
                     Text(
                         text = "Register",
@@ -273,13 +280,15 @@ fun LoginScreen(navController: NavHostController) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFFd5e1ff)),
+            .background(Color(0xFFd5e1ff))
+            .border(8.dp, MainBlue, RoundedCornerShape(8.dp)),
         contentAlignment = Alignment.Center
     ) {
         Card(
             modifier = Modifier
                 .fillMaxWidth(0.8f)
-                .padding(16.dp),
+                .padding(16.dp)
+                .border(8.dp, MainBlue, RoundedCornerShape(8.dp)),
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
@@ -291,8 +300,9 @@ fun LoginScreen(navController: NavHostController) {
             ) {
                 Text(
                     text = "Login",
-                    fontSize = 24.sp,
+                    fontSize = 30.sp,
                     style = MaterialTheme.typography.headlineMedium,
+                    letterSpacing = 2.sp,
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
 
@@ -328,7 +338,11 @@ fun LoginScreen(navController: NavHostController) {
                         }
                     },
                     Modifier.width(80.dp),
-                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp)
+                    contentPadding = PaddingValues(horizontal = 20.dp, vertical = 10.dp),
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                        containerColor = MainBlue,
+                        contentColor = White
+                    )
                 ) {
                     Text(
                         text = "Login",
