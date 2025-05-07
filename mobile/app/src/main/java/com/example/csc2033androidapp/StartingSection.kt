@@ -34,7 +34,7 @@ val Black = Color(0xFF000000)
 
 @Composable
 fun StartingScreen(navController: NavHostController) {
-    var isLogin by remember { mutableStateOf(true) } // State to switch between login and register forms
+    var isLogin by remember { mutableStateOf(true) }
 
     var loginUsernameEmail by remember { mutableStateOf("") }
     var loginPassword by remember { mutableStateOf("") }
@@ -52,22 +52,20 @@ fun StartingScreen(navController: NavHostController) {
             .background(LightBlue)
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center // Center the column content vertically
+        verticalArrangement = Arrangement.Center
     ) {
-        // Trash Rush Logo just above the card
         Image(
             painter = painterResource(id = R.drawable.trashrush_logo),
             contentDescription = "TrashRush Logo",
             modifier = Modifier
-                .height(100.dp) // Set a fixed height (adjust as needed)
-                .fillMaxWidth() // Let the width fill 80% of the parent's width
-                .padding(bottom = 8.dp) // Reduced spacing between the logo and the card
+                .height(100.dp)
+                .fillMaxWidth()
+                .padding(bottom = 8.dp)
         )
 
-        // Card containing the forms and switch buttons
         Card(
             modifier = Modifier
-                .fillMaxWidth(0.9f) // Adjust width as needed
+                .fillMaxWidth(0.9f)
                 .padding(16.dp),
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = White),
@@ -78,7 +76,6 @@ fun StartingScreen(navController: NavHostController) {
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 modifier = Modifier.padding(24.dp)
             ) {
-                // Buttons to switch between Login and Registration
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceEvenly
@@ -109,9 +106,7 @@ fun StartingScreen(navController: NavHostController) {
                     }
                 }
 
-                // Conditionally display Login or Registration form
                 if (isLogin) {
-                    // Login Form
                     Text(
                         text = "Login",
                         fontSize = 24.sp,
@@ -177,7 +172,6 @@ fun StartingScreen(navController: NavHostController) {
                     )
 
                 } else {
-                    // Registration Form
                     Text(
                         text = "Registration",
                         fontSize = 24.sp,
