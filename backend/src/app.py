@@ -16,7 +16,9 @@ from db import (
     get_heatmap,
     insert_submission,
     update_user_points_on_submission,
-    trashtypes
+    trashtypes,
+    find_trash_type_by_name,
+    get_trash_types
 )
 import uuid
 import os
@@ -205,8 +207,7 @@ def get_all_trash_types():
         500 Internal Server Error: If a database retrieval error occurs.
     """
     try:
-        from db import trashtypes
-        all_types = list(trashtypes.find({}, {"_id": 0}))  # exclude internal Mongo IDs
+        all_types = get_trash_types()
         return jsonify(all_types), 200
     except Exception as e:
         return jsonify({"error": "Failed to fetch trash types", "details": str(e)}), 500
@@ -309,7 +310,7 @@ def create_trash_type(body: TrashTypeModel):
             - 500 Internal Server Error: {"error": "Unexpected error"}
     """
     try:
-        existing = trashtypes.find_one({"trashType": body.trashType})
+        existing = find_trash_type_by_name(body.trashType)
         if existing:
             return jsonify({"error": "Trash type already exists"}), 409
 
