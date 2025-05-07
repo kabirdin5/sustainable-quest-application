@@ -13,11 +13,7 @@ import java.io.*
 import java.net.HttpURLConnection
 import java.net.URL
 
-data class ValidationResult(
-    val success: Boolean,
-    val message: String,
-    val taskCompleted: Boolean
-)
+
 
 class VideoUploader(private val context: Context) {
     @RequiresApi(Build.VERSION_CODES.O)
@@ -73,30 +69,40 @@ class VideoUploader(private val context: Context) {
                 }
 
                 val code = connection.responseCode
-                var responseMessage = ""
-                var taskCompleted = false
-
-                if (code == HttpURLConnection.HTTP_OK) {
+                val validationResult: ValidationResult = if (code == HttpURLConnection.HTTP_OK) {
                     val responseBody = connection.inputStream.bufferedReader().use { it.readText() }
                     try {
                         val jsonResponse = JSONObject(responseBody)
-                        responseMessage = jsonResponse.optString("validation_result", "Unknown response")
-                        taskCompleted = responseMessage.contains("Task Completed", ignoreCase = true)
+                        val responseMessage = jsonResponse.optString("validation_result", "Unknown response")
+                        val taskCompleted = responseMessage.contains("Task Completed", ignoreCase = true)
+                        val pointsAwarded = jsonResponse.optInt("points_awarded", 0)
+                        val trashType = jsonResponse.optString("trash_type", "")
+                        ValidationResult(
+                            success = true,
+                            message = responseMessage,
+                            taskCompleted = taskCompleted,
+                            pointsAwarded = pointsAwarded,
+                            trashType = trashType
+                        )
                     } catch (e: Exception) {
                         Log.e("VideoUploader", "Failed to parse JSON response: $responseBody", e)
-                        responseMessage = "Response parsing error: ${e.message}"
+                        ValidationResult(
+                            success = false,
+                            message = "Response parsing error: ${e.message}",
+                            taskCompleted = false
+                        )
                     }
                 } else {
                     val errorMsg = connection.errorStream?.bufferedReader()?.readText() ?: "Unknown error"
                     Log.e("VideoUploader", "Upload failed: $code, error: $errorMsg")
-                    responseMessage = ""
+                    ValidationResult(
+                        success = false,
+                        message = errorMsg,
+                        taskCompleted = false
+                    )
                 }
                 connection.disconnect()
-                ValidationResult(
-                    success = code == HttpURLConnection.HTTP_OK,
-                    message = responseMessage,
-                    taskCompleted = taskCompleted
-                )
+                validationResult
             }
 
             withContext(Dispatchers.Main) {

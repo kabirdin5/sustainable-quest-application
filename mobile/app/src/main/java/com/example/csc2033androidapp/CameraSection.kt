@@ -409,7 +409,11 @@ fun CameraScreen(navController: NavHostController) {
                                                 ) { result ->
                                                     recordedVideoFile = null
                                                     popupTitle = if (result.success) "Upload Successful" else "Upload Failed"
-                                                    popupMessage = result.message
+                                                    popupMessage = if (result.success && result.taskCompleted) {
+                                                        "You earned ${result.pointsAwarded} points for disposing of ${result.trashType}!"
+                                                    } else {
+                                                        result.message
+                                                    }
                                                     showPopup = true
                                                 }
                                             }
@@ -515,3 +519,11 @@ fun CustomPopupProfileStyle(
         }
     }
 }
+
+data class ValidationResult(
+    val success: Boolean,
+    val message: String,
+    val taskCompleted: Boolean,
+    val pointsAwarded: Int = 0,
+    val trashType: String = ""
+)
