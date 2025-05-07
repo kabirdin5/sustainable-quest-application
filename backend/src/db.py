@@ -65,6 +65,11 @@ def update_user_points_on_submission(user_id, points_awarded):
 def insert_trash_type(trash_type_data):
     return trashtypes.insert_one(trash_type_data)
 
+def find_trash_type_by_name(trash_type_name):
+    return trashtypes.find_one({"trashType": trash_type_name}, {"_id": 0})
+
+def get_trash_types():
+    return list(trashtypes.find({}, {"_id": 0}))
 
 # Submissions collection operations
 

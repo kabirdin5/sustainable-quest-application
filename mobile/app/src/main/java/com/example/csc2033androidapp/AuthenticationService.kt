@@ -4,10 +4,14 @@ import io.ktor.client.*
 import io.ktor.client.engine.okhttp.*
 import io.ktor.client.plugins.contentnegotiation.*
 import io.ktor.client.request.*
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 
 // Create a Ktor HttpClient
@@ -31,7 +35,11 @@ data class UserRegistration(
     val registrationDate: String? = null
 )
 
-suspend fun registerUser(username: String, email: String, password: String): Boolean {
+object UserManager {
+    var userId: String? = null
+}
+
+suspend fun registerUser(username: String, email: String, password: String): Pair<Boolean, String> {
 
     val user = UserRegistration(
         username = username,
@@ -44,9 +52,18 @@ suspend fun registerUser(username: String, email: String, password: String): Boo
             contentType(ContentType.Application.Json)
             setBody(user)
         }
-        response.status == HttpStatusCode.Created
+
+        val body = response.body<RegistrationResponse>()
+        if (response.status == HttpStatusCode.Created) {
+            // Always use this message if registration is successful
+            Pair(true, "Registration Successful! Please Log In.")
+        } else {
+            // Use backend error message if present, fallback otherwise
+            Pair(false, body.error?.ifBlank { null } ?: "Registration Failed.")
+        }
+
     } catch (e: Exception) {
-        false
+        Pair(false, "Registration Failed. Please try again.")
     }
 }
 
@@ -63,7 +80,20 @@ suspend fun loginUser(usernameEmail: String, password: String): Boolean {
                 )
             )
         }
-        response.status == HttpStatusCode.OK
+        if (response.status == HttpStatusCode.OK) {
+            val responseBody = response.bodyAsText()
+            val json = Json.parseToJsonElement(responseBody).jsonObject
+            val userId = json["user_id"]?.jsonPrimitive?.contentOrNull
+
+            if (userId != null) {
+                UserManager.userId = userId
+                true
+            } else {
+                false
+            }
+        } else {
+            false
+        }
     } catch (e: Exception) {
         false
     }

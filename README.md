@@ -14,7 +14,7 @@ _Thanks and good luck!_
 
 ## Backend API
 
-Base URL: `http://ec2-98-82-3-82.compute-1.amazonaws.com/`.
+Base URL: `http://ec2-54-165-7-140.compute-1.amazonaws.com/`.
 
 Below are the available backend API routes for the Trash Rush application:
 

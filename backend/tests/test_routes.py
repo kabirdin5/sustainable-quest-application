@@ -149,11 +149,9 @@ def test_validate_video_success(client):
     Returns:
         Assert-based success if response matches expected values.
     """
-    # Create a fake video-like object in memory
     fake_video = io.BytesIO(b"fake video content")
     fake_video.name = "test.mp4"
 
-    # Simulated form data
     data = {
         "video": (fake_video, "test.mp4"),
         "user_id": "6813f8bd2c622ef31ea2f801",
@@ -167,16 +165,17 @@ def test_validate_video_success(client):
     mock_cursor = MagicMock()
     mock_cursor.sort.return_value.limit.return_value = []
 
-    with patch("app.AIOutput", side_effect=["Plastic bottle", "5"]), \
-            patch("app.validate_video_task", return_value="Task Completed"), \
-            patch("app.trashtypes.find", return_value=mock_cursor), \
-            patch("app.trashtypes.insert_one"), \
-            patch("app.insert_submission"), \
-            patch("app.update_user_points_on_submission"):
+    with patch("app.validate_video_task", return_value="Task Completed"), \
+        patch("app.detect_dominant_trash_type", return_value="Plastic bottle"), \
+        patch("app.trashtypes.find", return_value=[
+            {"trashType": "Plastic bottle", "pointReward": 5}
+        ]), \
+        patch("app.trashtypes.insert_one"), \
+        patch("app.insert_submission"), \
+        patch("app.update_user_points_on_submission"):
+        
         response = client.post("/validate", content_type="multipart/form-data", data=data)
 
-
-    # Assertions
     assert response.status_code == 200
     json_data = response.get_json()
     assert json_data["validation_result"] == "Task Completed"

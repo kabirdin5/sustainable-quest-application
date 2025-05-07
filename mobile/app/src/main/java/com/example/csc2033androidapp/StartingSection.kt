@@ -164,12 +164,10 @@ fun RegistrationScreen(navController: NavHostController) {
                                 return@launch
                             }
 
-                            val success = registerUser(username, email, password)
+                            val (success, message) = registerUser(username, email, password)
+                            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                             if (success) {
-                                Toast.makeText(context, "Registration Successful! Please Log In.", Toast.LENGTH_LONG).show()
                                 navController.navigate(Routes.loginScreen)
-                            } else {
-                                Toast.makeText(context, "Registration Failed.", Toast.LENGTH_LONG).show()
                             }
                         }
                     },
