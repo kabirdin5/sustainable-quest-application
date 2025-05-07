@@ -372,7 +372,7 @@ fun CameraScreen(navController: NavHostController) {
                                             recordedVideoFile?.let { vf ->
                                                 videoUploader.uploadVideo(
                                                     videoFile = vf,
-                                                    userId = "user123",
+                                                    userId = UserManager.userId ?: "",
                                                     currentLocation = currentLocation
                                                 ) { result ->
                                                     recordedVideoFile = null
