@@ -234,9 +234,9 @@ def registration(body: UserModel):
     try:
         # Check if email is already used
         if find_user_by_email(body.email):
-            return jsonify({"error": "Email already registered"}), 400
+            return jsonify({"error": "Email already registered."}), 400
         if find_user_by_username(body.username):
-            return jsonify({"error": "Username is taken"}), 400
+            return jsonify({"error": "Username is taken."}), 400
 
         hashed_password = generate_password_hash(body.password)
         user_dict = body.model_dump()
@@ -245,9 +245,9 @@ def registration(body: UserModel):
 
         insert_user(user_dict)
 
-        return jsonify({"message": "User created successfully"}), 201
+        return jsonify({"message": "Please Log In."}), 201
     except Exception as e:
-        return jsonify({"error": "Unexpected error", "details": str(e)}), 500
+        return jsonify({"error": "Unexpected error.", "details": str(e)}), 500
 
 
 @app.route('/login', methods=['POST'])
@@ -272,7 +272,7 @@ def login():
         submittedPassword = data.get("password")
 
         if not submittedUsernameEmail or not submittedPassword:
-            return jsonify({"error": "Username/Email and password are required"}), 400
+            return jsonify({"error": "All fields are required."}), 400
 
         user = find_user_by_username_or_email(submittedUsernameEmail)
 
