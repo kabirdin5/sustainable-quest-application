@@ -1,7 +1,7 @@
-## Contributing
+## Contributing - Version Control Workflow
 - Please, follow this [commit convention](https://cdn.hashnode.com/res/hashnode/image/upload/v1577374984862/Q7QGKgtEB.png?auto=compress,format&format=webp).
 - Be clear and concise in the commit messages.
-- Make sure that your pull request is viewed, unless there is an emergency.
+- Make sure that your pull request is reviewed, unless there is an emergency.
 
 _Thanks and good luck!_  
 
@@ -14,7 +14,7 @@ _Thanks and good luck!_
 
 ## Backend API
 
-Base URL: `http://ec2-98-82-3-82.compute-1.amazonaws.com/`.
+Base URL: `http://ec2-54-165-7-140.compute-1.amazonaws.com/`.
 
 Below are the available backend API routes for the Trash Rush application:
 
@@ -87,43 +87,65 @@ Below are the available backend API routes for the Trash Rush application:
 
 ---
 
-Pytest-Based Unit Testing
-Description: Comprehensive unit tests were implemented using pytest to ensure core backend functionality.
+## Pytest-Based Unit Testing
 
-Test Coverage Includes:
+Comprehensive unit tests have been written using `pytest` to verify the core functionality of the backend.
 
-POST /register – success, duplicate email, and duplicate username handling.
+### Test Coverage
 
-POST /login – success with valid credentials and failure with incorrect password.
+The test suite covers the following routes and scenarios:
 
-POST /trashtypes – creation of new trash types.
+- **`POST /register`**
+  - Successful user registration
+  - Duplicate email handling
+  - Duplicate username handling
 
-GET /trashtypes – fetches existing trash types.
+- **`POST /login`**
+  - Successful login with valid credentials
+  - Login failure with incorrect password
 
-GET /leaderboard – retrieves top 20 users by points.
+- **`POST /trashtypes`**
+  - Successful creation of new trash types
 
-GET /heatmap – validates submission-based heatmap response.
+- **`GET /trashtypes`**
+  - Fetching all available trash types
 
-POST /validate – simulates file upload using mocked Gemini + DB behavior (unit test, not full integration).
+- **`GET /leaderboard`**
+  - Retrieving the top 20 users by points
 
-Mocks: Gemini API and MongoDB operations were mocked to isolate unit logic and improve test reliability.
+- **`GET /heatmap`**
+  - Retrieving heatmap data based on validated submissions
 
-Location: Tests are located in backend/tests/test_app.py.
+- **`POST /validate`**
+  - Simulated video upload validation using mocked Gemini API and MongoDB interactions
 
-Manual Testing (Windows Batch Script)
+### Mocks
+
+To ensure tests are fast and deterministic, external dependencies are mocked:
+
+- **Gemini API** – Simulated to avoid reliance on external AI services
+- **MongoDB operations** – Mocked to isolate unit logic from database behavior
+
+### Location of Tests
+
+All test cases are located in: `backend/tests/test_app.py`.
+
+### Manual Testing (Windows Batch Script)
 Description: A .bat script has been added for quick manual testing of the routes using curl.
 
-File: backend/scripts/test_routes.bat
+File: `backend/scripts/test_routes.bat`
 
 Usage:
 
-Start your Flask backend (python app.py)
+Start your Flask backend (`python app.py`)
 
 Ensure MongoDB is running
 
 Open terminal and run:
+```
 cd backend/scripts
 test_validate_video.bat
+```
 
 The script sends a POST request to all routes with form-data and a local .mp4 file
 Note: Ensure that the file path in the .bat script points to an existing .mp4 file on your machine.

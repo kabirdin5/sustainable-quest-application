@@ -38,7 +38,7 @@ echo
 
 echo "Testing /validate"
 curl -X POST "$BASE_URL/validate" \
-  -F "video=@backend/src/picking_up_litter.mp4" \
+  -F "video=@backend/tests/picking_up_litter.mp4" \
   -F "user_id=6813f8bd2c622ef31ea2f801" \
   -F "video_length=12" \
   -F "video_format=mp4" \
