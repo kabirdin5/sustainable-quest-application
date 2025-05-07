@@ -122,5 +122,5 @@ def insert_log(event_type, message, metadata=None):
 def get_logs(event_type=None, limit=40):
     query = {}
     if event_type:
-        query["eventType"] = event_type
+        query["eventType"] = {"$regex": f"^{event_type}"}
     return list(logs.find(query).sort("timestamp", -1).limit(limit))
