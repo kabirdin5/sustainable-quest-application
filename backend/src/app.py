@@ -11,12 +11,13 @@ from db import (
     insert_user,
     insert_trash_type,
     get_top_users,
-    get_approved_submissions,
     get_user_by_id,
     get_heatmap,
     insert_submission,
     update_user_points_on_submission,
-    trashtypes
+    trashtypes,
+    find_trash_type_by_name,
+    get_trash_types
 )
 import uuid
 import os
@@ -205,8 +206,7 @@ def get_all_trash_types():
         500 Internal Server Error: If a database retrieval error occurs.
     """
     try:
-        from db import trashtypes
-        all_types = list(trashtypes.find({}, {"_id": 0}))  # exclude internal Mongo IDs
+        all_types = get_trash_types()
         return jsonify(all_types), 200
     except Exception as e:
         return jsonify({"error": "Failed to fetch trash types", "details": str(e)}), 500
@@ -234,9 +234,9 @@ def registration(body: UserModel):
     try:
         # Check if email is already used
         if find_user_by_email(body.email):
-            return jsonify({"error": "Email already registered"}), 400
+            return jsonify({"error": "Email already registered."}), 400
         if find_user_by_username(body.username):
-            return jsonify({"error": "Username is taken"}), 400
+            return jsonify({"error": "Username is taken."}), 400
 
         hashed_password = generate_password_hash(body.password)
         user_dict = body.model_dump()
@@ -247,7 +247,7 @@ def registration(body: UserModel):
 
         return jsonify({"message": "User created successfully"}), 201
     except Exception as e:
-        return jsonify({"error": "Unexpected error", "details": str(e)}), 500
+        return jsonify({"error": "Unexpected error.", "details": str(e)}), 500
 
 
 @app.route('/login', methods=['POST'])
@@ -272,7 +272,7 @@ def login():
         submittedPassword = data.get("password")
 
         if not submittedUsernameEmail or not submittedPassword:
-            return jsonify({"error": "Username/Email and password are required"}), 400
+            return jsonify({"error": "All fields are required."}), 400
 
         user = find_user_by_username_or_email(submittedUsernameEmail)
 
@@ -309,7 +309,7 @@ def create_trash_type(body: TrashTypeModel):
             - 500 Internal Server Error: {"error": "Unexpected error"}
     """
     try:
-        existing = trashtypes.find_one({"trashType": body.trashType})
+        existing = find_trash_type_by_name(body.trashType)
         if existing:
             return jsonify({"error": "Trash type already exists"}), 409
 

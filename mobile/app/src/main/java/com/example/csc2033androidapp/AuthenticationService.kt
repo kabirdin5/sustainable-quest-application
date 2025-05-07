@@ -39,7 +39,7 @@ object UserManager {
     var userId: String? = null
 }
 
-suspend fun registerUser(username: String, email: String, password: String): Boolean {
+suspend fun registerUser(username: String, email: String, password: String): Pair<Boolean, String> {
 
     val user = UserRegistration(
         username = username,
@@ -52,9 +52,18 @@ suspend fun registerUser(username: String, email: String, password: String): Boo
             contentType(ContentType.Application.Json)
             setBody(user)
         }
-        response.status == HttpStatusCode.Created
+
+        val body = response.body<RegistrationResponse>()
+        if (response.status == HttpStatusCode.Created) {
+            // Always use this message if registration is successful
+            Pair(true, "Registration Successful! Please Log In.")
+        } else {
+            // Use backend error message if present, fallback otherwise
+            Pair(false, body.error?.ifBlank { null } ?: "Registration Failed.")
+        }
+
     } catch (e: Exception) {
-        false
+        Pair(false, "Registration Failed. Please try again.")
     }
 }
 
