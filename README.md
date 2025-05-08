@@ -259,7 +259,6 @@ To ensure tests are fast and deterministic, external dependencies are mocked:
 
 ### Location of Tests
 
-All test cases are located in: `backend/tests/test_app.py`.
 
 ### Manual Testing (Windows Batch Script)
 Description: A .bat script has been added for quick manual testing of the routes using curl.
