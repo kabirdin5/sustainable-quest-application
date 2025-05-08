@@ -155,7 +155,7 @@ fun StartingScreen(navController: NavHostController) {
                                 if ((loginUsernameEmail == "admin" || loginUsernameEmail == "admin@email.com") && loginPassword == "admin") {
                                     isAdmin.Admin = true
                                     Toast.makeText(context, "Admin Login Successful", Toast.LENGTH_LONG).show()
-                                    navController.navigate(Routes.mapScreen)
+                                    navController.navigate(Routes.adminScreen)
                                 } else if (success) {
                                     Toast.makeText(context, "Login Successful", Toast.LENGTH_LONG).show()
                                     navController.navigate(Routes.mapScreen)
