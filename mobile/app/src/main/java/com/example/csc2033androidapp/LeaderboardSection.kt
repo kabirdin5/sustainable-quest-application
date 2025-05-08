@@ -1,16 +1,14 @@
 package com.example.csc2033androidapp
 
-// ...existing imports...
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -20,41 +18,74 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Divider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import androidx.navigation.NavController
 import androidx.navigation.NavHostController
+import io.ktor.client.call.*
+import io.ktor.client.request.get
+import io.ktor.client.statement.HttpResponse
+import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
-// Represents a single leaderboard entry.
+// Represents a single leaderboard entry.  Added Serializable for network calls
+@Serializable
 data class LeaderboardEntry(
     val name: String,
     val score: Int,
-    val profilePictureResId: Int
+    val profilePictureResId: Int = R.drawable.profile_icon // Default value
 )
 
 @Composable
 fun LeaderboardScreen(navController: NavHostController) {
-    // Generate sample leaderboard data.
-    val leaderboardData = (1..20).map { i ->
-        LeaderboardEntry(
-            name = "Player$i",
-            score = (21 - i) * 100,
-            profilePictureResId = R.drawable.profile_icon
-        )
+    // State to hold the leaderboard data.  Now it is a list of LeaderboardEntry
+    var leaderboardData by remember { mutableStateOf<List<LeaderboardEntry>>(emptyList()) }
+    val coroutineScope = rememberCoroutineScope()
+
+    // Fetch leaderboard data from the server
+    LaunchedEffect(Unit) {
+        coroutineScope.launch {
+            try {
+                // Perform a GET request to retrieve the leaderboard data
+                val response: HttpResponse = httpClient.get("http://ec2-54-165-7-140.compute-1.amazonaws.com/leaderboard") // Corrected route
+                val fetchedLeaderboard: JsonArray = response.body() // Change to JsonArray
+
+                // Map the raw data to the LeaderboardEntry data class
+                leaderboardData = fetchedLeaderboard.map { jsonElement ->
+                    val entry = jsonElement.jsonObject
+                    LeaderboardEntry(
+                        name = entry["username"]?.jsonPrimitive?.content ?: "Unknown", // Handle null
+                        score = entry["points"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0, // Handle null and non-numeric
+                        // profilePictureResId is defaulted, you might need to add logic if your backend provides image URLs
+                    )
+                }
+                Log.d("LeaderboardScreen", "Fetched leaderboard data: $leaderboardData")
+
+            } catch (e: Exception) {
+                // Handle errors, and update the UI to show the error.
+                Log.e("LeaderboardScreen", "Failed to load leaderboard: ${e.message}", e)
+                leaderboardData = listOf(LeaderboardEntry("Error", 0)) // Set a default error state
+            }
+        }
     }
 
     Box(
@@ -79,16 +110,14 @@ fun LeaderboardScreen(navController: NavHostController) {
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
-                Divider(Modifier.padding(bottom = 8.dp))
                 // Display each leaderboard entry.
                 LazyColumn {
                     items(leaderboardData) { entry ->
-                        LeaderboardItem(entry = entry)
+                        LeaderboardEntryItem(entry = entry)
                     }
                 }
             }
         }
-
         // Exit button positioned at the top right.
         IconButton(
             onClick = {
@@ -110,9 +139,10 @@ fun LeaderboardScreen(navController: NavHostController) {
     }
 }
 
+
 @Composable
-fun LeaderboardItem(entry: LeaderboardEntry) {
-    // Card to represent a single leaderboard item.
+fun LeaderboardEntryItem(entry: LeaderboardEntry) {
+    // A card to represent a single leaderboard item
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -127,7 +157,7 @@ fun LeaderboardItem(entry: LeaderboardEntry) {
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Display the profile picture with circular crop.
+            // Displays the profile picture
             Image(
                 painter = painterResource(id = entry.profilePictureResId),
                 contentDescription = "Profile Picture for ${entry.name}",
@@ -138,7 +168,7 @@ fun LeaderboardItem(entry: LeaderboardEntry) {
             )
             Spacer(Modifier.width(10.dp))
 
-            // Display the player's name.
+            // Display the player's name
             Text(
                 entry.name,
                 style = MaterialTheme.typography.bodyLarge,
@@ -148,7 +178,7 @@ fun LeaderboardItem(entry: LeaderboardEntry) {
 
             Spacer(Modifier.width(16.dp))
 
-            // Display the player's score.
+            // Display the player's score
             Text(
                 entry.score.toString(),
                 color = Color(0xFF000000),
@@ -156,3 +186,4 @@ fun LeaderboardItem(entry: LeaderboardEntry) {
         }
     }
 }
+
