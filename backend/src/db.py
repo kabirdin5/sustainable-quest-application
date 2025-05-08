@@ -127,7 +127,7 @@ def update_user_points_on_submission(user_id, points_awarded):
     """
 
     return users.update_one(
-        {"_id": user_id},
+        {"_id": ObjectId(user_id)},
         {
             "$inc": {                       # increments the specified fields by the given values
                 "points": points_awarded,
