@@ -1,11 +1,11 @@
-| **Criteria**                                 | **Where to Find It (File Paths, Links, or Explanations)**                                                                                                                                     |
-|---------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **Team Standards: Cohesion**                | (your text here)                                                                                                                                                                              |
-| **Team Standards: Documentation**           | (your text here)                                                                                                                                                                              |
-| **Team Standards: Version Control Workflow**| (your text here)                                                                                                                                                                              |
-| **Design & Structure**                      | (your text here)                                                                                                                                                                              |
-| **GUI: Clever and Interesting Design**      | (your text here)                                                                                                                                                                              |
-| **Testing Documentation**                   | (your text here)                                                                                                                                                                              |
+| **Criteria**                                 | **Where to Find It (File Paths, Links, or Explanations)**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+|---------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Team Standards: Cohesion**                | (your text here)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| **Team Standards: Documentation**           | (your text here)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| **Team Standards: Version Control Workflow**| (your text here)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| **Design & Structure**                      | (your text here)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| **GUI: Clever and Interesting Design**      | (your text here)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| **Testing Documentation**                   | Scroll to bottom of README                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | **Functionality and Features**              | Frontend:<br>Google Maps API & location tracking → `mobile/app/src/main/java/com/example/csc2033androidapp/MapSection.kt`<br>Ktor HTTP Client → `mobile/app/src/main/java/com/example/csc2033androidapp/AuthenticationService.kt`<br>JSON → `mobile/app/src/main/java/com/example/csc2033androidapp/AuthenticationService.kt`, `mobile/app/src/main/java/com/example/csc2033androidapp/VideoUploadService.kt`<br>Gamification → `mobile/app/src/main/java/com/example/csc2033androidapp/LeaderboardSection.kt`, `mobile/app/src/main/java/com/example/csc2033androidapp/ProfileSection.kt`<br>Heatmap Functionality → `mobile/app/src/main/java/com/example/csc2033androidapp/MapSection.kt`, `mobile/app/src/main/java/com/example/csc2033androidapp/HeatmapUtils.kt`, `mobile/app/src/main/java/com/example/csc2033androidapp/HeatmapService.kt`, `mobile/app/src/main/java/com/example/csc2033androidapp/HeatmapData.kt`<br>Edit Map Style → `mobile/app/src/main/java/com/example/csc2033androidapp/MapSection.kt`<br>Android CameraX API → `mobile/app/src/main/java/com/example/csc2033androidapp/CameraSection.kt` |
 
           
@@ -218,9 +218,50 @@ This file (mobile/app/src/main/java/com/example/csc2033androidapp/VideoUploadSer
 
 ---
 
+# Testing Documentation
+## 🧪 API Testing with Postman
+
+You can test the Trash Rush backend endpoints using the included Postman collection.
+
+### 📥 Importing the Postman Collection
+
+1. Open the **Postman app** (desktop or web version).
+2. Go to the **"Collections"** tab.
+3. Click **"Import"** in the top left.
+4. Select **"Upload Files"** and choose the file:
+   ```
+   TrashRush_EC2_API_Collection.postman_collection.json
+   ```
+   This json file can be found within `backend/tests`
+5. The collection will appear in your sidebar under **"Collections"**.
+
+---
+
+### Using the Collection
+
+Each route in the collection includes the correct:
+- HTTP method (`GET`, `POST`)
+- Headers (e.g., `Content-Type: application/json`)
+- Body (JSON or form-data)
+- EC2 base URL:  
+  `http://ec2-54-165-7-140.compute-1.amazonaws.com/`
+
+---
+
+### Notes
+
+- For the `/validate` endpoint, you must **manually upload a video file** when sending the request.
+- Make sure the `user_id` used in the collection exists in your database.
+
+
+
+
+
 ## Pytest-Based Unit Testing
 
 Comprehensive unit tests have been written using `pytest` to verify the core functionality of the backend.
+
+Unit tests can be found within `backend/tests`
 
 ### Test Coverage
 
@@ -259,6 +300,50 @@ To ensure tests are fast and deterministic, external dependencies are mocked:
 
 ### Location of Tests
 
+## Bash Script: Backend API Route Integration Testing
+
+This script (`backend/scripts/test_routes.sh`) provides a quick way to manually test the core API routes of the Trash Rush backend using `curl`.
+
+### 📁 File Location  
+`backend/scripts/test_routes.sh`
+
+### ✅ What It Does  
+The script sends test requests to the following API endpoints:
+
+- `POST /register` – Creates a test user.  
+- `POST /login` – Logs in using the test user's credentials.  
+- `GET /user/<user_id>` – Retrieves user profile information.  
+- `POST /trashtypes` – Adds a new trash type (admin route).  
+- `GET /trashtypes` – Fetches all trash types.  
+- `GET /leaderboard` – Retrieves the current leaderboard.  
+- `GET /heatmap` – Fetches validated heatmap data.  
+- `POST /validate` – Uploads and validates a sample litter disposal video.  
+
+### How to Run  
+
+Make sure your backend server is running and MongoDB is active. Then in your terminal, run:
+
+```bash
+
+pwd # Make sure this outputs ~/PycharmProjects/CSC2033_Team15_24-25/
+chmod +x test_routes.sh  
+./test_routes.sh
+```
+### ⚠️ Requirements
+
+Replace the hardcoded user_id and video file path (backend/tests/picking_up_litter.mp4) with valid values for your local environment.
+
+Ensure your backend server is hosted at the correct BASE_URL. Update the script if needed.
+
+A test video file must be available at the specified path for the /validate request.
+
+### Output
+Each section of the script will output the raw JSON response from the server for debugging and verification purposes.
+
+The script sends a POST request to all routes with form-data and a local .mp4 file
+Note: Ensure that the file path in the .bat script points to an existing .mp4 file on your machine.
+
+For more details on request/response formats, see the backend source code in `backend/src/app.py`.
 
 ### Manual Testing (Windows Batch Script)
 Description: A .bat script has been added for quick manual testing of the routes using curl.
@@ -277,10 +362,6 @@ cd backend/scripts
 test_validate_video.bat
 ```
 
-The script sends a POST request to all routes with form-data and a local .mp4 file
-Note: Ensure that the file path in the .bat script points to an existing .mp4 file on your machine.
-
-For more details on request/response formats, see the backend source code in `backend/src/app.py`.
 
 # Map UI Tests
 

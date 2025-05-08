@@ -15,7 +15,7 @@ curl -X POST "$BASE_URL/login" \
 echo
 
 echo "Testing /user/<user_id>"
-curl "$BASE_URL/user/681a5d7e7b1363b9ef2cf910"
+curl "$BASE_URL/user/681cda5a297a1719208e12e9"
 echo
 
 echo "Testing /trashtypes (POST)"
@@ -39,7 +39,7 @@ echo
 echo "Testing /validate"
 curl -X POST "$BASE_URL/validate" \
   -F "video=@backend/tests/picking_up_litter.mp4" \
-  -F "user_id=6813f8bd2c622ef31ea2f801" \
+  -F "user_id=681cda5a297a1719208e12e9" \
   -F "video_length=12" \
   -F "video_format=mp4" \
   -F "video_timestamp=2025-05-01T10:30:00Z" \

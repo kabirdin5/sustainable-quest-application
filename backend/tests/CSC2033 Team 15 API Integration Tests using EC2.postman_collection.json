@@ -1,0 +1,218 @@
+{
+	"info": {
+		"_postman_id": "ebbebeff-9776-4289-a988-bd6a302648b6",
+		"name": "CSC2033 Team 15 API Integration Tests using EC2",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "44411810",
+		"_collection_link": "https://mouadmhannee.postman.co/workspace/Mouad-Mhannee's-Workspace~3672c723-dc90-43a8-84ed-020290a06474/collection/44411810-ebbebeff-9776-4289-a988-bd6a302648b6?action=share&source=collection_link&creator=44411810"
+	},
+	"item": [
+		{
+			"name": "Register User",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"username\": \"testuser\", \"email\": \"testuser@example.com\", \"password\": \"password123\"}"
+				},
+				"url": {
+					"raw": "ec2-54-165-7-140.compute-1.amazonaws.com/register",
+					"host": [
+						"ec2-54-165-7-140",
+						"compute-1",
+						"amazonaws",
+						"com"
+					],
+					"path": [
+						"register"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Login User",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"usernameEmail\": \"testuser@example.com\", \"password\": \"password123\"}"
+				},
+				"url": {
+					"raw": "ec2-54-165-7-140.compute-1.amazonaws.com/login",
+					"host": [
+						"ec2-54-165-7-140",
+						"compute-1",
+						"amazonaws",
+						"com"
+					],
+					"path": [
+						"login"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Create Trash Type",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\"trashType\": \"Plastic bottle\", \"pointReward\": 5}"
+				},
+				"url": {
+					"raw": "ec2-54-165-7-140.compute-1.amazonaws.com/trashtypes",
+					"host": [
+						"ec2-54-165-7-140",
+						"compute-1",
+						"amazonaws",
+						"com"
+					],
+					"path": [
+						"trashtypes"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Trash Types",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "ec2-54-165-7-140.compute-1.amazonaws.com/trashtypes",
+					"host": [
+						"ec2-54-165-7-140",
+						"compute-1",
+						"amazonaws",
+						"com"
+					],
+					"path": [
+						"trashtypes"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Leaderboard",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "ec2-54-165-7-140.compute-1.amazonaws.com/leaderboard",
+					"host": [
+						"ec2-54-165-7-140",
+						"compute-1",
+						"amazonaws",
+						"com"
+					],
+					"path": [
+						"leaderboard"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Heatmap",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "ec2-54-165-7-140.compute-1.amazonaws.com/heatmap",
+					"host": [
+						"ec2-54-165-7-140",
+						"compute-1",
+						"amazonaws",
+						"com"
+					],
+					"path": [
+						"heatmap"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Validate Video (Manual File Upload Required)",
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "formdata",
+					"formdata": [
+						{
+							"key": "video",
+							"type": "file",
+							"src": "postman-cloud:///1f02c554-ea7f-4dc0-bd08-616b0cf624ba"
+						},
+						{
+							"key": "user_id",
+							"value": "6813f8bd2c622ef31ea2f801",
+							"type": "text"
+						},
+						{
+							"key": "video_length",
+							"value": "12",
+							"type": "text"
+						},
+						{
+							"key": "video_format",
+							"value": "mp4",
+							"type": "text"
+						},
+						{
+							"key": "video_timestamp",
+							"value": "2025-05-01T10:30:00Z",
+							"type": "text"
+						},
+						{
+							"key": "latitude",
+							"value": "54.97",
+							"type": "text"
+						},
+						{
+							"key": "longitude",
+							"value": "-1.61",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "ec2-54-165-7-140.compute-1.amazonaws.com/validate",
+					"host": [
+						"ec2-54-165-7-140",
+						"compute-1",
+						"amazonaws",
+						"com"
+					],
+					"path": [
+						"validate"
+					]
+				}
+			},
+			"response": []
+		}
+	]
+}
