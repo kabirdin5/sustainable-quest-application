@@ -20,7 +20,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val navController = rememberNavController()
-            NavHost(navController = navController, startDestination = Routes.startingScreen, builder = {
+            NavHost(navController = navController, startDestination = Routes.mapScreen, builder = {
                 composable(Routes.startingScreen) {
                     StartingScreen(navController)
                 }
@@ -41,6 +41,9 @@ class MainActivity : ComponentActivity() {
                 }
                 composable(Routes.editProfileScreen) {
                     EditProfileScreen(navController)
+                }
+                composable(Routes.informationScreen) {
+                    InformationScreen(navController)
                 }
             }
             )
