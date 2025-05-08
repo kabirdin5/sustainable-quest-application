@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -20,8 +22,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavHostController
 import io.ktor.client.call.*
 import io.ktor.client.request.get
@@ -83,6 +87,27 @@ fun AdminScreen(navController: NavHostController) {
             tonalElevation = 2.dp,
         ) {
             Column(Modifier.padding(12.dp)) {
+
+                Spacer(modifier = Modifier.height(30.dp))
+
+                Button(
+                    onClick = {
+                        navController.popBackStack()
+                    },
+                    contentPadding = PaddingValues(0.dp),
+                    modifier = Modifier
+                        .width(80.dp)
+                        .height(30.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Color(0x7E1D3849),
+                        contentColor = Color.White
+                    )
+                ) {
+                    Text(
+                        text = "Return",
+                        style = TextStyle(fontSize = 18.sp)
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(30.dp))
 
