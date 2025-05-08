@@ -29,8 +29,8 @@ class UserModel(BaseModel):
     totalCompletedTasks: int = 0
     points: int = 0
     dailyStreak: int = 0
-    profilePic: Optional[str] = None
-    mapStyle: Optional[str] = None
+    profilePic: Optional[str] = 'profile_icon.png'
+    mapStyle: Optional[str] = 'map_style_original.json'
     registrationDate: Optional[datetime] = None
 
 class TrashTypeModel(BaseModel):
