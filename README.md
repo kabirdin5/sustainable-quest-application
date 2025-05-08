@@ -108,6 +108,116 @@ Below are the available backend API routes for the Trash Rush application:
 
 ---
 
+## Front-End Services
+### Authentication Service
+
+This file (mobile/app/src/main/java/com/example/csc2033androidapp/AuthenticationService.kt) provides functions for user registration and login using the Ktor HTTP client. It defines data models for the registration request and response, manages the current user session, and configures the HTTP client with JSON serialization.
+
+### HTTP Client Configuration
+
+- Uses the `OkHttp` engine.
+- Installs the `ContentNegotiation` plugin with JSON support to ignore unknown keys.
+- The client is used for sending registration and login HTTP POST requests.
+
+### Data Models
+
+### UserRegistration
+
+- **Properties:**
+  - `username` (String): The user's chosen username.
+  - `email` (String): The user's email address.
+  - `password` (String): The user's password.
+  - `role` (String): Defaults to `"user"`.
+  - `totalCompletedTasks` (Int): Defaults to `0`.
+  - `points` (Int): Defaults to `0`.
+  - `dailyStreak` (Int): Defaults to `0`.
+  - `profilePic` (String?): Optional profile picture URL.
+  - `registrationDate` (String?): Optional registration date.
+
+### RegistrationResponse
+
+- **Properties:**
+  - `message` (String?): Message returned from the registration endpoint.
+  - `error` (String?): Error message if registration fails.
+
+### UserManager Object
+
+- Maintains the state of the currently logged in user's ID.
+- Accessible for use by other parts of the application.
+
+### Functions
+
+### registerUser
+
+- **Parameters:**
+  - `username` (String)
+  - `email` (String)
+  - `password` (String)
+- **Returns:** A `Pair<Boolean, String>` where:
+  - `true` indicates registration success.
+  - `false` indicates failure along with an associated message.
+- **Behaviour:**
+  - Constructs a `UserRegistration` object.
+  - Sends a POST request to the registration endpoint.
+  - Returns a success message if the response status is `HTTP 201` (Created), otherwise returns an error message.
+
+### loginUser
+
+- **Parameters:**
+  - `usernameEmail` (String): Can be either a username or email.
+  - `password` (String)
+- **Returns:** `Boolean` value:
+  - `true` if login is successful.
+  - `false` otherwise.
+- **Behaviour:**
+  - Sends a POST request to the login endpoint.
+  - Expects a JSON response containing a `user_id` field.
+  - Stores the user ID in `UserManager` if successful.
+ 
+## Video Upload Service
+
+This file (mobile/app/src/main/java/com/example/csc2033androidapp/VideoUploadService.kt) contains the logic for uploading videos to the backend server. It defines the `VideoUploader` class, which is responsible for constructing and sending a multipart/form-data HTTP POST request with video metadata and the video file itself.
+
+## VideoUploader Class
+
+- Uses an asynchronous coroutine to perform network operations on the IO dispatcher.
+- Maintains error handling via try/catch blocks.
+- Utilizes Android’s `MediaMetadataRetriever` to extract video duration.
+
+### suspend fun uploadVideo
+
+- **Parameters:**
+  - `videoFile` (File): The video to be uploaded.
+  - `userId` (String): The identifier of the current user.
+  - `currentLocation` (Location?): Optional current location data.
+  - `onUploadComplete` ((ValidationResult) -> Unit): A callback function that receives the validation result.
+- **Behavior:**
+  - Configures an HTTP connection to send multipart form data.
+  - Assembles form fields including user ID, video length, format, timestamp, and optionally geolocation.
+  - Writes the video file to the request body.
+  - Processes and parses the server response into a `ValidationResult`.
+  - Delivers the result on the Main dispatcher to update the UI.
+
+### private fun getVideoLength
+
+- **Parameters:**
+  - `videoFile` (File): The video file from which duration is extracted.
+- **Behavior:**
+  - Uses `MediaMetadataRetriever` to extract and return the video duration in milliseconds.
+  - Returns 0 if extraction fails due to an exception.
+
+### Error Handling and Logging
+
+- Network errors and JSON parsing issues are caught and logged.
+- In case of errors, a failed `ValidationResult` is returned to the callback.
+
+### Async Programming
+
+- Network upload runs on the IO dispatcher to keep the UI responsive.
+- UI-related operations are switched back to the Main dispatcher using `withContext`.
+
+---
+
 ## Pytest-Based Unit Testing
 
 Comprehensive unit tests have been written using `pytest` to verify the core functionality of the backend.
@@ -175,7 +285,7 @@ For more details on request/response formats, see the backend source code in `ba
 
 # Map UI Tests
 
-This directory contains Espresso and Compose UI tests for the Map section of the Trash Rush application.
+This directory (mobile/app/src/androidTest) contains Espresso and Compose UI tests for the Map section of the Trash Rush application.
 
 ## Test Structure
 
