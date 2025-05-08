@@ -1,6 +1,6 @@
 #!/bin/bash
 
-BASE_URL="http://ec2-98-82-3-82.compute-1.amazonaws.com"
+BASE_URL="http://ec2-54-165-7-140.compute-1.amazonaws.com/"
 
 echo "Testing /register"
 curl -X POST "$BASE_URL/register" \
