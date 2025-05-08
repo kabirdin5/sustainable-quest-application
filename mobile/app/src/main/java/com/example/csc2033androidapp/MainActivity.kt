@@ -42,6 +42,12 @@ class MainActivity : ComponentActivity() {
                 composable(Routes.editProfileScreen) {
                     EditProfileScreen(navController)
                 }
+                composable(Routes.informationScreen) {
+                    InformationScreen(navController)
+                }
+                composable(Routes.adminScreen) {
+                    AdminScreen(navController)
+                }
             }
             )
         }

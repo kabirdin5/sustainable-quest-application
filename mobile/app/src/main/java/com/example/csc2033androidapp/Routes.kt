@@ -8,4 +8,6 @@ object Routes {
     var cameraScreen = "camera_screen"
     var editMapScreen = "edit_map_screen"
     var editProfileScreen = "edit_profile_screen"
+    var informationScreen = "information_screen"
+    var adminScreen = "admin_screen"
 }

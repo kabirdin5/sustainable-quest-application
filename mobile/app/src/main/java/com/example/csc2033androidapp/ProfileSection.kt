@@ -6,6 +6,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -24,6 +25,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -112,36 +114,53 @@ fun ProfileScreen(navController: NavController) {
         }
     }
 
-
     // ----------- UI SECTION ------------
     Column(
         Modifier
             .fillMaxSize()
-            .background(Color(0xFF87CEEB)) // Set background to sky blue
+            .background(Color(0xFF87CEEB)) // Sets background to sky blue
             .padding(20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Top,
     ) {
-        // Display the user's name at the top
-        Text(
-            profileName,
-            modifier = Modifier.padding(top = 20.dp),
-            style = MaterialTheme.typography.headlineSmall.copy(
-                fontSize = 37.sp,
-                fontWeight = FontWeight.Bold
-            )
-        )
-
-        Spacer(modifier = Modifier.height(20.dp))
-
-        // User profile picture
-        Image(
-            painter = painterResource(id = ProfilePictureState.currentPicture),
-            contentDescription = "Profile Picture",
+        Row(
             modifier = Modifier
-                .size(250.dp)
-                .clip(RoundedCornerShape(50.dp)) // Rounded edges for a circular effect
-        )
+                .fillMaxWidth()
+                .offset(x=(-35).dp, y=(-37).dp),
+            horizontalArrangement = Arrangement.Absolute.Left
+        ) {
+            IconButton(
+                onClick = {
+                    navController.navigate(Routes.informationScreen)
+                }
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.info_icon),
+                    contentDescription = "Information Icon"
+                )
+            }
+        }
+
+            // Display the user's name at the top
+            Text(
+                profileName,
+                modifier = Modifier.offset(y=(-50).dp),
+                style = MaterialTheme.typography.headlineSmall.copy(
+                    fontSize = 37.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            )
+
+            //Spacer(modifier = Modifier.height(10.dp))
+
+            // User profile picture
+            Image(
+                painter = painterResource(id = ProfilePictureState.currentPicture),
+                contentDescription = "Profile Picture",
+                modifier = Modifier
+                    .size(225.dp)
+                    .clip(RoundedCornerShape(50.dp)) // Rounded edges for a circular effect
+            )
 
         Spacer(modifier = Modifier.height(10.dp))
 
@@ -178,7 +197,7 @@ fun ProfileScreen(navController: NavController) {
                 },
                 contentPadding = PaddingValues(0.dp),
                 modifier = Modifier
-                    .width(130.dp)
+                    .width(80.dp)
                     .height(40.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0x7E1D3849), // Transparent dark blue
@@ -186,7 +205,7 @@ fun ProfileScreen(navController: NavController) {
                 )
             ) {
                 Text(
-                    text = "Edit Profile Picture",
+                    text = "Edit Profile",
                     style = TextStyle(fontSize = 15.sp)
                 )
             }
