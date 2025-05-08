@@ -219,11 +219,13 @@ This file (mobile/app/src/main/java/com/example/csc2033androidapp/VideoUploadSer
 ---
 
 # Testing Documentation
-## 🧪 API Testing with Postman
+There is an associated test table in `backend/tests/Testing_Table.pdf`
+
+## API Testing with Postman
 
 You can test the Trash Rush backend endpoints using the included Postman collection.
 
-### 📥 Importing the Postman Collection
+### Importing the Postman Collection
 
 1. Open the **Postman app** (desktop or web version).
 2. Go to the **"Collections"** tab.
@@ -304,10 +306,10 @@ To ensure tests are fast and deterministic, external dependencies are mocked:
 
 This script (`backend/scripts/test_routes.sh`) provides a quick way to manually test the core API routes of the Trash Rush backend using `curl`.
 
-### 📁 File Location  
+### File Location  
 `backend/scripts/test_routes.sh`
 
-### ✅ What It Does  
+### What It Does  
 The script sends test requests to the following API endpoints:
 
 - `POST /register` – Creates a test user.  
@@ -329,7 +331,7 @@ pwd # Make sure this outputs ~/PycharmProjects/CSC2033_Team15_24-25/
 chmod +x test_routes.sh  
 ./test_routes.sh
 ```
-### ⚠️ Requirements
+### Requirements
 
 Replace the hardcoded user_id and video file path (backend/tests/picking_up_litter.mp4) with valid values for your local environment.
 
