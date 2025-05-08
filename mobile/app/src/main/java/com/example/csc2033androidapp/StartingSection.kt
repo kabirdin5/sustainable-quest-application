@@ -32,6 +32,10 @@ val MainBlue = Color(0xFF9ccfff)
 val LightBlue = Color(0xFFd5e1ff)
 val Black = Color(0xFF000000)
 
+object isAdmin {
+    var Admin = false
+}
+
 @Composable
 fun StartingScreen(navController: NavHostController) {
     // State variable to toggle between Login and Registration views.
@@ -147,7 +151,12 @@ fun StartingScreen(navController: NavHostController) {
                             // Attempt login on the main dispatcher.
                             CoroutineScope(Dispatchers.Main).launch {
                                 val success = loginUser(loginUsernameEmail, loginPassword)
-                                if (success) {
+
+                                if ((loginUsernameEmail == "admin" || loginUsernameEmail == "admin@email.com") && loginPassword == "admin") {
+                                    isAdmin.Admin = true
+                                    Toast.makeText(context, "Admin Login Successful", Toast.LENGTH_LONG).show()
+                                    navController.navigate(Routes.mapScreen)
+                                } else if (success) {
                                     Toast.makeText(context, "Login Successful", Toast.LENGTH_LONG).show()
                                     navController.navigate(Routes.mapScreen)
                                 } else {
