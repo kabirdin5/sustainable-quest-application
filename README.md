@@ -1,31 +1,13 @@
-| **Criteria** | **Where to Find It (File Paths, Links, or Explanations)**                                    
-|--------------|-------------------------------------------------------------------------------------------------------------------                                
-| **Team Standards: Cohesion**                 | (your text here)                                             
-| **Team Standards: Documentation**            | (your text here)                                             
-| **Team Standards: Version Control Workflow** | (your text here)                                             
-| **Design & Structure**                       | (your text here)                                             
-| **GUI: Clever and Interesting Design**       | (your text here)                                        
-| **Testing Documentation**                    | (your text here)          
-| **Functionality and Features**               | Frontend: 
-                                               | Google maps API & location tracking -> 
-                                               | mobile/app/src/main/java/com/example/csc2033androidapp/MapSection.kt
-                                               | Ktor HTTP Client -> 
-                                               | mobile/app/src/main/java/com/example/csc2033androidapp/AuthenticationService.kt
-                                               | JSON ->  
-                                               | mobile/app/src/main/java/com/example/csc2033androidapp/AuthenticationService.kt
-                                               | mobile/app/src/main/java/com/example/csc2033androidapp/VideoUploadService.kt
-                                               | Gamification -> 
-                                               | mobile/app/src/main/java/com/example/csc2033androidapp/LeaderboardSection.kt
-                                               | mobile/app/src/main/java/com/example/csc2033androidapp/ProfileSection.kt
-                                               | Heatmap Functionality -> 
-                                               | mobile/app/src/main/java/com/example/csc2033androidapp/MapSection.kt
-                                               | mobile/app/src/main/java/com/example/csc2033androidapp/HeatmapUtils.kt
-                                               | mobile/app/src/main/java/com/example/csc2033androidapp/HeatmapService.kt
-                                               | mobile/app/src/main/java/com/example/csc2033androidapp/HeatmapData.kt
-                                               | Edit Map Style ->
-                                               | mobile/app/src/main/java/com/example/csc2033androidapp/MapSection.kt
-                                               | Android CameraX API ->
-                                               | mobile/app/src/main/java/com/example/csc2033androidapp/CameraSection.kt
+| **Criteria**                                 | **Where to Find It (File Paths, Links, or Explanations)**                                                                                                                                     |
+|---------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **Team Standards: Cohesion**                | (your text here)                                                                                                                                                                              |
+| **Team Standards: Documentation**           | (your text here)                                                                                                                                                                              |
+| **Team Standards: Version Control Workflow**| (your text here)                                                                                                                                                                              |
+| **Design & Structure**                      | (your text here)                                                                                                                                                                              |
+| **GUI: Clever and Interesting Design**      | (your text here)                                                                                                                                                                              |
+| **Testing Documentation**                   | (your text here)                                                                                                                                                                              |
+| **Functionality and Features**              | Frontend:<br>Google Maps API & location tracking → `mobile/app/src/main/java/com/example/csc2033androidapp/MapSection.kt`<br>Ktor HTTP Client → `mobile/app/src/main/java/com/example/csc2033androidapp/AuthenticationService.kt`<br>JSON → `mobile/app/src/main/java/com/example/csc2033androidapp/AuthenticationService.kt`, `VideoUploadService.kt`<br>Gamification → `LeaderboardSection.kt`, `ProfileSection.kt`<br>Heatmap Functionality → `MapSection.kt`, `HeatmapUtils.kt`, `HeatmapService.kt`, `HeatmapData.kt`<br>Edit Map Style → `MapSection.kt`<br>Android CameraX API → `CameraSection.kt` |
+
           
 
 
