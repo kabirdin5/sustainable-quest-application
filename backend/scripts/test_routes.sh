@@ -15,7 +15,7 @@ curl -X POST "$BASE_URL/login" \
 echo
 
 echo "Testing /user/<user_id>"
-curl "$BASE_URL/user/681cda5a297a1719208e12e9"
+curl "$BASE_URL/user/681d3337516aac926b9a0050"
 echo
 
 echo "Testing /trashtypes (POST)"

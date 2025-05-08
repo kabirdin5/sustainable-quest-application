@@ -358,14 +358,15 @@ Ensure MongoDB is running
 
 Open terminal and run:
 ```
-cd backend/scripts
-test_validate_video.bat
+test_routes.bat
 ```
 
 
 # Map UI Tests
 
-This directory (mobile/app/src/androidTest) contains Espresso and Compose UI tests for the Map section of the Trash Rush application.
+This directory `mobile/app/src/androidTest/java/com/example/csc2033androidapp` contains Espresso and Compose UI tests for the Map section of the Trash Rush application.
+
+![img.png](img.png)
 
 ## Test Structure
 
