@@ -444,7 +444,9 @@ Ensures all commits and pull requests to the `main` branch meet code quality, fu
 #### Key Steps:
 
 1. **Secrets Check**  
-   Verifies that required API keys and credentials are provided (e.g., `GEMINI_API_KEY`, `DOCKER_USERNAME`, `DOCKER_PASSWORD`).
+   All Secrets are stored in the GitHub Repo Secrets.
+
+    Verifies that required API keys and credentials are provided (e.g., `GEMINI_API_KEY`, `DOCKER_USERNAME`, `DOCKER_PASSWORD`).
 
 2. **Docker Compose Build & Health Check**  
    - Builds and launches the backend stack (app, MongoDB) via `docker-compose`.  
