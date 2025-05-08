@@ -18,7 +18,7 @@ class HeatmapService {
      */
     suspend fun fetchHeatmapData(): List<HeatmapData> {
         return try {
-            val response = httpClient.get("http://ec2-98-82-3-82.compute-1.amazonaws.com/heatmap")
+            val response = httpClient.get("http://ec2-54-165-7-140.compute-1.amazonaws.com/heatmap")
             response.body<List<HeatmapData>>()
         } catch (e: Exception) {
             Log.e("HeatmapService", "Failed to fetch heatmap data", e)

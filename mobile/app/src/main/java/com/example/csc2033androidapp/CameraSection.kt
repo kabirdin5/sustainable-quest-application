@@ -1,3 +1,4 @@
+// Kotlin
 package com.example.csc2033androidapp
 
 import android.Manifest
@@ -31,18 +32,27 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -67,16 +77,23 @@ import androidx.navigation.NavHostController
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
+import java.io.FileOutputStream
 
+// Utility function to retrieve the length of a video file in milliseconds
 fun getVideoLength(context: android.content.Context, videoFile: File): Long {
     val retriever = MediaMetadataRetriever()
+    // Set the data source from the video file URI
     retriever.setDataSource(context, Uri.fromFile(videoFile))
+    // Retrieve the video duration metadata
     val durationStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
     val duration = durationStr?.toLongOrNull() ?: 0L
     retriever.release()
+    // Return duration in milliseconds
     return duration
 }
 
+// Composable function for the Camera Screen.
+// This function handles camera permissions, video recording, and uploading.
 @RequiresApi(Build.VERSION_CODES.O)
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
@@ -86,6 +103,7 @@ fun CameraScreen(navController: NavHostController) {
     val coroutineScope = rememberCoroutineScope()
     val videoUploader = remember { VideoUploader(context) }
 
+    // State variables for UI control.
     var showReminderDialog by remember { mutableStateOf(true) }
     var hasCameraPermission by remember { mutableStateOf(false) }
     var hasAudioPermission by remember { mutableStateOf(false) }
@@ -100,11 +118,12 @@ fun CameraScreen(navController: NavHostController) {
     var currentLocation by remember { mutableStateOf<Location?>(null) }
     var progress by remember { mutableFloatStateOf(0f) }
 
-    // Popup state variables
+    // Popup state variables for upload success or failure messages.
     var showPopup by remember { mutableStateOf(false) }
     var popupTitle by remember { mutableStateOf("") }
     var popupMessage by remember { mutableStateOf("") }
 
+    // Launcher for requesting multiple permissions (camera and audio).
     val multiplePermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions(),
         onResult = { permissions ->
@@ -113,6 +132,7 @@ fun CameraScreen(navController: NavHostController) {
         }
     )
 
+    // Launch permission request on first composition.
     LaunchedEffect(true) {
         multiplePermissionLauncher.launch(
             arrayOf(
@@ -122,6 +142,7 @@ fun CameraScreen(navController: NavHostController) {
         )
     }
 
+    // Update progress for recording indicator during ongoing recording.
     LaunchedEffect(showRecordingIndicator, currentRecording) {
         if (showRecordingIndicator || currentRecording != null) {
             while (showRecordingIndicator || currentRecording != null) {
@@ -134,8 +155,10 @@ fun CameraScreen(navController: NavHostController) {
         }
     }
 
+    // Only show camera preview and controls if permissions are granted.
     if (hasCameraPermission && hasAudioPermission) {
         Box(modifier = Modifier.fillMaxSize()) {
+            // Show a reminder dialog before recording.
             if (showReminderDialog) {
                 AlertDialog(
                     onDismissRequest = { },
@@ -149,19 +172,22 @@ fun CameraScreen(navController: NavHostController) {
                 )
             }
 
-            // Camera Preview
+            // Display the camera preview using AndroidView with PreviewView.
             androidx.compose.ui.viewinterop.AndroidView(
                 modifier = Modifier.fillMaxSize(),
                 factory = { ctx ->
                     PreviewView(ctx).also { previewView ->
+                        // Configure preview view settings.
                         previewView.scaleType = PreviewView.ScaleType.FILL_CENTER
                         previewView.isClickable = false
                         val cameraProviderFuture = ProcessCameraProvider.getInstance(ctx)
                         cameraProviderFuture.addListener({
                             val cameraProvider = cameraProviderFuture.get()
+                            // Build camera preview use case.
                             val preview = Preview.Builder().build().apply {
                                 setSurfaceProvider(previewView.surfaceProvider)
                             }
+                            // Build recorder and video capture use case.
                             val recorder = Recorder.Builder()
                                 .setQualitySelector(QualitySelector.from(Quality.HIGHEST))
                                 .build()
@@ -183,7 +209,7 @@ fun CameraScreen(navController: NavHostController) {
                 }
             )
 
-            // Back Button
+            // Back Button to return to the map screen.
             Button(
                 modifier = Modifier
                     .align(Alignment.TopStart)
@@ -194,7 +220,28 @@ fun CameraScreen(navController: NavHostController) {
                 Text("Back to Map")
             }
 
-            // Recording Button
+            // Test Video Button to load a test video from resources.
+            IconButton(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(16.dp)
+                    .zIndex(3f),
+                onClick = {
+                    // Copy test video from raw resources to cache directory.
+                    val inputStream = context.resources.openRawResource(R.raw.test_video)
+                    val tempFile = File(context.cacheDir, "test_video.mp4")
+                    inputStream.use { input ->
+                        FileOutputStream(tempFile).use { output ->
+                            input.copyTo(output)
+                        }
+                    }
+                    recordedVideoFile = tempFile
+                }
+            ) {
+                Icon(Icons.Filled.Build, contentDescription = "Test Video")
+            }
+
+            // Recording Button - shows when no video has been recorded.
             if (recordedVideoFile == null) {
                 Box(
                     modifier = Modifier
@@ -203,6 +250,7 @@ fun CameraScreen(navController: NavHostController) {
                         .size(80.dp),
                     contentAlignment = Alignment.Center
                 ) {
+                    // Draw circular progress indicator around the recording button.
                     Canvas(modifier = Modifier.matchParentSize()) {
                         drawArc(
                             color = Color.LightGray,
@@ -219,6 +267,7 @@ fun CameraScreen(navController: NavHostController) {
                             style = Stroke(width = 8.dp.toPx(), cap = StrokeCap.Round)
                         )
                     }
+                    // Circular button changes appearance when recording.
                     Box(
                         modifier = Modifier
                             .size(60.dp)
@@ -231,6 +280,7 @@ fun CameraScreen(navController: NavHostController) {
                             )
                             .pointerInteropFilter { motionEvent ->
                                 when (motionEvent.action) {
+                                    // Start recording when button is pressed down.
                                     MotionEvent.ACTION_DOWN -> {
                                         recordingStartTime = System.currentTimeMillis()
                                         videoCapture?.let { vc ->
@@ -247,10 +297,11 @@ fun CameraScreen(navController: NavHostController) {
                                                                 showRecordingIndicator = false
                                                                 currentRecording = null
                                                                 if (event.hasError()) {
-                                                                    // Handle error if needed
+                                                                    // Handle error if needed.
                                                                 } else if (videoFile.exists()) {
                                                                     val duration =
                                                                         System.currentTimeMillis() - recordingStartTime
+                                                                    // Delete video if recording is too short.
                                                                     if (duration < MIN_RECORDING_DURATION) {
                                                                         videoFile.delete()
                                                                     } else {
@@ -259,6 +310,7 @@ fun CameraScreen(navController: NavHostController) {
                                                                 }
                                                             }
                                                             is VideoRecordEvent.Status -> {
+                                                                // Automatically stop recording if max duration is reached.
                                                                 val duration =
                                                                     System.currentTimeMillis() - recordingStartTime
                                                                 if (duration >= MAX_RECORDING_DURATION) {
@@ -274,6 +326,7 @@ fun CameraScreen(navController: NavHostController) {
                                         showRecordingIndicator = true
                                         true
                                     }
+                                    // Stop recording when button is released.
                                     MotionEvent.ACTION_UP -> {
                                         currentRecording?.stop()
                                         currentRecording = null
@@ -291,7 +344,7 @@ fun CameraScreen(navController: NavHostController) {
                 }
             }
 
-            // Video Preview and Controls
+            // Show video preview and control buttons once a video is recorded.
             recordedVideoFile?.let { videoFile ->
                 if (videoFile.exists()) {
                     Box(
@@ -306,6 +359,7 @@ fun CameraScreen(navController: NavHostController) {
                                 .padding(16.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
+                            // Display recorded video within a Card.
                             androidx.compose.material3.Card(
                                 shape = RoundedCornerShape(24.dp),
                                 elevation = androidx.compose.material3.CardDefaults.cardElevation(12.dp),
@@ -313,6 +367,7 @@ fun CameraScreen(navController: NavHostController) {
                                     .fillMaxWidth(0.9f)
                                     .aspectRatio(9f / 16f)
                             ) {
+                                // Use AndroidView to play video with VideoView.
                                 androidx.compose.ui.viewinterop.AndroidView(
                                     modifier = Modifier.fillMaxSize(),
                                     factory = { ctx ->
@@ -326,11 +381,13 @@ fun CameraScreen(navController: NavHostController) {
                                     }
                                 )
                             }
+                            // Buttons for retaking or submitting the video.
                             Row(
                                 modifier = Modifier.padding(top = 24.dp),
                                 horizontalArrangement = Arrangement.spacedBy(16.dp)
                             ) {
                                 Button(onClick = {
+                                    // Delete the video and allow retake.
                                     if (videoFile.exists()) {
                                         videoFile.delete()
                                     }
@@ -345,12 +402,17 @@ fun CameraScreen(navController: NavHostController) {
                                             recordedVideoFile?.let { vf ->
                                                 videoUploader.uploadVideo(
                                                     videoFile = vf,
-                                                    userId = "user123",
+                                                    userId = UserManager.userId ?: "",
                                                     currentLocation = currentLocation
                                                 ) { result ->
                                                     recordedVideoFile = null
                                                     popupTitle = if (result.success) "Upload Successful" else "Upload Failed"
-                                                    popupMessage = result.message
+                                                    popupMessage = if (result.success && result.taskCompleted) {
+                                                        "You earned ${result.pointsAwarded} points for disposing of ${result.trashType}!"
+                                                    }
+                                                    else {
+                                                        result.message
+                                                    }
                                                     showPopup = true
                                                 }
                                             }
@@ -358,6 +420,7 @@ fun CameraScreen(navController: NavHostController) {
                                         }
                                     }
                                 ) {
+                                    // Show progress indicator while uploading.
                                     if (isUploading) {
                                         CircularProgressIndicator(
                                             modifier = Modifier.size(24.dp),
@@ -373,9 +436,9 @@ fun CameraScreen(navController: NavHostController) {
                 }
             }
 
-            // Custom Popup styled as a profile card
+            // Display custom popup as a profile card style if needed.
             if (showPopup) {
-                CustomPopupProfileStyle(
+                CustomPopup(
                     title = popupTitle,
                     message = popupMessage,
                     onDismiss = { showPopup = false }
@@ -385,8 +448,10 @@ fun CameraScreen(navController: NavHostController) {
     }
 }
 
+// Custom Popup styled as a profile card that displays the title and message.
+// A green check icon is shown if title is "Upload Successful"; otherwise, a red cross is shown.
 @Composable
-fun CustomPopupProfileStyle(
+fun CustomPopup(
     title: String,
     message: String,
     onDismiss: () -> Unit
@@ -398,6 +463,7 @@ fun CustomPopupProfileStyle(
             .clickable { onDismiss() },
         contentAlignment = Alignment.Center
     ) {
+        // Card container for the popup.
         androidx.compose.material3.Card(
             modifier = Modifier
                 .padding(24.dp)
@@ -412,14 +478,51 @@ fun CustomPopupProfileStyle(
                 modifier = Modifier.padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(text = title, style = androidx.compose.material3.MaterialTheme.typography.headlineSmall)
-                androidx.compose.foundation.layout.Spacer(modifier = Modifier.size(16.dp))
-                Text(text = message, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium)
-                androidx.compose.foundation.layout.Spacer(modifier = Modifier.size(24.dp))
-                Button(onClick = onDismiss,) {
+                // Row shows title with status icon (check or cross) beside it.
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.headlineSmall
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    if (title == "Upload Successful") {
+                        Icon(
+                            imageVector = Icons.Filled.Check,
+                            contentDescription = "Task Completed",
+                            tint = Color.Green,
+                            modifier = Modifier.size(27.dp)
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Filled.Close,
+                            contentDescription = "Task Not Completed",
+                            tint = Color.Red,
+                            modifier = Modifier.size(27.dp)
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.size(16.dp))
+                // Display the message.
+                Text(
+                    text = message,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Spacer(modifier = Modifier.size(24.dp))
+                // OK Button dismisses the popup.
+                Button(onClick = onDismiss) {
                     Text("OK")
                 }
             }
         }
     }
 }
+
+data class ValidationResult(
+    val success: Boolean,
+    val message: String,
+    val taskCompleted: Boolean,
+    val pointsAwarded: Int = 0,
+    val trashType: String = ""
+)

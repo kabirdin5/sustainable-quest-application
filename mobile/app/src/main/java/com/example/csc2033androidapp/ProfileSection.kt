@@ -86,6 +86,7 @@ fun ProfileScreen(navController: NavController) {
                 try {
                     // Perform a GET request to retrieve the user's profile
                     val response: HttpResponse = httpClient.get("http://ec2-98-82-3-82.compute-1.amazonaws.com/user/$userId")
+
                     val userProfile = response.body<UserProfile>()
 
                     // Update the UI state with fetched values

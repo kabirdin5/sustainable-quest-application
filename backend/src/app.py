@@ -11,12 +11,13 @@ from db import (
     insert_user,
     insert_trash_type,
     get_top_users,
-    get_approved_submissions,
     get_user_by_id,
     get_heatmap,
     insert_submission,
     update_user_points_on_submission,
-    trashtypes
+    trashtypes,
+    find_trash_type_by_name,
+    get_trash_types
 )
 import uuid
 import os
@@ -97,11 +98,8 @@ def validate_video_only():
         # Run validation
         result = validate_video_task(video_path)
 
-        trash_type_detected = AIOutput([
-            "From this video, pick only ONE most dominant trash type from this list: ['Drinks can', 'Plastic bottle', 'Glass bottle', 'Paper', 'Plastic bag', 'Food wrapper'].",
-            "Respond with only that one category name. Do not list multiple items. Do not explain."
-        ])
-        trash_type_detected = trash_type_detected.strip()
+        trash_type_detected = detect_dominant_trash_type(video_path)
+
 
         existing_trash_docs = list(trashtypes.find({}, {"trashType": 1, "pointReward": 1}))
         existing_trash_types = [doc["trashType"] for doc in existing_trash_docs]
@@ -110,14 +108,7 @@ def validate_video_only():
         if matched_trash_type:
             score = next(doc["pointReward"] for doc in existing_trash_docs if doc["trashType"] == matched_trash_type)
         else:
-            score_text = AIOutput([
-                f"Assign a point score (1-10) for disposing of: {trash_type_detected}. ONLY respond with the number. Do not explain. Do not list alternatives."
-            ]).strip()
-
-            # Clean & extract number
-            score_line = score_text.splitlines()[0]  # first line only
-            score = int(''.join(filter(str.isdigit, score_line)))  # extract digits only
-            score = max(1, min(score, 10))  # ensure score is between 1 and 10
+            score = assign_points_for_trash_type(trash_type_detected)
 
             existing = trashtypes.find_one({"trashType": trash_type_detected})
             if not existing:
@@ -215,8 +206,7 @@ def get_all_trash_types():
         500 Internal Server Error: If a database retrieval error occurs.
     """
     try:
-        from db import trashtypes
-        all_types = list(trashtypes.find({}, {"_id": 0}))  # exclude internal Mongo IDs
+        all_types = get_trash_types()
         return jsonify(all_types), 200
     except Exception as e:
         return jsonify({"error": "Failed to fetch trash types", "details": str(e)}), 500
@@ -244,9 +234,9 @@ def registration(body: UserModel):
     try:
         # Check if email is already used
         if find_user_by_email(body.email):
-            return jsonify({"error": "Email already registered"}), 400
+            return jsonify({"error": "Email already registered."}), 400
         if find_user_by_username(body.username):
-            return jsonify({"error": "Username is taken"}), 400
+            return jsonify({"error": "Username is taken."}), 400
 
         hashed_password = generate_password_hash(body.password)
         user_dict = body.model_dump()
@@ -257,7 +247,7 @@ def registration(body: UserModel):
 
         return jsonify({"message": "User created successfully"}), 201
     except Exception as e:
-        return jsonify({"error": "Unexpected error", "details": str(e)}), 500
+        return jsonify({"error": "Unexpected error.", "details": str(e)}), 500
 
 
 @app.route('/login', methods=['POST'])
@@ -282,7 +272,7 @@ def login():
         submittedPassword = data.get("password")
 
         if not submittedUsernameEmail or not submittedPassword:
-            return jsonify({"error": "Username/Email and password are required"}), 400
+            return jsonify({"error": "All fields are required."}), 400
 
         user = find_user_by_username_or_email(submittedUsernameEmail)
 
@@ -319,6 +309,10 @@ def create_trash_type(body: TrashTypeModel):
             - 500 Internal Server Error: {"error": "Unexpected error"}
     """
     try:
+        existing = find_trash_type_by_name(body.trashType)
+        if existing:
+            return jsonify({"error": "Trash type already exists"}), 409
+
         insert_trash_type(body.model_dump())
         return jsonify({"message": "Trash type added successfully"}), 201
     except Exception as e:
