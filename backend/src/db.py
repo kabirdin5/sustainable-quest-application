@@ -49,7 +49,7 @@ def find_user_by_username_or_email(username_email):
 # Update User's score on submission
 def update_user_points_on_submission(user_id, points_awarded):
     return users.update_one(
-        {"_id": user_id},
+        {"_id": ObjectId(user_id)},
         {
             "$inc": {
                 "points": points_awarded,
