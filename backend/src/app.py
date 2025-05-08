@@ -23,7 +23,8 @@ from db import (
     trashtypes,
     insert_log, get_logs,
     find_trash_type_by_name,
-    get_trash_types
+    get_trash_types,
+    update_user_profile_pic
 )
 import uuid
 import os
@@ -452,6 +453,49 @@ def fetch_logs():
     except Exception as e:
         # Handle and return unexpected server errors
         return jsonify({"error": "Unable to fetch logs", "details": str(e)}), 500
+
+@app.route('/user/<user_id>/profile-pic', methods=['POST'])
+def update_profile_pic(user_id):
+    """
+    API endpoint to update a user's profile picture.
+
+    URL:
+        POST /user/<user_id>/profile-pic
+
+    Request body (JSON):
+        {
+            "profilePic": "<profilePicFilename>"
+        }
+
+    Responses:
+        - 200 OK: {"message": "Profile picture updated successfully"}
+        - 400 Bad Request: {"error": "Missing 'profilePic' in request body"}
+        - 404 Not Found: {"error": "User not found"}
+        - 500 Internal Server Error: {"error": "<error_message>"}
+    """
+    try:
+        # Parse JSON request body
+        data = request.get_json()
+        profile_pic = data.get('profilePic')
+
+        # Validate that a profilePic was added
+        if not profile_pic:
+            return jsonify({"error": "Missing 'profilePic' in request body"}), 400
+
+        # Call the DB method to update the profile picture
+        result = update_user_profile_pic(user_id, profile_pic)
+
+        # Check if the user was found and updated
+        if result.matched_count == 0:
+            return jsonify({"error": "User not found"}), 404
+
+        # Success response
+        return jsonify({"message": "Profile picture updated successfully"}), 200
+
+    except Exception as e:
+        # Handle unexpected errors
+        return jsonify({"error": str(e)}), 500
+
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)

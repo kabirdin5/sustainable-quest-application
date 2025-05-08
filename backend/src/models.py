@@ -30,6 +30,7 @@ class UserModel(BaseModel):
     points: int = 0
     dailyStreak: int = 0
     profilePic: Optional[str] = None
+    mapStyle: Optional[str] = None
     registrationDate: Optional[datetime] = None
 
 class TrashTypeModel(BaseModel):

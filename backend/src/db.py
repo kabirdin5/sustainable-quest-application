@@ -136,6 +136,23 @@ def update_user_points_on_submission(user_id, points_awarded):
         }
     )
 
+def update_user_profile_pic(user_id, profile_pic):
+    """
+    Update the profile picture for a specific user in the database.
+
+    Args:
+        user_id (str): The ID of the user (as a string).
+        profile_pic (str): The filename of the new profile picture.
+
+    Returns:
+        pymongo.results.UpdateResult: Result object indicating the outcome of the update operation.
+    """
+
+    return users.update_one(
+        {"_id": ObjectId(user_id)},
+        {"$set": {"profilePic": profile_pic}}
+    )
+
 
 # Trash Types collection operations
 
