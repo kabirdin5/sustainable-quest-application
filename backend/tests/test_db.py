@@ -2,6 +2,13 @@ import pytest
 from db import insert_user, find_user_by_email, find_user_by_username_or_email, get_top_users
 
 def test_insert_and_find_user():
+    """Test inserting a user and retrieving them by email and username.
+
+        Asserts:
+            - User is inserted into the mock database.
+            - User can be retrieved by email.
+            - User can be retrieved by username.
+        """
     # insert_user should write to the mongomock collection
     user_data = {
         "username": "unit_tester",
@@ -21,6 +28,12 @@ def test_insert_and_find_user():
     assert fetched2["email"] == "unit@test.com"
 
 def test_get_top_users_ordering():
+    """Test that get_top_users returns users sorted by descending points.
+
+        Asserts:
+            - Top 3 users are returned.
+            - Users are sorted in descending order by points.
+        """
     # clear & insert several users with varying points
     for i in range(5):
         insert_user({

@@ -4,14 +4,32 @@ from models import UserModel, TrashTypeModel
 import io
 from unittest.mock import patch, MagicMock
 
-
+# Test the root '/' route for successful response and correct welcome message.
 def test_home(client):
+    """Test the root route returns expected welcome message.
+
+    Args:
+        client: Flask test client.
+
+    Asserts:
+        - Status code is 200.
+        - JSON response contains welcome message.
+    """
     response = client.get('/')
     assert response.status_code == 200
     assert response.get_json()["message"] == "Welcome to Trash Rush Backend!"
 
+# Test successful user registration with valid input.
 def test_register_success(client):
+    """Test successful user registration.
 
+    Args:
+        client: Flask test client.
+
+    Asserts:
+        - Status code is 201.
+        - JSON response indicates user was created.
+    """
     user_data = {
         "username": "testuser",
         "email": "test@example.com",
@@ -22,6 +40,15 @@ def test_register_success(client):
     assert response.get_json()["message"] == "User created successfully."
 
 def test_register_duplicate_email(client):
+    """Test registration fails when email is already registered.
+
+    Args:
+        client: Flask test client.
+
+    Asserts:
+        - Status code is 400.
+        - Error message indicates duplicate email.
+    """
     # First, register a user
     user_data = {
         "username": "originaluser",
@@ -41,6 +68,15 @@ def test_register_duplicate_email(client):
     assert "Email already registered" in response.get_json()["error"]
 
 def test_login_success(client):
+    """Test user can log in with valid credentials.
+
+      Args:
+          client: Flask test client.
+
+      Asserts:
+          - Status code is 200.
+          - JSON response contains login success message and user ID.
+      """
     # First, register the user
     user_data = {
         "username": "testuser",
@@ -60,6 +96,15 @@ def test_login_success(client):
     assert "user_id" in response.get_json()
 
 def test_login_failure_wrong_password(client):
+    """Test login fails with incorrect password.
+
+    Args:
+        client: Flask test client.
+
+    Asserts:
+        - Status code is 401.
+        - JSON response includes 'Invalid credentials' error.
+    """
     # Register the user
     user_data = {
         "username": "testuser",
@@ -78,6 +123,15 @@ def test_login_failure_wrong_password(client):
     assert "Invalid credentials" in response.get_json()["error"]
 
 def test_create_trash_type(client):
+    """Test creating a new trash type.
+
+    Args:
+        client: Flask test client.
+
+    Asserts:
+        - Status code is 201.
+        - Response message confirms creation.
+    """
     trash_type_data = {
         "trashType": "Plastic Bottle",
         "pointReward": 10
@@ -87,24 +141,60 @@ def test_create_trash_type(client):
     assert response.get_json()["message"] == "Trash type added successfully"
 
 def test_leaderboard(client):
+    """Test the leaderboard endpoint returns a list.
+
+      Args:
+          client: Flask test client.
+
+      Asserts:
+          - Status code is 200.
+          - Response is a list.
+      """
     response = client.get('/leaderboard')
     assert response.status_code == 200
     data = response.get_json()
     assert isinstance(data, list)
 
 def test_heatmap(client):
+    """Test the heatmap endpoint returns a list.
+
+       Args:
+           client: Flask test client.
+
+       Asserts:
+           - Status code is 200.
+           - Response is a list.
+       """
     response = client.get('/heatmap')
     assert response.status_code == 200
     data = response.get_json()
     assert isinstance(data, list)
 
 def test_validate_missing_video_or_user_id(client):
+    """Test /validate fails when video or user_id is missing.
+
+       Args:
+           client: Flask test client.
+
+       Asserts:
+           - Status code is 400.
+           - Error message explains missing fields.
+       """
     # /validate route (video validation without video or user_id)
     response = client.post('/validate', data={})  # should be form-data, not JSON
     assert response.status_code == 400
     assert "Missing video or user_id" in response.get_json()["error"]
 
 def test_register_duplicate_username(client):
+    """Test registration fails with duplicate username.
+
+        Args:
+            client: Flask test client.
+
+        Asserts:
+            - Status code is 400.
+            - Response contains username taken error.
+        """
     # First register user
     user_data = {
         "username": "duplicateuser",
@@ -125,6 +215,15 @@ def test_register_duplicate_username(client):
     assert "Username is taken" in response.get_json()["error"]
 
 def test_trash_types_get(client):
+    """Test GET /trashtypes returns trash types list.
+
+        Args:
+            client: Flask test client.
+
+        Asserts:
+            - Status code is 200.
+            - Response is a list.
+        """
     response = client.get('/trashtypes')
     assert response.status_code == 200
     assert isinstance(response.get_json(), list)
