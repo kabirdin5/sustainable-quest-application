@@ -428,4 +428,61 @@ The tests use the following key dependencies:
 3. **Login Flow** - The tests handle authentication by simulating the login process if needed
 4. **Test Fixtures** - Mock data is used for testing heatmap functionality
 5. **Hardware Dependencies** - The camera tests don't attempt to record actual videos but focus on navigation testing 
-  
+
+
+## CI/CD Pipeline Documentation (Testing)
+
+Our team implemented a full CI/CD workflow using GitHub Actions, with two stages:
+
+---
+
+### CI Pipeline (`.github/workflows/ci.yml`)
+
+**Purpose:**  
+Ensures all commits and pull requests to the `main` branch meet code quality, functionality, and deployment standards.
+
+#### Key Steps:
+
+1. **Secrets Check**  
+   Verifies that required API keys and credentials are provided (e.g., `GEMINI_API_KEY`, `DOCKER_USERNAME`, `DOCKER_PASSWORD`).
+
+2. **Docker Compose Build & Health Check**  
+   - Builds and launches the backend stack (app, MongoDB) via `docker-compose`.  
+   - Waits and checks that all containers are running without errors.
+
+3. **Test Automation**  
+   Executes Python unit and integration tests using:
+   ```bash
+   docker-compose run --rm app pytest --maxfail=1 --disable-warnings -q
+   ```
+4. **Docker Image Build and push**
+Builds and pushes the backend container image to Docker Hub:
+```bash
+docker build -t <user>/trash_rush_app:latest .
+docker push <user>/trash_rush_app:latest
+```
+
+### CD Pipeline (`.github/workflows/cd.yml`)
+
+**Trigger:**  
+Automatically runs when the CI pipeline completes successfully on the `main` branch.
+
+#### Key Steps:
+
+1. **Clean-up of Previous Containers & System State**  
+   Stops and removes outdated Docker containers, images, and volumes.
+
+2. **Pull Latest Docker Image**  
+   Pulls the newly built image from Docker Hub.
+
+3. **Deployment via Docker Compose**  
+   Spins up the application using the latest image:
+   ```bash
+   docker-compose up -d --build
+   ```
+4. **Environment Configuration**  
+Injects environment variables securely at runtime (e.g., GEMINI_API_KEY).
+
+
+
+
