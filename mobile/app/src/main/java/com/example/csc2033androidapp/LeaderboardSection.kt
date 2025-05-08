@@ -52,7 +52,7 @@ import kotlinx.serialization.json.jsonPrimitive
 data class LeaderboardEntry(
     val name: String,
     val score: Int,
-    val profilePictureResId: Int = R.drawable.profile_icon
+    val profilePictureResId: Int = ProfilePictureState.currentPicture
 )
 
 @Composable

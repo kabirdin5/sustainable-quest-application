@@ -136,7 +136,7 @@ fun ProfileScreen(navController: NavController) {
 
         // User profile picture
         Image(
-            painter = painterResource(id = R.drawable.profile_icon),
+            painter = painterResource(id = ProfilePictureState.currentPicture),
             contentDescription = "Profile Picture",
             modifier = Modifier
                 .size(250.dp)
