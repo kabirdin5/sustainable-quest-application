@@ -61,10 +61,10 @@ def get_top_users(limit=20):
         limit (int): The maximum number of users to return.
 
     Returns:
-        list: A list of user documents with 'username' and 'points' fields.
+        list: A list of user documents with 'username', 'points' and 'profilePic' fields.
     """
 
-    return list(users.find({}, {"_id": 0, "username": 1, "points": 1}).sort("points", -1).limit(limit))
+    return list(users.find({}, {"_id": 0, "username": 1, "points": 1, "profilePic": 1}).sort("points", -1).limit(limit))
 
 def find_user_by_email(email):
     """
