@@ -153,6 +153,35 @@ def update_user_profile_pic(user_id, profile_pic):
         {"$set": {"profilePic": profile_pic}}
     )
 
+def update_user_map_style(user_id, map_style):
+    """
+    Update the map style preference for a specific user in the database.
+
+    Args:
+        user_id (str): The ID of the user (as a string).
+        map_style (str): The name or identifier of the selected map style.
+
+    Returns:
+        pymongo.results.UpdateResult: Result object indicating the outcome of the update operation.
+    """
+    return users.update_one(
+        {"_id": ObjectId(user_id)},
+        {"$set": {"mapStyle": map_style}}
+    )
+
+def get_user_map_style(user_id):
+    """
+    Retrieve the saved map style for a specific user.
+
+    Args:
+        user_id (str): The ID of the user (as a string).
+
+    Returns:
+        str or None: The map style filename if found, otherwise None.
+    """
+    user = users.find_one({"_id": ObjectId(user_id)}, {"mapStyle": 1})
+    return user.get("mapStyle") if user else None
+
 
 # Trash Types collection operations
 

@@ -24,7 +24,9 @@ from db import (
     insert_log, get_logs,
     find_trash_type_by_name,
     get_trash_types,
-    update_user_profile_pic
+    update_user_profile_pic,
+    update_user_map_style,
+    get_user_map_style
 )
 import uuid
 import os
@@ -464,7 +466,7 @@ def update_profile_pic(user_id):
 
     Request body (JSON):
         {
-            "profilePic": "<profilePicFilename>"
+            "profilePic": "<profilePicFilename>"   # Example: "pfp4.png"
         }
 
     Responses:
@@ -491,6 +493,74 @@ def update_profile_pic(user_id):
 
         # Success response
         return jsonify({"message": "Profile picture updated successfully"}), 200
+
+    except Exception as e:
+        # Handle unexpected errors
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/user/<user_id>/map-style', methods=['POST'])
+def update_map_style(user_id):
+    """
+    API endpoint to update a user's map style preference.
+
+    URL:
+        POST /user/<user_id>/map-style
+
+    Request body (JSON):
+        {
+            "mapStyle": "<mapStyleFilename>"   # Example: "map_style_dark.json"
+        }
+
+    Responses:
+        - 200 OK: {"message": "Map style updated successfully"}
+        - 400 Bad Request: {"error": "Missing 'mapStyle' in request body"}
+        - 404 Not Found: {"error": "User not found"}
+        - 500 Internal Server Error: {"error": "<error_message>"}
+    """
+    try:
+        # Parse JSON request body
+        data = request.get_json()
+        map_style = data.get('mapStyle')
+
+        # Validate that mapStyle was provided
+        if not map_style:
+            return jsonify({"error": "Missing 'mapStyle' in request body"}), 400
+
+        # Call the DB method to update the map style
+        result = update_user_map_style(user_id, map_style)
+
+        # Check if the user was found and updated
+        if result.matched_count == 0:
+            return jsonify({"error": "User not found"}), 404
+
+        # Success response
+        return jsonify({"message": "Map style updated successfully"}), 200
+
+    except Exception as e:
+        # Handle unexpected errors
+        return jsonify({"error": str(e)}), 500
+
+@app.route('/user/<user_id>/map-style', methods=['GET'])
+def get_map_style(user_id):
+    """
+    API endpoint to retrieve a user's saved map style.
+
+    URL:
+        GET /user/<user_id>/map-style
+
+    Response:
+        - 200 OK: {"mapStyle": "<mapStyleFilename>"}  # Example: "map_style_dark.json"
+        - 404 Not Found: {"error": "User not found"}
+        - 500 Internal Server Error: {"error": "<error_message>"}
+    """
+    try:
+        # Fetch the user's map style from the database
+        map_style = get_user_map_style(user_id)
+
+        if map_style is None:
+            return jsonify({"error": "User not found"}), 404
+
+        return jsonify({"mapStyle": map_style}), 200
 
     except Exception as e:
         # Handle unexpected errors
