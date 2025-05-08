@@ -39,6 +39,9 @@ class MainActivity : ComponentActivity() {
                 composable(Routes.editMapScreen) {
                     EditMapScreen(navController)
                 }
+                composable(Routes.editProfileScreen) {
+                    EditProfileScreen(navController)
+                }
             }
             )
         }

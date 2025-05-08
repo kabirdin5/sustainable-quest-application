@@ -40,15 +40,12 @@ import androidx.compose.ui.zIndex
 import androidx.core.content.ContextCompat
 import androidx.navigation.NavController
 import androidx.navigation.NavHostController
-import com.example.csc2033androidapp.HeatmapData
 import com.example.csc2033androidapp.ui.theme.CSC2033AndroidAppTheme
 import com.google.android.gms.location.*
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.MapStyleOptions
-import com.google.android.gms.maps.model.TileOverlay
 import com.google.maps.android.compose.*
-import kotlinx.coroutines.launch
 
 // Holds global state for the current map style resource.
 object MapStyleState {
@@ -93,7 +90,7 @@ fun MapScreenWrapper(navController: NavHostController) {
                     .align(Alignment.TopStart)
             ) {
                 Image(
-                    painter = painterResource(id = R.drawable.profile_icon),
+                    painter = painterResource(id = ProfilePictureState.currentPicture),
                     contentDescription = "Profile Icon",
                 )
             }
@@ -285,7 +282,6 @@ fun MapScreen(
     var showHeatmap by remember { mutableStateOf(true) }
 
     val heatmapService = remember { HeatmapService() }
-    val coroutineScope = rememberCoroutineScope()
 
     val mapStyle = MapStyleState.currentStyle
 

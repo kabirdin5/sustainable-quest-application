@@ -47,43 +47,41 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
-// Represents a single leaderboard entry.  Added Serializable for network calls
+// Leaderboard entry using serialization to parse JSON
 @Serializable
 data class LeaderboardEntry(
     val name: String,
     val score: Int,
-    val profilePictureResId: Int = R.drawable.profile_icon // Default value
+    val profilePictureResId: Int = ProfilePictureState.currentPicture
 )
 
 @Composable
 fun LeaderboardScreen(navController: NavHostController) {
-    // State to hold the leaderboard data.  Now it is a list of LeaderboardEntry
+    // Holds leaderboard data
     var leaderboardData by remember { mutableStateOf<List<LeaderboardEntry>>(emptyList()) }
     val coroutineScope = rememberCoroutineScope()
 
-    // Fetch leaderboard data from the server
+    // Fetches leaderboard data from the server
     LaunchedEffect(Unit) {
         coroutineScope.launch {
             try {
-                // Perform a GET request to retrieve the leaderboard data
+                // Retrieves leaderboard data from the server
                 val response: HttpResponse = httpClient.get("http://ec2-54-165-7-140.compute-1.amazonaws.com/leaderboard") // Corrected route
                 val fetchedLeaderboard: JsonArray = response.body() // Change to JsonArray
 
-                // Map the raw data to the LeaderboardEntry data class
+                // Maps the raw data to the LeaderboardEntry data class
                 leaderboardData = fetchedLeaderboard.map { jsonElement ->
                     val entry = jsonElement.jsonObject
                     LeaderboardEntry(
                         name = entry["username"]?.jsonPrimitive?.content ?: "Unknown", // Handle null
                         score = entry["points"]?.jsonPrimitive?.content?.toIntOrNull() ?: 0, // Handle null and non-numeric
-                        // profilePictureResId is defaulted, you might need to add logic if your backend provides image URLs
                     )
                 }
                 Log.d("LeaderboardScreen", "Fetched leaderboard data: $leaderboardData")
 
             } catch (e: Exception) {
-                // Handle errors, and update the UI to show the error.
                 Log.e("LeaderboardScreen", "Failed to load leaderboard: ${e.message}", e)
-                leaderboardData = listOf(LeaderboardEntry("Error", 0)) // Set a default error state
+                leaderboardData = listOf(LeaderboardEntry("Error", 0)) // Sets a default error state
             }
         }
     }
@@ -91,7 +89,7 @@ fun LeaderboardScreen(navController: NavHostController) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF9CCFFF)) // Set background color for the leaderboard screen.
+            .background(Color(0xFF9CCFFF)) // Background colour
     ) {
         Surface(
             modifier = Modifier
@@ -103,14 +101,14 @@ fun LeaderboardScreen(navController: NavHostController) {
             tonalElevation = 2.dp,
         ) {
             Column(Modifier.padding(16.dp)) {
-                // Title section for the leaderboard.
+                // Title section
                 Text(
                     "Leaderboard",
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(bottom = 8.dp)
                 )
-                // Display each leaderboard entry.
+                // Displays each leaderboard entry
                 LazyColumn {
                     items(leaderboardData) { entry ->
                         LeaderboardEntryItem(entry = entry)
@@ -118,10 +116,10 @@ fun LeaderboardScreen(navController: NavHostController) {
                 }
             }
         }
-        // Exit button positioned at the top right.
+        // Exit button positioned at the top right of leaderboard screen
         IconButton(
             onClick = {
-                // Navigate back to the map screen.
+                // Navigates back to the map screen.
                 navController.navigate(Routes.mapScreen)
             },
             modifier = Modifier
@@ -157,7 +155,7 @@ fun LeaderboardEntryItem(entry: LeaderboardEntry) {
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Displays the profile picture
+            // Displays profile picture
             Image(
                 painter = painterResource(id = entry.profilePictureResId),
                 contentDescription = "Profile Picture for ${entry.name}",
@@ -168,7 +166,7 @@ fun LeaderboardEntryItem(entry: LeaderboardEntry) {
             )
             Spacer(Modifier.width(10.dp))
 
-            // Display the player's name
+            // Display player's name
             Text(
                 entry.name,
                 style = MaterialTheme.typography.bodyLarge,

@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -16,7 +17,9 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -35,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontStyle
@@ -132,7 +136,7 @@ fun ProfileScreen(navController: NavController) {
 
         // User profile picture
         Image(
-            painter = painterResource(id = R.drawable.profile_icon),
+            painter = painterResource(id = ProfilePictureState.currentPicture),
             contentDescription = "Profile Picture",
             modifier = Modifier
                 .size(250.dp)
@@ -153,7 +157,7 @@ fun ProfileScreen(navController: NavController) {
                 },
                 contentPadding = PaddingValues(0.dp),
                 modifier = Modifier
-                    .width(100.dp)
+                    .width(70.dp)
                     .height(40.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0x7E1D3849), // Transparent dark blue
@@ -166,7 +170,28 @@ fun ProfileScreen(navController: NavController) {
                 )
             }
 
-            Spacer(modifier = Modifier.width(20.dp))
+            Spacer(modifier = Modifier.width(10.dp))
+
+            Button(
+                onClick = {
+                    navController.navigate(Routes.editProfileScreen)
+                },
+                contentPadding = PaddingValues(0.dp),
+                modifier = Modifier
+                    .width(130.dp)
+                    .height(40.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = Color(0x7E1D3849), // Transparent dark blue
+                    contentColor = Color.White
+                )
+            ) {
+                Text(
+                    text = "Edit Profile Picture",
+                    style = TextStyle(fontSize = 15.sp)
+                )
+            }
+
+            Spacer(modifier = Modifier.width(10.dp))
 
             // Logs out the user by clearing the stored ID and navigating back to the starting screen
             Button(
@@ -178,7 +203,7 @@ fun ProfileScreen(navController: NavController) {
                 },
                 contentPadding = PaddingValues(0.dp),
                 modifier = Modifier
-                    .width(100.dp)
+                    .width(70.dp)
                     .height(40.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = Color(0x7E1D3849),
@@ -193,7 +218,6 @@ fun ProfileScreen(navController: NavController) {
         }
 
         Spacer(modifier = Modifier.height(20.dp))
-
 
         // ------------------ STATS SECTION ---------------------
         Column(
@@ -292,6 +316,331 @@ fun ProfileScreen(navController: NavController) {
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(text = "Start Date: $startDate", fontSize = 22.sp)
+            }
+        }
+    }
+}
+
+object ProfilePictureState {
+    var currentPicture by mutableStateOf(R.drawable.profile_icon)
+}
+
+@Composable
+fun EditProfileScreen(
+    navController: NavController,
+) {
+    // Section for selecting profile picture styles.
+    val scrollState = rememberScrollState()
+
+    Column(
+        Modifier
+            .fillMaxSize()
+            .background(Color(0xFFFFFFFF))
+            .verticalScroll(scrollState)
+            .padding(20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Top
+    ) {
+        Spacer(modifier = Modifier.height(40.dp))
+        // Button to return to the map screen.
+        Button(
+            onClick = {
+                navController.popBackStack()
+            },
+            contentPadding = PaddingValues(0.dp),
+            modifier = Modifier
+                .width(100.dp)
+                .height(40.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = Color(0x7E1D3849),
+                contentColor = Color.White
+            )
+        ) {
+            Text(
+                text = "Return",
+                style = TextStyle(fontSize = 25.sp)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+        // Profile pics options row (first group).
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Column(
+                modifier = Modifier
+                    .clickable {
+                        ProfilePictureState.currentPicture = R.drawable.pfp1
+                        navController.navigate(Routes.mapScreen)
+                    },
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.pfp1),
+                    contentDescription = "Profile 1",
+                    modifier = Modifier
+                        .size(180.dp)
+                        .clip(RoundedCornerShape(16.dp)),
+                    contentScale = ContentScale.Crop
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Profile 1",
+                    fontSize = 20.sp,
+                    color = Color.Black
+                )
+            }
+
+            Spacer(modifier = Modifier.width(30.dp))
+
+            Column(
+                modifier = Modifier
+                    .clickable {
+                        ProfilePictureState.currentPicture = R.drawable.pfp2
+                        navController.navigate(Routes.mapScreen)
+                    },
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.pfp2),
+                    contentDescription = "Profile 2",
+                    modifier = Modifier
+                        .size(180.dp)
+                        .clip(RoundedCornerShape(16.dp)),
+                    contentScale = ContentScale.Crop
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Profile 2",
+                    fontSize = 20.sp,
+                    color = Color.Black
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+        // Profile pics options row (second group).
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Column(
+                modifier = Modifier
+                    .clickable {
+                        ProfilePictureState.currentPicture = R.drawable.pfp3
+                        navController.navigate(Routes.mapScreen)
+                    },
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.pfp3),
+                    contentDescription = "Profile 3",
+                    modifier = Modifier
+                        .size(180.dp)
+                        .clip(RoundedCornerShape(16.dp)),
+                    contentScale = ContentScale.Crop
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Profile 3",
+                    fontSize = 20.sp,
+                    color = Color.Black
+                )
+            }
+
+            Spacer(modifier = Modifier.width(30.dp))
+
+            Column(
+                modifier = Modifier
+                    .clickable {
+                        ProfilePictureState.currentPicture = R.drawable.pfp4
+                        navController.navigate(Routes.mapScreen)
+                    },
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.pfp4),
+                    contentDescription = "Profile 4",
+                    modifier = Modifier
+                        .size(180.dp)
+                        .clip(RoundedCornerShape(16.dp)),
+                    contentScale = ContentScale.Crop
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Profile 4",
+                    fontSize = 20.sp,
+                    color = Color.Black
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+        // Profile pics options row (second group).
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Column(
+                modifier = Modifier
+                    .clickable {
+                        ProfilePictureState.currentPicture = R.drawable.pfp5
+                        navController.navigate(Routes.mapScreen)
+                    },
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.pfp5),
+                    contentDescription = "Profile 5",
+                    modifier = Modifier
+                        .size(180.dp)
+                        .clip(RoundedCornerShape(16.dp)),
+                    contentScale = ContentScale.Crop
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Profile 5",
+                    fontSize = 20.sp,
+                    color = Color.Black
+                )
+            }
+
+            Spacer(modifier = Modifier.width(30.dp))
+
+            Column(
+                modifier = Modifier
+                    .clickable {
+                        ProfilePictureState.currentPicture = R.drawable.pfp6
+                        navController.navigate(Routes.mapScreen)
+                    },
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.pfp6),
+                    contentDescription = "Profile 6",
+                    modifier = Modifier
+                        .size(180.dp)
+                        .clip(RoundedCornerShape(16.dp)),
+                    contentScale = ContentScale.Crop
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Profile 6",
+                    fontSize = 20.sp,
+                    color = Color.Black
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+        // Profile pics options row (second group).
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Column(
+                modifier = Modifier
+                    .clickable {
+                        ProfilePictureState.currentPicture = R.drawable.pfp7
+                        navController.navigate(Routes.mapScreen)
+                    },
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.pfp7),
+                    contentDescription = "Profile 7",
+                    modifier = Modifier
+                        .size(180.dp)
+                        .clip(RoundedCornerShape(16.dp)),
+                    contentScale = ContentScale.Crop
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Profile 7",
+                    fontSize = 20.sp,
+                    color = Color.Black
+                )
+            }
+
+            Spacer(modifier = Modifier.width(30.dp))
+
+            Column(
+                modifier = Modifier
+                    .clickable {
+                        ProfilePictureState.currentPicture = R.drawable.pfp8
+                        navController.navigate(Routes.mapScreen)
+                    },
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.pfp8),
+                    contentDescription = "Profile 8",
+                    modifier = Modifier
+                        .size(180.dp)
+                        .clip(RoundedCornerShape(16.dp)),
+                    contentScale = ContentScale.Crop
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Profile 8",
+                    fontSize = 20.sp,
+                    color = Color.Black
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(20.dp))
+        // Profile pics options row (second group).
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Column(
+                modifier = Modifier
+                    .clickable {
+                        ProfilePictureState.currentPicture = R.drawable.pfp9
+                        navController.navigate(Routes.mapScreen)
+                    },
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.pfp9),
+                    contentDescription = "Profile 9",
+                    modifier = Modifier
+                        .size(180.dp)
+                        .clip(RoundedCornerShape(16.dp)),
+                    contentScale = ContentScale.Crop
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Text(
+                    text = "Profile 9",
+                    fontSize = 20.sp,
+                    color = Color.Black
+                )
             }
         }
     }
