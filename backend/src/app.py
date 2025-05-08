@@ -1,3 +1,8 @@
+"""
+Flask API routes for Trash Rush backend.
+Includes user registration, login, submissions, trash type management, leaderboard, heatmap, and logs.
+"""
+
 from flask import Flask, jsonify, request
 from werkzeug.security import generate_password_hash, check_password_hash
 from gemini_utils import *

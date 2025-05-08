@@ -1,3 +1,7 @@
+"""
+Database helper functions for MongoDB collections: users, trashtypes, submissions, logs.
+"""
+
 from pymongo import MongoClient
 from bson import ObjectId
 from datetime import datetime, timezone, timedelta

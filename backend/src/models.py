@@ -1,3 +1,7 @@
+"""
+Pydantic models for users, trash types, submissions, and logs.
+"""
+
 from pydantic import BaseModel, EmailStr, Field
 from typing import List, Optional, Literal
 from datetime import datetime
