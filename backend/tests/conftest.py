@@ -24,6 +24,7 @@ def fake_mongo(monkeypatch):
     monkeypatch.setattr(db_module, "users",       mock_client.trash_rush_database.users)
     monkeypatch.setattr(db_module, "trashtypes",  mock_client.trash_rush_database.trashtypes)
     monkeypatch.setattr(db_module, "submissions", mock_client.trash_rush_database.submissions)
+    monkeypatch.setattr(db_module, "logs",        mock_client.trash_rush_database.logs)
     return mock_client
 
 @pytest.fixture

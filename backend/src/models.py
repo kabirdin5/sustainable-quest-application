@@ -34,3 +34,14 @@ class SubmissionModel(BaseModel):
     submissionTimestamp: datetime
     validationTimestamp: Optional[datetime] = None
     pointsAwarded: Optional[int] = 0
+
+class LogModel(BaseModel):
+    eventType: Literal[
+        "video_submission_outcome",
+        "video_submission_failed",
+        "user_registration_success",
+        "user_registration_failed"
+    ]
+    message: str
+    metadata: Optional[dict] = None
+    timestamp: datetime

@@ -83,7 +83,15 @@ Below are the available backend API routes for the Trash Rush application:
 
 ### `GET /user`
 - **Description:** Retrieves user profile information by user_id.
+- **Path Parameter:** `user_id`, the MongoDB ObjectID of the user. 
 - **Response:** JSON response with user profile info or error.
+
+### `GET /logs`
+- **Description:** Retrieves logs from the database.
+- **Optional Query Parameters:**
+  - `event_type` filter logs by event type.
+  - `limit` max number of logs to fetch (default 40, maximum 100).
+- **Response:** JSON response with list of logs.
 
 ---
 

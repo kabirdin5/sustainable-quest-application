@@ -16,6 +16,7 @@ from db import (
     insert_submission,
     update_user_points_on_submission,
     trashtypes,
+    insert_log, get_logs,
     find_trash_type_by_name,
     get_trash_types
 )
@@ -138,6 +139,19 @@ def validate_video_only():
         # Insert into DB using db.py helper
         insert_submission(submission.model_dump())
 
+        # Log the submission outcome
+        insert_log(
+            event_type="video_submission_outcome",
+            message=(
+                f"Submission by user {user_id} was {submission.submissionStatus}."
+            ),
+            metadata={
+                "pointsAwarded": submission.pointsAwarded,
+                "trashType": matched_trash_type or trash_type_detected,
+                "validationResult": result
+            }
+        )
+
         # Update user points if task was completed
         if wasDisposed:
             update_user_points_on_submission(user_id, submission.pointsAwarded)
@@ -152,6 +166,12 @@ def validate_video_only():
         }), 200
 
     except Exception as e:
+        insert_log(
+            event_type="video_submission_failed",
+            message=f"Submission failed for user {request.form.get('user_id')}.",
+            metadata={"error": str(e)}
+        )
+
         return jsonify({"error": "Unexpected error", "details": str(e)}), 500
 
 
@@ -245,10 +265,23 @@ def registration(body: UserModel):
 
         insert_user(user_dict)
 
-        return jsonify({"message": "User created successfully"}), 201
-    except Exception as e:
-        return jsonify({"error": "Unexpected error.", "details": str(e)}), 500
+        insert_log(
+            event_type="user_registration_success",
+            message=f"User '{body.username}' registered successfully.",
+            metadata={"email": body.email}
+        )
 
+        return jsonify({"message": "User created successfully."}), 201
+
+    except Exception as e:
+        insert_log(
+            event_type="user_registration_failed",
+            message=f"Registration failed for email '{body.email}'.",
+            metadata={"error": str(e)}
+        )
+
+        return jsonify({"error": "Unexpected error.", "details": str(e)}), 500
+      
 
 @app.route('/login', methods=['POST'])
 def login():
@@ -341,6 +374,32 @@ def get_heatmap_data():
         return jsonify(heatmap_data)
     except Exception as e:
         return jsonify({"error": "Unable to fetch heatmap data", "details": str(e)}), 500
+
+
+@app.route('/logs', methods=['GET'])
+def fetch_logs():
+    """
+    Retrieves logs from the database.
+
+    Optional query params:
+    - event_type: Filter logs by event type (e.g., 'user_registration', 'video_submission_created')
+    - limit: Max number of logs to retrieve (default 40, maximum 100)
+
+    Returns:
+        JSON list of logs.
+    """
+    try:
+        event_type = request.args.get('event_type')
+        limit = int(request.args.get('limit', 40))
+        limit = min(limit, 100)
+        logs = get_logs(event_type=event_type, limit=limit)
+
+        for log in logs:
+            log["_id"] = str(log["_id"])
+
+        return jsonify(logs), 200
+    except Exception as e:
+        return jsonify({"error": "Unable to fetch logs", "details": str(e)}), 500
 
 
 # @app.route('/tasks/generate', methods=['GET'])
