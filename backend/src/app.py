@@ -367,8 +367,17 @@ def get_leaderboard():
 @app.route('/heatmap', methods=['GET'])
 def get_heatmap_data():
     """
-    Returns location-based heatmap data based on approved submissions.
+    Returns location-based heatmap data from approved submissions.
+
+    Each item includes:
+        - location (GeoJSONPoint): Geographic coordinates.
+        - strength (int): Points awarded.
+        - validationTime (datetime): Timestamp when validated.
+
+    Returns:
+        JSON list of heatmap entries.
     """
+
     try:
         heatmap_data = get_heatmap()
         return jsonify(heatmap_data)
